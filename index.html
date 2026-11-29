@@ -743,7 +743,7 @@ details.fb-more summary { font-size: 13px; color: var(--muted); cursor: pointer;
 .onb-dots i.on { width: 22px; background: var(--ink); }
 .onb-nav .btn { min-width: 132px; }
 .onb-end { display: flex; flex-direction: column; gap: 10px; }
-.onb-picks { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.onb-picks { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
 .onb-pick { appearance: none; border: 0; font: inherit; color: var(--ink); background: var(--surface); border-radius: var(--r-lg); box-shadow: inset 0 0 0 1px var(--line); padding: 14px 12px 16px; display: flex; flex-direction: column; align-items: center; gap: 12px; cursor: pointer; }
 .onb-pick:active { transform: scale(.98); }
 .onb-pick b { font-size: 17px; font-weight: 600; }
@@ -919,16 +919,16 @@ const EXAMPLES = [
   { id: "ex24", type: "Pullover", neck: "rolli", name: "Schwarzer Rollkragenpullover", cat: "top", color: "Schwarz", material: [{ m: "Wolle", p: 100, a: true }], occasions: ["buero", "abend", "freizeit"], status: "schrank", wears: 8, lastWorn: daysAgo(7) },
   { id: "ex10", type: "Blazer", brand: "Massimo Dutti", name: "Navy Blazer", cat: "jacket", color: "Navy", occasions: ["buero", "abend"], status: "reinigung", wears: 10, lastWorn: daysAgo(8) },
   { id: "ex11", type: "Jacke", name: "Olivgrüne Feldjacke", cat: "jacket", color: "Oliv", occasions: ["freizeit", "schule"], status: "schrank", wears: 16, lastWorn: daysAgo(3) },
-  { id: "ex12", type: "Sneaker", basic: true, brand: "Veja", name: "Weiße Sneaker", cat: "shoes", color: "Weiß", occasions: ["freizeit", "schule", "buero"], status: "schrank", wears: 40, lastWorn: daysAgo(1), price: 99 },
+  { id: "ex12", unisex: true, type: "Sneaker", basic: true, brand: "Veja", name: "Weiße Sneaker", cat: "shoes", color: "Weiß", occasions: ["freizeit", "schule", "buero"], status: "schrank", wears: 40, lastWorn: daysAgo(1), price: 99 },
   { id: "ex13", type: "Halbschuhe", name: "Braune Lederschuhe", cat: "shoes", color: "Braun", occasions: ["buero", "abend"], status: "schrank", wears: 19, lastWorn: daysAgo(6) },
-  { id: "ex14", type: "Sportschuhe", brand: "Asics", name: "Laufschuhe", cat: "shoes", color: "Blau", occasions: ["sport"], status: "schrank", wears: 25, lastWorn: daysAgo(4) },
+  { id: "ex14", unisex: true, type: "Sportschuhe", brand: "Asics", name: "Laufschuhe", cat: "shoes", color: "Blau", occasions: ["sport"], status: "schrank", wears: 25, lastWorn: daysAgo(4) },
   { id: "ex15", type: "Gürtel", basic: true, name: "Ledergürtel", cat: "acc", color: "Braun", occasions: ["buero", "abend"], status: "verliehen", wears: 12, lastWorn: daysAgo(40), lentTo: "Bruder", lentUntil: daysAgo(2) },
-  { id: "ex16", type: "Hoodie", neck: "kapuze", brand: "H&M", name: "Gelber Hoodie", cat: "top", color: "Gelb", occasions: ["freizeit"], status: "schrank", wears: 1, lastWorn: daysAgo(63), price: 35 }
+  { id: "ex16", unisex: true, type: "Hoodie", neck: "kapuze", brand: "H&M", name: "Gelber Hoodie", cat: "top", color: "Gelb", occasions: ["freizeit"], status: "schrank", wears: 1, lastWorn: daysAgo(63), price: 35 }
 ,
-  { id: "ex17", type: "Sonnenbrille", name: "Schwarze Sonnenbrille", cat: "acc", color: "Schwarz", occasions: ["freizeit"], status: "schrank", wears: 9, lastWorn: daysAgo(20) },
-  { id: "ex19", type: "Schal", name: "Karierter Schal", cat: "acc", color: "Beige", pattern: "karo", color2: "Bordeaux", material: [{ m: "Wolle", p: 100, a: true }], occasions: ["buero", "freizeit", "abend"], status: "schrank", wears: 6, lastWorn: daysAgo(15) },
+  { id: "ex17", unisex: true, type: "Sonnenbrille", name: "Schwarze Sonnenbrille", cat: "acc", color: "Schwarz", occasions: ["freizeit"], status: "schrank", wears: 9, lastWorn: daysAgo(20) },
+  { id: "ex19", unisex: true, type: "Schal", name: "Karierter Schal", cat: "acc", color: "Beige", pattern: "karo", color2: "Bordeaux", material: [{ m: "Wolle", p: 100, a: true }], occasions: ["buero", "freizeit", "abend"], status: "schrank", wears: 6, lastWorn: daysAgo(15) },
   { id: "ex20", type: "Badeshorts", name: "Badeshorts", cat: "swim", color: "Navy", pattern: "streifen", color2: "Weiß", occasions: ["freizeit", "sport"], status: "eingelagert", wears: 8, lastWorn: daysAgo(70) },
-  { id: "ex21", type: "Koffer", name: "Schwarzer Koffer", cat: "bag", color: "Schwarz", occasions: ["freizeit", "buero"], status: "schrank", wears: 3, lastWorn: daysAgo(40) },
+  { id: "ex21", unisex: true, type: "Koffer", name: "Schwarzer Koffer", cat: "bag", color: "Schwarz", occasions: ["freizeit", "buero"], status: "schrank", wears: 3, lastWorn: daysAgo(40) },
   { id: "ex22", type: "Anzug", fit: "slim", name: "Grauer Anzug", cat: "suit", color: "Grau", size: "50", material: [{ m: "Wolle", p: 100, a: true }], care: { wash: "no", bleach: "no", dry: "no", iron: "2", pro: "P" }, origin: "Italien", occasions: ["buero", "abend"], status: "schrank", wears: 5, lastWorn: daysAgo(18), price: 299 },
   { id: "ex18", type: "Armband", basic: true, name: "Silberarmband", cat: "jewelry", color: "Silber", occasions: ["buero", "freizeit", "abend"], status: "schrank", wears: 27, lastWorn: daysAgo(2) }
 ].map(it => ({ ...it, createdAt: daysAgo(120) }));
@@ -940,7 +940,7 @@ const EXAMPLES_W = [
   { id: "ew04", type: "Longsleeve", neck: "rund", name: "Gestreiftes Longsleeve", cat: "top", color: "Weiß", pattern: "streifen", color2: "Navy", occasions: ["freizeit", "buero"], status: "schrank", wears: 8, lastWorn: daysAgo(9) },
   { id: "ew05", type: "Bluse", neck: "kragen", name: "Hellblaue Bluse", cat: "top", color: "Hellblau", occasions: ["buero"], status: "schrank", wears: 6, lastWorn: daysAgo(11) },
   { id: "ew06", type: "Pullover", neck: "rolli", name: "Schwarzer Rollkragenpullover", cat: "top", color: "Schwarz", material: [{ m: "Wolle", p: 70, a: true }, { m: "Polyamid", p: 30 }], occasions: ["buero", "abend", "freizeit"], status: "schrank", wears: 10, lastWorn: daysAgo(4) },
-  { id: "ew07", type: "Hoodie", neck: "kapuze", brand: "H&M", name: "Rosa Hoodie", cat: "top", color: "Rosa", occasions: ["freizeit"], status: "schrank", wears: 1, lastWorn: daysAgo(63), price: 35 },
+  { id: "ew07", unisex: true, type: "Hoodie", neck: "kapuze", brand: "H&M", name: "Rosa Hoodie", cat: "top", color: "Rosa", occasions: ["freizeit"], status: "schrank", wears: 1, lastWorn: daysAgo(63), price: 35 },
   { id: "ew08", fit: "straight", type: "Jeans", basic: true, brand: "Levi's", size: "W28/L32", material: [{ m: "Baumwolle", p: 98, a: true }, { m: "Elastan", p: 2 }], care: { wash: "30", bleach: "no", dry: "no", iron: "2" }, origin: "Türkei", name: "Dunkle Jeans", cat: "bottom", color: "Denim", occasions: ["freizeit", "buero"], status: "waesche", wears: 31, lastWorn: daysAgo(2), price: 99, rewears: 18 },
   { id: "ew09", fit: "wide", type: "Stoffhose", name: "Schwarze Stoffhose", cat: "bottom", color: "Schwarz", occasions: ["buero", "abend"], status: "schrank", wears: 14, lastWorn: daysAgo(5) },
   { id: "ew10", type: "Rock", name: "Beiger Midirock", cat: "bottom", color: "Beige", occasions: ["buero", "freizeit"], status: "schrank", wears: 7, lastWorn: daysAgo(8) },
@@ -949,20 +949,23 @@ const EXAMPLES_W = [
   { id: "ew13", type: "Blazer", brand: "Massimo Dutti", name: "Navy Blazer", cat: "jacket", color: "Navy", occasions: ["buero", "abend"], status: "reinigung", wears: 10, lastWorn: daysAgo(8) },
   { id: "ew14", type: "Mantel", name: "Beiger Wollmantel", cat: "jacket", color: "Beige", material: [{ m: "Wolle", p: 80, a: true }, { m: "Polyamid", p: 20 }], occasions: ["buero", "freizeit", "abend"], status: "schrank", wears: 20, lastWorn: daysAgo(1), price: 179 },
   { id: "ew15", type: "Lederjacke", name: "Schwarze Lederjacke", cat: "jacket", color: "Schwarz", occasions: ["freizeit", "abend"], status: "verliehen", wears: 15, lastWorn: daysAgo(30), lentTo: "Lea", lentUntil: daysAgo(2) },
-  { id: "ew16", type: "Sneaker", basic: true, brand: "Veja", name: "Weiße Sneaker", cat: "shoes", color: "Weiß", occasions: ["freizeit", "buero"], status: "schrank", wears: 40, lastWorn: daysAgo(1), price: 99 },
+  { id: "ew16", unisex: true, type: "Sneaker", basic: true, brand: "Veja", name: "Weiße Sneaker", cat: "shoes", color: "Weiß", occasions: ["freizeit", "buero"], status: "schrank", wears: 40, lastWorn: daysAgo(1), price: 99 },
   { id: "ew17", type: "Stiefeletten", name: "Schwarze Stiefeletten", cat: "shoes", color: "Schwarz", occasions: ["buero", "freizeit", "abend"], status: "schrank", wears: 22, lastWorn: daysAgo(3) },
   { id: "ew18", type: "Pumps", name: "Beige Pumps", cat: "shoes", color: "Beige", occasions: ["buero", "abend"], status: "schrank", wears: 5, lastWorn: daysAgo(20) },
-  { id: "ew19", type: "Sportschuhe", brand: "Asics", name: "Laufschuhe", cat: "shoes", color: "Rosa", occasions: ["sport"], status: "schrank", wears: 25, lastWorn: daysAgo(4) },
+  { id: "ew19", unisex: true, type: "Sportschuhe", brand: "Asics", name: "Laufschuhe", cat: "shoes", color: "Rosa", occasions: ["sport"], status: "schrank", wears: 25, lastWorn: daysAgo(4) },
   { id: "ew20", type: "Leggings", name: "Schwarze Leggings", cat: "bottom", color: "Schwarz", occasions: ["sport"], status: "schrank", wears: 18, lastWorn: daysAgo(4) },
-  { id: "ew21", type: "Schal", name: "Karierter Schal", cat: "acc", color: "Beige", pattern: "karo", color2: "Bordeaux", material: [{ m: "Wolle", p: 100, a: true }], occasions: ["buero", "freizeit", "abend"], status: "schrank", wears: 6, lastWorn: daysAgo(15) },
+  { id: "ew21", unisex: true, type: "Schal", name: "Karierter Schal", cat: "acc", color: "Beige", pattern: "karo", color2: "Bordeaux", material: [{ m: "Wolle", p: 100, a: true }], occasions: ["buero", "freizeit", "abend"], status: "schrank", wears: 6, lastWorn: daysAgo(15) },
   { id: "ew22", type: "Strumpfhose", name: "Schwarze Strumpfhose", cat: "acc", color: "Schwarz", occasions: ["buero", "freizeit", "abend"], status: "schrank", wears: 9, lastWorn: daysAgo(14) },
-  { id: "ew23", type: "Sonnenbrille", name: "Schwarze Sonnenbrille", cat: "acc", color: "Schwarz", occasions: ["freizeit"], status: "schrank", wears: 9, lastWorn: daysAgo(60) },
+  { id: "ew23", unisex: true, type: "Sonnenbrille", name: "Schwarze Sonnenbrille", cat: "acc", color: "Schwarz", occasions: ["freizeit"], status: "schrank", wears: 9, lastWorn: daysAgo(60) },
   { id: "ew24", type: "Tasche", name: "Braune Ledertasche", cat: "bag", color: "Braun", material: [{ m: "Leder", p: 100, a: true }], occasions: ["buero", "freizeit", "abend"], status: "schrank", wears: 30, lastWorn: daysAgo(1), price: 149 },
   { id: "ew25", type: "Sommerkleid", name: "Geblümtes Sommerkleid", cat: "dress", color: "Blau", pattern: "blumen", color2: "Weiß", occasions: ["freizeit"], status: "eingelagert", wears: 8, lastWorn: daysAgo(80) },
   { id: "ew26", type: "Kette", basic: true, name: "Goldkette", cat: "jewelry", color: "Gold", occasions: ["buero", "freizeit", "abend"], status: "schrank", wears: 27, lastWorn: daysAgo(2) }
 ].map(it => ({ ...it, createdAt: daysAgo(120) }));
 /* Welche Beispielteile die Einführung zeigt: 6 im Raster, 4 im Outfit, 3 in der Liste (vergessen, verliehen, öfter getragen) */
+// „Alle“: gemischter Beispielschrank ohne doppelte Teile (keine dritte Geschlechtsangabe, einfach alles)
+const EX_ALL_IDS = ["ew01", "ex01", "ew02", "ex02", "ew03", "ex04", "ew07", "ex16", "ew08", "ex06", "ex07", "ew10", "ew11", "ew25", "ex22", "ew13", "ew14", "ew15", "ex11", "ew16", "ex13", "ew17", "ew19", "ew21", "ex17", "ew24", "ex21", "ew26"];
 const EX_ROLES = {
+  alle: { grid: [["ex01", "schrank"], ["ew10", "schrank"], ["ew03", "waesche"], ["ex11", "schrank"], ["ew11", "schrank"], ["ew16", "schrank"]], outfit: ["ew07", "ex06", "ew14", "ew16"], forgot: "ex16", lent: "ew15", rewear: "ew08" },
   damen: { grid: [["ew08", "schrank"], ["ew01", "schrank"], ["ew03", "waesche"], ["ew14", "schrank"], ["ew11", "schrank"], ["ew16", "schrank"]], outfit: ["ew02", "ew10", "ew14", "ew17"], forgot: "ew07", lent: "ew15", rewear: "ew08" },
   herren: { grid: [["ex05", "schrank"], ["ex01", "schrank"], ["ex03", "waesche"], ["ex11", "schrank"], ["ex22", "schrank"], ["ex12", "schrank"]], outfit: ["ex02", "ex06", "ex11", "ex13"], forgot: "ex16", lent: "ex15", rewear: "ex05" }
 };
@@ -1007,9 +1010,11 @@ const meta = (() => {
   return Object.assign({ firstOpen: null, opens: 0, days: 0, lastDay: null, counts: {}, lastBackupAt: null, changes: 0, backupSnooze: null, fbAsked: null, fbSent: null, waitlist: null, lastOcc: null }, m);
 })();
 function saveMeta() { try { localStorage.setItem(META_KEY, JSON.stringify(meta)); } catch {} }
-// Beispielschrank Damen oder Herren. Wer die Einführung schon vor 0.33 gesehen hat, behält den bisherigen (Herren).
-const closet = () => meta.closet === "herren" || meta.closet === "damen" ? meta.closet : (meta.onboarded ? "herren" : "damen");
-const exampleItems = () => (closet() === "herren" ? EXAMPLES : EXAMPLES_W).map(x => ({ ...x }));
+// Beispielschrank Damen, Herren oder Alle. Wer die Einführung schon vor 0.33 gesehen hat, behält den bisherigen (Herren).
+const CLOSETS = ["damen", "herren", "alle"];
+const closet = () => CLOSETS.includes(meta.closet) ? meta.closet : (meta.onboarded ? "herren" : "damen");
+const exPool = () => closet() === "herren" ? EXAMPLES : closet() === "damen" ? EXAMPLES_W : EX_ALL_IDS.map(id => EXAMPLES_W.find(x => x.id === id) || EXAMPLES.find(x => x.id === id)).filter(Boolean);
+const exampleItems = () => exPool().map(x => ({ ...x }));
 state.items = exampleItems();
 function count(ev) { meta.counts[ev] = (meta.counts[ev] || 0) + 1; saveMeta(); }
 function noteChange() { meta.changes = (meta.changes || 0) + 1; saveMeta(); }
@@ -1131,8 +1136,8 @@ function extraFields(d, prefix) {
   const neckChips = Object.entries(NECKS).map(([k, l]) => `<button type="button" class="chip" data-act="${prefix}-neck" data-v="${k}" aria-pressed="${d.neck === k}">${l}</button>`).join("");
   return `${FIT_CATS.has(d.cat) ? `<div class="field"><span class="lbl">Schnitt</span><div class="chips wrap">${Object.entries(FITS).map(([k, l]) => `<button type="button" class="chip" data-act="${prefix}-fit" data-v="${k}" aria-pressed="${d.fit === k}">${l}</button>`).join("")}</div></div>` : ""}
     ${NECK_CATS.has(d.cat) ? `<div class="field"><span class="lbl">Ausschnitt</span><div class="chips wrap">${neckChips}</div></div>` : ""}
-    <div class="field"><span class="lbl">Stil</span><div class="chips wrap"><button type="button" class="chip" data-act="${prefix}-basic" aria-pressed="${!!d.basic}">Basic</button></div>
-      <p class="hint">Basics sind schlichte Teile, die zu fast allem passen, z. B. weißes T-Shirt oder dunkle Jeans.</p></div>
+    <div class="field"><span class="lbl">Stil</span><div class="chips wrap"><button type="button" class="chip" data-act="${prefix}-basic" aria-pressed="${!!d.basic}">Basic</button><button type="button" class="chip" data-act="${prefix}-unisex" aria-pressed="${!!d.unisex}">Unisex</button></div>
+      <p class="hint">Basics sind schlichte Teile, die zu fast allem passen, z. B. weißes T-Shirt oder dunkle Jeans. Unisex passt allen, z. B. Hoodie, Sneaker oder Mütze, und steht dann auch im Vinted-Inserat.</p></div>
     ${rareField(d, prefix)}`;
 }
 function detailFields(d, prefix) {
@@ -1143,8 +1148,8 @@ function detailFields(d, prefix) {
     ${patternFields(d, prefix)}${matFields(d, prefix)}${careFields(d, prefix)}
     ${FIT_CATS.has(d.cat) ? `<div class="field"><span class="lbl">Schnitt</span><div class="chips wrap">${Object.entries(FITS).map(([k, l]) => `<button type="button" class="chip" data-act="${prefix}-fit" data-v="${k}" aria-pressed="${d.fit === k}">${l}</button>`).join("")}</div></div>` : ""}
     ${NECK_CATS.has(d.cat) ? `<div class="field"><span class="lbl">Ausschnitt (optional)</span><div class="chips wrap">${neckChips}</div></div>` : ""}
-    <div class="field"><span class="lbl">Stil</span><div class="chips wrap"><button type="button" class="chip" data-act="${prefix}-basic" aria-pressed="${!!d.basic}">Basic</button></div>
-      <p class="hint">Basics sind schlichte Teile, die zu fast allem passen, z. B. weißes T-Shirt oder dunkle Jeans.</p></div>
+    <div class="field"><span class="lbl">Stil</span><div class="chips wrap"><button type="button" class="chip" data-act="${prefix}-basic" aria-pressed="${!!d.basic}">Basic</button><button type="button" class="chip" data-act="${prefix}-unisex" aria-pressed="${!!d.unisex}">Unisex</button></div>
+      <p class="hint">Basics sind schlichte Teile, die zu fast allem passen, z. B. weißes T-Shirt oder dunkle Jeans. Unisex passt allen, z. B. Hoodie, Sneaker oder Mütze, und steht dann auch im Vinted-Inserat.</p></div>
     ${rareField(d, prefix)}`;
 }
 function patIcon(d, p) {
@@ -2584,7 +2589,7 @@ function careTip(it) {
 function itemKv(it) {
   const tip = careTip(it);
   return `${it.brand ? `<dt>Marke</dt><dd>${esc(it.brand)}</dd>` : ""}${it.size ? `<dt>Größe</dt><dd>${esc(it.size)}</dd>` : ""}
-      <dt>Kategorie</dt><dd>${CATS[it.cat]}${it.type ? " · " + esc(it.type) : ""}${it.fit && FITS[it.fit] ? " · " + FITS[it.fit] : ""}${it.neck && NECKS[it.neck] ? " · " + NECKS[it.neck] : ""}${it.basic ? " · Basic" : ""}</dd>
+      <dt>Kategorie</dt><dd>${CATS[it.cat]}${it.type ? " · " + esc(it.type) : ""}${it.fit && FITS[it.fit] ? " · " + FITS[it.fit] : ""}${it.neck && NECKS[it.neck] ? " · " + NECKS[it.neck] : ""}${it.basic ? " · Basic" : ""}${it.unisex ? " · Unisex" : ""}</dd>
       <dt>Farbe</dt><dd>${esc(it.color)}${PATTERNS[it.pattern] && PATTERN_CATS.has(it.cat) ? ` · ${PATTERNS[it.pattern]} mit ${esc(color2Of(it))}` : ""}</dd>
       ${it.material?.length ? `<dt>Stoff</dt><dd>${esc(matText(it))}</dd>` : ""}${it.care ? `<dt>Etikett</dt><dd class="care-dd">${careLines(it.care)}</dd>` : ""}${tip ? `<dt>Pflege-Tipp</dt><dd>${tip}</dd>` : ""}${it.origin ? `<dt>Hergestellt in</dt><dd>${esc(it.origin)}</dd>` : ""}
       <dt>Anlass</dt><dd>${(it.occasions || []).map(o => OCC[o]).join(", ") || "–"}</dd>
@@ -2608,8 +2613,8 @@ function itemSheet(id, fromTag) {
       <div class="set-row"><button class="btn btn-ghost btn-sm" data-act="lend-ics" data-v="${it.id}">Rückgabe in Kalender</button><button class="btn btn-ghost btn-sm" data-act="lend-remind" data-v="${it.id}">Freundlich erinnern</button></div></div>` : ""}
     ${washEvery(it) ? `<div class="field"><span class="lbl">Waschen nach ca.</span>
       <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><div class="stepper"><button data-act="wash-every" data-v="${it.id}" data-d="-1" aria-label="Weniger">−</button><b>${washEvery(it)}</b><button data-act="wash-every" data-v="${it.id}" data-d="1" aria-label="Mehr">+</button></div><span class="hint">× Tragen · seit der letzten Wäsche ${it.sinceWash || 0}× getragen</span></div></div>` : ""}
-    <details class="fb-more"${!(it.type || it.basic) || state.openDetails === it.id ? " open" : ""}><summary>Art, Muster, Stoff, Pflegeetikett und Stil ${it.type || it.basic || it.pattern || it.material?.length || it.care ? "ändern" : "ergänzen"}</summary>
-      <div style="display:flex;flex-direction:column;gap:14px;margin-top:10px">${detailFields(it, "i").replace(/data-act="i-(type|neck|fit|pattern|color2|mat|care|caremode)" data-v="/g, `data-act="i-$1" data-v="${it.id}|`).replace(/data-act="i-basic"/, `data-act="i-basic" data-v="${it.id}"`).replace(/data-act="i-rare"/, `data-act="i-rare" data-v="${it.id}"`)}</div></details>
+    <details class="fb-more"${!(it.type || it.basic || it.unisex) || state.openDetails === it.id ? " open" : ""}><summary>Art, Muster, Stoff, Pflegeetikett und Stil ${it.type || it.basic || it.unisex || it.pattern || it.material?.length || it.care ? "ändern" : "ergänzen"}</summary>
+      <div style="display:flex;flex-direction:column;gap:14px;margin-top:10px">${detailFields(it, "i").replace(/data-act="i-(type|neck|fit|pattern|color2|mat|care|caremode)" data-v="/g, `data-act="i-$1" data-v="${it.id}|`).replace(/data-act="i-basic"/, `data-act="i-basic" data-v="${it.id}"`).replace(/data-act="i-unisex"/, `data-act="i-unisex" data-v="${it.id}"`).replace(/data-act="i-rare"/, `data-act="i-rare" data-v="${it.id}"`)}</div></details>
     <div class="field"><label for="itemBrand">Marke (optional)</label><input type="text" id="itemBrand" list="brandList" maxlength="40" autocomplete="off" placeholder="z. B. COS, Levi's, H&amp;M" value="${esc(it.brand || "")}">${brandList()}</div>
     ${SIZE_CATS.has(it.cat) ? `<div class="field"><label for="itemSize">Größe (optional)</label><input type="text" id="itemSize" list="sizeList" maxlength="12" autocomplete="off" placeholder="${SIZE_HINT[it.cat] || "z. B. M oder 38"}" value="${esc(it.size || "")}" style="max-width:220px">${sizeList(it.cat)}</div>` : ""}
     ${originField("itemOrigin", it.origin)}
@@ -2643,7 +2648,7 @@ function itemSheet(id, fromTag) {
 
 let addDraft = null;
 function addSheet() {
-  addDraft = { name: "", brand: "", size: "", origin: "", care: null, pattern: null, color2: null, material: [], type: null, neck: null, basic: false, cat: "top", color: "Schwarz", occasions: Array.isArray(meta.lastOcc) && meta.lastOcc.length ? [...meta.lastOcc] : ["freizeit"], file: null, preview: null };
+  addDraft = { name: "", brand: "", size: "", origin: "", care: null, pattern: null, color2: null, material: [], type: null, neck: null, basic: false, unisex: false, cat: "top", color: "Schwarz", occasions: Array.isArray(meta.lastOcc) && meta.lastOcc.length ? [...meta.lastOcc] : ["freizeit"], file: null, preview: null };
   drawAdd();
 }
 function drawAdd(focusName) {
@@ -2728,6 +2733,7 @@ function drawAdd(focusName) {
     if (addDraft.type) data.type = addDraft.type;
     if (addDraft.neck && NECK_CATS.has(addDraft.cat)) data.neck = addDraft.neck;
     if (addDraft.basic) data.basic = true;
+    if (addDraft.unisex) data.unisex = true;
     if (addDraft.rare !== undefined && addDraft.rare !== isRare({ cat: data.cat, type: data.type })) data.rare = addDraft.rare;
     if (addDraft.fit && FIT_CATS.has(addDraft.cat)) data.fit = addDraft.fit;
     if (pat) { data.pattern = pat; data.color2 = color2Of({ ...addDraft, pattern: pat }); }
@@ -2941,7 +2947,8 @@ function localListing(d) {
   if ((A.condition === "neu" || A.condition === "neu_etikett") && A.defects && A.defects !== "Keine Mängel") A.condition = "gut";
   const art = d.name || "Teil";
   const cond = COND[A.condition] || "";
-  const parts = [A.brand, art, d.color, A.size && "Gr. " + A.size, cond];
+  const uni = !!(d.itemId && byId(d.itemId)?.unisex);
+  const parts = [A.brand, art, uni && !/unisex/i.test(art) && "Unisex", d.color, A.size && "Gr. " + A.size, cond];
   let titel = "";
   for (const p of parts.filter(Boolean)) { const next = titel ? titel + " " + p : p; if (next.length <= 60) titel = next; }
   const base = { top: 30, bottom: 40, dress: 45, suit: 120, jacket: 70, shoes: 60, swim: 25, acc: 25, bag: 45, jewelry: 30 };
@@ -2953,8 +2960,8 @@ function localListing(d) {
   const inserat = Math.max(ziel + 1, Math.round(ziel * 1.12));
   const schnell = Math.max(2, Math.round(ziel * .8));
   const src = d.itemId ? byId(d.itemId) : null;
-  const details = [A.brand && "Marke: " + A.brand, src?.type && "Art: " + src.type, src?.fit && FITS[src.fit] && "Schnitt: " + FITS[src.fit], src?.neck && NECKS[src.neck] && "Ausschnitt: " + NECKS[src.neck], A.material && "Material: " + A.material, A.size && "Größe: " + A.size, A.measures && "Maße: " + A.measures, cond && "Zustand: " + cond + (A.defects && A.defects !== "Keine Mängel" ? " (" + A.defects + ")" : ", keine Mängel")].filter(Boolean).join("\n");
-  const tags = ["#" + (A.brand || "secondhand").replace(/\s+/g, "").toLowerCase(), "#" + art.split(" ").pop().toLowerCase(), d.color ? "#" + d.color.toLowerCase() : "", "#preloved", "#nachhaltig"].filter(Boolean).join(" ");
+  const details = [A.brand && "Marke: " + A.brand, src?.type && "Art: " + src.type, src?.fit && FITS[src.fit] && "Schnitt: " + FITS[src.fit], uni && "Unisex: passt Damen und Herren", src?.neck && NECKS[src.neck] && "Ausschnitt: " + NECKS[src.neck], A.material && "Material: " + A.material, A.size && "Größe: " + A.size, A.measures && "Maße: " + A.measures, cond && "Zustand: " + cond + (A.defects && A.defects !== "Keine Mängel" ? " (" + A.defects + ")" : ", keine Mängel")].filter(Boolean).join("\n");
+  const tags = ["#" + (A.brand || "secondhand").replace(/\s+/g, "").toLowerCase(), "#" + art.split(" ").pop().toLowerCase(), d.color ? "#" + d.color.toLowerCase() : "", uni ? "#unisex" : "", "#preloved", "#nachhaltig"].filter(Boolean).join(" ");
   return {
     titel,
     beschreibung: `${art}${A.brand ? " von " + A.brand : ""}${d.color ? " in " + d.color : ""}. ${A.condition === "neu_etikett" || A.condition === "neu" ? "Nie getragen, ich habe leider keine Verwendung dafür." : A.condition === "ok" ? "Getragen, mit sichtbaren Mängeln (siehe unten und Fotos)." : A.condition === "gut" ? "Getragen und gepflegt, leichte Gebrauchsspuren." : "Kaum getragen und gut gepflegt."}\n\n${details}\n\nSchneller Versand, Bündelrabatt möglich. Fragen gern per Nachricht.\n\n${tags}`,
@@ -3098,14 +3105,14 @@ async function generateListing() {
   sell.busy = "gen"; render();
   const it = d.itemId ? byId(d.itemId) : null;
   const srcIt = d.itemId ? byId(d.itemId) : null;
-  const info = { typ: srcIt?.type || "", schnitt: FITS[srcIt?.fit] || "", ausschnitt: NECKS[srcIt?.neck] || "", art: d.name || d.check?.seen?.art || "", kategorie: CATS[d.cat] || "", farbe: d.color || "", marke: A.brand, groesse: A.size, zustand: COND[A.condition], maengel: A.defects || "keine angegeben", material: A.material, masse: A.measures, neupreis_euro: A.originalPrice, mal_getragen: it ? it.wears || 0 : "unbekannt" };
+  const info = { typ: srcIt?.type || "", schnitt: FITS[srcIt?.fit] || "", ausschnitt: NECKS[srcIt?.neck] || "", art: d.name || d.check?.seen?.art || "", kategorie: CATS[d.cat] || "", farbe: d.color || "", marke: A.brand, groesse: A.size, zustand: COND[A.condition], maengel: A.defects || "keine angegeben", material: A.material, masse: A.measures, neupreis_euro: A.originalPrice, mal_getragen: it ? it.wears || 0 : "unbekannt", unisex: !!srcIt?.unisex };
   try {
     const r = await sample.json(`Du bist Experte für Secondhand-Mode auf Vinted Deutschland. Erstelle ein Inserat für diesen Artikel:
 ${JSON.stringify(info)}
 Auf den Fotos erkannt: ${JSON.stringify(d.check?.seen || {})}
 
 Preis: Du hast keinen Zugriff auf aktuelle Vinted-Preise, also schätze vorsichtig nach Erfahrungswerten für den Anteil vom Neupreis: Fast Fashion (z. B. Zara, H&M) neuwertig 20–35 %, gut 10–25 %; Sportmarken (Nike, Adidas) 35–55 % bzw. 20–40 %; Premium (z. B. COS, Arket) 50–65 % bzw. 30–50 %; Luxus 50–80 % bzw. 35–60 %; Zufriedenstellend deutlich darunter. Ohne Neupreis schätze den üblichen Neupreis der Marke. Der Inseratspreis liegt etwa 10–15 % über dem Zielpreis, damit Platz zum Verhandeln bleibt. Preise auf ,00 oder ,90 enden lassen.
-Titel: Marke + Art + Farbe + Größe + Zustand, höchstens 60 Zeichen, keine Emojis.
+Titel: Marke + Art + Farbe + Größe + Zustand, höchstens 60 Zeichen, keine Emojis. Wenn "unisex" true ist: das Wort "Unisex" in den Titel (nach der Art), in der Beschreibung erwähnen, dass es Damen und Herren passt, und #unisex als Hashtag.
 Beschreibung auf Deutsch in drei kurzen Absätzen: 1) ein bis zwei Sätze, warum das Teil schön ist; 2) Details: Marke, Material, Größe, Maße falls bekannt, Zustand und Mängel ehrlich; 3) schneller Versand, Bündelrabatt möglich, Fragen gern per Nachricht. Erfinde nichts, was nicht angegeben oder auf den Fotos erkannt wurde.
 Antworte nur mit JSON:
 {"titel": "", "beschreibung": "", "hashtags": ["#...", 5 bis 8 Suchbegriffe], "kategorie": "Vinted-Kategoriepfad, z. B. Herren > Kleidung > Pullover & Sweater", "preis": {"inserat": Zahl, "ziel": Zahl, "schnell": Zahl}, "begruendung": "ein Satz zur Preisschätzung", "suchbegriff": "2 bis 4 Wörter, um auf Vinted vergleichbare Artikel zu finden"}`, { cache: false });
@@ -3395,6 +3402,7 @@ document.addEventListener("click", async e => {
     case "d-type": toggleType(addDraft, v); addDraft.typeTouched = true; drawAdd(); break;
     case "d-neck": addDraft.neck = addDraft.neck === v ? null : v; addDraft.neckTouched = true; drawAdd(); break;
     case "d-basic": addDraft.basic = !addDraft.basic; drawAdd(); break;
+    case "d-unisex": addDraft.unisex = !addDraft.unisex; drawAdd(); break;
     case "d-rare": addDraft.rare = !isRare(addDraft); drawAdd(); break;
     case "d-fit": addDraft.fit = addDraft.fit === v ? null : v; drawAdd(); break;
     case "d-pattern": addDraft.pattern = v === "uni" ? null : v; drawAdd(); break;
@@ -3497,6 +3505,7 @@ document.addEventListener("click", async e => {
     case "i-fit": { state.openDetails = (v || "").split("|")[0]; const it = byId(v.split("|")[0]); if (!it) break; const f = v.split("|")[1]; await patchItem(it.id, { fit: it.fit === f ? null : f }); itemSheet(it.id); break; }
     case "i-type": { state.openDetails = (v || "").split("|")[0]; const it = byId(v.split("|")[0]); if (!it) break; const d = { ...it }; toggleType(d, v.split("|")[1]); await patchItem(it.id, { type: d.type || null, ...(d.neck !== it.neck ? { neck: d.neck } : {}) }); itemSheet(it.id); break; }
     case "i-neck": { state.openDetails = (v || "").split("|")[0]; const it = byId(v.split("|")[0]); if (!it) break; const n = v.split("|")[1]; await patchItem(it.id, { neck: it.neck === n ? null : n }); itemSheet(it.id); break; }
+    case "i-unisex": { state.openDetails = v; const it = byId(v); if (!it) break; await patchItem(it.id, { unisex: !it.unisex }); itemSheet(it.id); break; }
     case "i-basic": { state.openDetails = (v || "").split("|")[0]; const it = byId(v); if (!it) break; await patchItem(it.id, { basic: !it.basic }); itemSheet(it.id); break; }
     case "i-rare": { state.openDetails = v; const it = byId(v); if (!it) break; await patchItem(it.id, { rare: !isRare(it) }); itemSheet(it.id); break; }
     case "d-color": addDraft.color = v; addDraft.colorTouched = true; drawAdd(); break;
@@ -3612,6 +3621,7 @@ function settingsSheet(msg) {
       <div class="set-row">
         <button class="btn btn-soft" data-act="load-examples" data-v="damen">Beispielschrank Damen</button>
         <button class="btn btn-soft" data-act="load-examples" data-v="herren">Beispielschrank Herren</button>
+        <button class="btn btn-soft" data-act="load-examples" data-v="alle">Beispielschrank Alle</button>
         <button class="btn btn-soft" data-act="onb-show">Einführung ansehen</button>
         <button class="btn btn-danger${state.armedWipe ? " armed" : ""}" data-act="wipe">${state.armedWipe ? "Wirklich alles löschen? Nochmal tippen" : "Alles löschen"}</button>
       </div></div>
@@ -4208,7 +4218,7 @@ document.addEventListener("click", async e => {
     case "onb-show": closeSheet(); showOnboarding(); break;
     case "load-examples":
       if (SB.hasData()) { toast("Du hast schon eigene Teile. Lösch erst alles, um den Beispielschrank zu sehen."); break; }
-      if (v === "damen" || v === "herren") { meta.closet = v; saveMeta(); }
+      if (CLOSETS.includes(v)) { meta.closet = v; saveMeta(); }
       state.items = exampleItems(); state.usingExamples = true; state.plan = emptyPlan(); fillWeekLocal(); closeSheet(); state.tab = "schrank"; render(); break;
     case "wipe":
       if (!state.armedWipe) { state.armedWipe = true; settingsSheet(); break; }
@@ -4793,16 +4803,16 @@ async function saveQuick() {
 function showOnboarding() {
   if (document.getElementById("onb")) return;
   const LOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect class="d" x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/></svg>';
-  const pool = () => closet() === "herren" ? EXAMPLES : EXAMPLES_W;
+  const pool = exPool;
   const ex = id => pool().find(x => x.id === id) || pool()[0];
   const t = (id, st) => { const it = { ...ex(id), photo: null }; return `<div class="thumb">${garmentSvg(it)}${st ? pill(st) : ""}</div>`; };
   const pickCard = (v, ids, label) => `<button class="onb-pick" data-onb="pick" data-v="${v}"><span class="onb-pick-art">${ids.map(id => `<span class="thumb">${garmentSvg({ ...(EXAMPLES_W.find(x => x.id === id) || EXAMPLES.find(x => x.id === id)), photo: null })}</span>`).join("")}</span><b>${label}</b></button>`;
   const slideData = () => {
     const R = EX_ROLES[closet()], lent = ex(R.lent);
     return [
-      { art: `<div class="onb-picks">${pickCard("damen", ["ew01", "ew10", "ew18"], "Damen")}${pickCard("herren", ["ex01", "ex06", "ex13"], "Herren")}</div>`,
+      { art: `<div class="onb-picks">${pickCard("damen", ["ew01", "ew10", "ew18"], "Damen")}${pickCard("herren", ["ex01", "ex06", "ex13"], "Herren")}${pickCard("alle", ["ew07", "ew08", "ew16"], "Alle")}</div>`,
         eb: "Willkommen", h: "Wessen Schrank <em>ziehen wir ein?</em>",
-        p: "Danach zeigt dir die App einen passenden Beispielschrank. Dein eigener Schrank kann natürlich alles enthalten." },
+        p: "Danach zeigt dir die App einen passenden Beispielschrank. „Alle“ zeigt Teile aus beiden. Dein eigener Schrank kann natürlich alles enthalten." },
       { art: `<div class="onb-grid">${R.grid.map(([id, st]) => t(id, st)).join("")}</div>`,
         eb: "Überblick", h: "Dein Schrank <em>auf einen Blick</em>",
         p: "Trag deine Kleidung ein, mit Foto oder ohne. Du siehst sofort, was sauber im Schrank hängt und was gerade in der Wäsche ist." },
@@ -4868,7 +4878,7 @@ function showOnboarding() {
     e.stopPropagation();
     const a = b.dataset.onb;
     if (a === "pick") {
-      meta.closet = b.dataset.v === "herren" ? "herren" : "damen"; saveMeta(); count("onb:" + meta.closet);
+      meta.closet = CLOSETS.includes(b.dataset.v) ? b.dataset.v : "damen"; saveMeta(); count("onb:" + meta.closet);
       if (state.usingExamples) { state.items = exampleItems(); state.plan = emptyPlan(); fillWeekLocal(); render(); }
       drawSlides(); idx = -1; drawFoot(0);
       requestAnimationFrame(() => go(1));
