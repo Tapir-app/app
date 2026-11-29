@@ -685,6 +685,8 @@ a.wx-credit { color: inherit; text-decoration: underline; text-underline-offset:
 .lend-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 150px); gap: 8px; }
 .lend-grid input { border: 0; box-shadow: inset 0 0 0 1px var(--line-strong); background: var(--surface); border-radius: 14px; padding: 12px 12px; width: 100%; min-width: 0; font-size: 16px; }
 .chips-q { display: flex; gap: 6px; flex-wrap: wrap; }
+.hint-actions { display: flex; flex-direction: column; gap: 8px; align-items: stretch; margin-top: 18px; }
+.hint-actions .linkbtn { align-self: center; padding: 10px; }
 .chip-sm { padding: 6px 12px; font-size: 12.5px; }
 .tree { display: flex; flex-direction: column; gap: 22px; }
 .tree-cat { display: flex; flex-direction: column; gap: 10px; }
@@ -1934,11 +1936,9 @@ function renderBanner() {
   const b = document.getElementById("banner");
   if (!state.usingExamples && state.mode === "db" && state.items.length >= 10 && !meta.goalDone) { const seen = meta.goalSeen; meta.goalDone = todayIso(); saveMeta(); if (seen) setTimeout(() => toast("10 Teile geschafft! Deine Woche ist jetzt geplant."), 300); if (seen && state.plan && Object.values(state.plan.days).every(d => !d.items.length)) { fillWeekLocal(); savePlan(); } }
   if (state.tab === "verkaufen") { b.innerHTML = ""; return; }
-  if (state.usingExamples) {
-    const canSave = state.mode === "db";
-    b.innerHTML = `<div class="banner"><p><b>Das ist ein Beispielschrank.</b> Probier alles aus. Gespeichert wird erst, wenn du ihn übernimmst oder dein erstes eigenes Teil hinzufügst.</p>
-      <div class="row">${canSave ? '<button class="btn btn-primary" data-act="adopt">Als Start übernehmen</button>' : ""}<button class="btn btn-ghost" data-act="open-add">Eigenes Teil hinzufügen</button></div></div>`;
-  } else if (state.mode !== "db") {
+  // Beispielschrank und „Kurze Frage“ stehen nicht mehr oben auf der Seite, sondern kommen als Pop-up (startHints)
+  if (state.usingExamples) b.innerHTML = "";
+  else if (state.mode !== "db") {
     b.innerHTML = `<div class="banner"><p>Demo-Modus: Änderungen werden nicht gespeichert.</p></div>`;
   } else if (state.tab === "schrank") {
     const r = reminder(), n = state.items.length;
@@ -1959,12 +1959,37 @@ function renderBanner() {
       <div class="row"><button class="btn btn-primary" data-act="feedback">Feedback geben</button><button class="btn btn-ghost" data-act="feedback-later">Später</button></div></div>`;
     else b.innerHTML = gapBanner();
   } else b.innerHTML = "";
-  if (state.tab === "schrank" && !meta.source && meta.opens >= 2) b.insertAdjacentHTML("beforeend", sourceCard());
 }
 const SOURCES = [["freunde", "Freund:in hat sie gezeigt"], ["dede", "Von Dede"], ["social", "Social Media"], ["anders", "Anders"]];
-function sourceCard() {
-  return `<div class="banner" style="margin-top:12px"><p><b>Kurze Frage:</b> Wie bist du auf Tragfroh gekommen?</p>
-    <div class="chips-q">${SOURCES.map(([k, l]) => `<button class="chip" data-act="source" data-v="${k}">${l}</button>`).join("")}</div></div>`;
+function exampleSheet() {
+  openSheet(`<h2>Das ist ein Beispielschrank</h2>
+    <p class="sub">Probier alles aus. Gespeichert wird erst, wenn du ihn übernimmst oder dein erstes eigenes Teil hinzufügst.</p>
+    <div class="hint-actions">
+      <button class="btn btn-primary btn-wide" data-act="adopt">Als Start übernehmen</button>
+      <button class="btn btn-ghost btn-wide" data-act="open-add">Eigenes Teil hinzufügen</button>
+      <button class="linkbtn" data-act="close-sheet">Erst weiter umschauen</button>
+    </div>`);
+}
+function sourceSheet() {
+  openSheet(`<h2>Kurze Frage</h2>
+    <p class="sub">Wie bist du auf Tragfroh gekommen?</p>
+    <div class="chips-q">${SOURCES.map(([k, l]) => `<button class="chip" data-act="source" data-v="${k}">${l}</button>`).join("")}</div>
+    <div class="hint-actions"><button class="linkbtn" data-act="close-sheet">Lieber nicht sagen</button></div>`);
+}
+// Höchstens ein Pop-up pro Start, nie über der Einführung oder einem offenen Fenster.
+// Beispielschrank: bei den ersten 3 Starts, danach höchstens alle 3 Tage als Erinnerung. Nicht direkt nach der Einführung.
+// Kurze Frage: genau einmal ab dem 2. Start, danach nie wieder (egal ob beantwortet oder weggeklickt).
+function startHints(fromOnb) {
+  setTimeout(() => {
+    if (!scrim.hidden || document.getElementById("onb") || state.tab !== "schrank" || state.mode !== "db") return;
+    if (state.usingExamples) {
+      if (fromOnb) return;
+      const n = meta.exHintN || 0;
+      if (n < 3 || !meta.exHintAt || daysSince(meta.exHintAt) >= 3) { meta.exHintN = n + 1; meta.exHintAt = todayIso(); saveMeta(); exampleSheet(); }
+      return;
+    }
+    if (!meta.source && !meta.sourceAsked && meta.opens >= 2) { meta.sourceAsked = todayIso(); saveMeta(); sourceSheet(); }
+  }, 1200);
 }
 const daysSince = isoStr => Math.max(0, Math.floor((Date.now() - Date.parse(isoStr)) / 86400000));
 function reminder() {
@@ -3352,7 +3377,7 @@ document.addEventListener("click", async e => {
       else { const n = byId(v)?.name; closeSheet(); await removeItem(v); toast(`„${n}“ gelöscht.`); }
       break;
     case "open-add": addSheet(); break;
-    case "adopt": adoptExamples(); break;
+    case "adopt": if (!scrim.hidden) closeSheet(); adoptExamples(); break;
     case "weather": state.plan.weather = v; render(); savePlan(); break;
     case "occ": {
       const d = state.plan.days[v];
@@ -3583,6 +3608,7 @@ function settingsSheet(msg) {
         <button class="btn btn-ghost" data-act="csv-open">Liste importieren</button>
         <button class="btn btn-ghost" data-act="csv-export">Als Liste speichern</button>
       </div>
+      ${state.usingExamples && state.mode === "db" ? '<div class="set-row"><button class="btn btn-primary" data-act="adopt">Beispielschrank als Start übernehmen</button></div>' : ""}
       <div class="set-row">
         <button class="btn btn-soft" data-act="load-examples" data-v="damen">Beispielschrank Damen</button>
         <button class="btn btn-soft" data-act="load-examples" data-v="herren">Beispielschrank Herren</button>
@@ -4139,7 +4165,7 @@ function probeSummary() {
   return out.length ? "Geld-Tests: " + out.join(" · ") : "";
 }
 
-const APP_VERSION = "0.35";
+const APP_VERSION = "0.36";
 document.addEventListener("click", async e => {
   const el = e.target.closest("[data-act]"); if (!el) return;
   switch (el.dataset.act) {
@@ -4214,7 +4240,7 @@ document.addEventListener("click", async e => {
     case "q-ki": quickKI(); break;
     case "ki-remove": try { await caches.delete("giyo-ki-1"); } catch {} delete meta.kiLocal; saveMeta(); kiState.mod = null; settingsSheet("Foto-Erkennung entfernt. Du kannst sie jederzeit neu laden."); break;
     case "q-save": saveQuick(); break;
-    case "source": meta.source = el.dataset.v; saveMeta(); render(); toast("Danke!"); break;
+    case "source": meta.source = el.dataset.v; saveMeta(); if (!scrim.hidden) closeSheet(); render(); toast("Danke!"); break;
     case "invite": invite(); break;
     case "stats": statsSheet(); break;
     case "review": reviewSheet(); sheet.scrollTop = 0; break;
@@ -4884,6 +4910,7 @@ function showOnboarding() {
   render();
   loadWeather();
   if (!meta.onboarded && !SB.hasData()) showOnboarding();
+  else startHints();
   // Browser bitten, die Daten nicht automatisch zu löschen (wenn der Speicher knapp wird)
   if (SB.hasData()) navigator.storage?.persist?.().catch(() => {});
 })();
