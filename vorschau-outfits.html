@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Tragfroh – Test: Fotos freistellen und kombinieren</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+:root { --bg:#f4efe8; --card:#fbf8f3; --ink:#1d1c1a; --muted:#77736b; --line:#e4ddd2; --accent:#2f4a3a; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.45 "Geist", system-ui, sans-serif; }
+main { max-width:760px; margin:0 auto; padding:20px 16px 60px; }
+h1 { font:500 28px/1.15 "Fraunces", Georgia, serif; margin:6px 0 6px; }
+h2 { font:500 21px/1.2 "Fraunces", Georgia, serif; margin:28px 0 8px; }
+p.hint { color:var(--muted); font-size:14px; margin:4px 0 12px; }
+.btn { display:inline-flex; align-items:center; gap:8px; border:0; border-radius:999px; padding:12px 18px; background:var(--accent); color:#fff; font:inherit; font-weight:500; cursor:pointer; }
+.btn.ghost { background:transparent; color:var(--ink); border:1px solid var(--line); }
+#status { font-size:14px; color:var(--muted); min-height:20px; margin-top:8px; }
+.teile { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:12px; }
+.teil { background:var(--card); border-radius:16px; padding:10px; border:1px solid var(--line); }
+.teil .bilder { position:relative; aspect-ratio:1; display:grid; place-items:center; }
+.teil canvas, .teil img { max-width:100%; max-height:100%; filter:drop-shadow(0 6px 8px rgba(0,0,0,.12)); }
+.teil img.vorher { position:absolute; left:6px; top:6px; width:38px; height:38px; object-fit:cover; border-radius:8px; filter:none; border:2px solid #fff; }
+.chips { display:flex; flex-wrap:wrap; gap:4px; margin-top:8px; }
+.chip { border:1px solid var(--line); background:#fff; border-radius:999px; padding:3px 9px; font-size:13px; cursor:pointer; }
+.chip.on { background:var(--ink); color:#fff; border-color:var(--ink); }
+.raster { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); border-top:1px solid var(--line); border-left:1px solid var(--line); }
+.raster canvas { width:100%; height:auto; display:block; border-right:1px solid var(--line); border-bottom:1px solid var(--line); background:var(--card); cursor:pointer; }
+#gross { position:fixed; inset:0; background:rgba(244,239,232,.97); display:none; place-items:center; padding:20px; z-index:5; }
+#gross canvas { max-width:100%; max-height:88vh; }
+.leer { color:var(--muted); font-size:14px; padding:14px 0; }
+.note { background:#fff; border:1px solid var(--line); border-radius:14px; padding:12px 14px; font-size:14px; color:#4a4740; margin-top:18px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Fotos freistellen und kombinieren</h1>
+  <p class="hint">Testseite. Mach Fotos von ein paar Teilen (am besten einzeln, ausgebreitet oder auf dem Bügel, vor ruhigem Hintergrund). Die App schneidet sie aus und legt alle Kombinationen an. Deine Fotos verlassen das Handy dabei nicht.</p>
+  <label class="btn"><input id="datei" type="file" accept="image/*" multiple hidden>Fotos wählen</label>
+  <div id="status"></div>
+
+  <h2>Deine Teile</h2>
+  <p class="hint">Stimmt die Sorte? Antippen zum Ändern.</p>
+  <div id="teile" class="teile"><div class="leer">Noch keine Fotos.</div></div>
+
+  <h2>Alle Kombinationen</h2>
+  <p class="hint">Antippen für groß.</p>
+  <div id="raster" class="raster"></div>
+  <div id="kein" class="leer">Mindestens ein Oberteil und eine Hose oder ein Rock nötig.</div>
+
+  <div class="note">So funktioniert es: Ein kleines offenes Modell (U²-Net, 4,6 MB) erkennt auf dem Handy, wo das Kleidungsstück ist, und entfernt den Rest. Bei Jacken wird die Mitte geöffnet, damit das Teil darunter zu sehen ist. Eine echte Person im Outfit ist hier bewusst nicht dabei.</div>
+</main>
+<div id="gross"></div>
+
+<script type="module">
+import { laden, freistellen } from "./freisteller/freisteller.js";
+const SORTEN = [["jacke","Jacke"],["oben","Oberteil"],["unten","Hose/Rock"],["schuhe","Schuhe"]];
+const teile = [];
+const $ = id => document.getElementById(id);
+
+function raten(c) {
+  const r = c.height / c.width;
+  if (r > 1.15) return "unten";
+  if (r < 0.7) return "schuhe";
+  return "oben";
+}
+
+$("datei").addEventListener("change", async e => {
+  const files = [...e.target.files]; e.target.value = "";
+  if (!files.length) return;
+  $("status").textContent = "Lade Freisteller (einmalig ca. 17 MB) …";
+  try { await laden(); } catch (err) { $("status").textContent = "Konnte nicht laden: " + err.message; return; }
+  for (let i = 0; i < files.length; i++) {
+    $("status").textContent = `Stelle frei: ${i + 1} von ${files.length} …`;
+    const url = URL.createObjectURL(files[i]);
+    const img = new Image(); img.src = url; await img.decode();
+    const t0 = performance.now();
+    const c = await freistellen(img);
+    teile.push({ c, url, sorte: raten(c), ms: Math.round(performance.now() - t0) });
+    zeigeTeile(); zeigeRaster();
+  }
+  const ms = teile.slice(-files.length).map(t => t.ms);
+  $("status").textContent = `Fertig. Ca. ${(ms.reduce((a, b) => a + b, 0) / ms.length / 1000).toFixed(1)} s pro Foto.`;
+});
+
+function zeigeTeile() {
+  const box = $("teile"); box.innerHTML = "";
+  teile.forEach((t, i) => {
+    const d = document.createElement("div"); d.className = "teil";
+    const b = document.createElement("div"); b.className = "bilder";
+    b.append(t.c);
+    const v = document.createElement("img"); v.src = t.url; v.className = "vorher"; v.alt = "vorher"; b.append(v);
+    const ch = document.createElement("div"); ch.className = "chips";
+    for (const [k, l] of SORTEN) {
+      const x = document.createElement("button"); x.className = "chip" + (t.sorte === k ? " on" : ""); x.textContent = l;
+      x.onclick = () => { t.sorte = k; zeigeTeile(); zeigeRaster(); };
+      ch.append(x);
+    }
+    d.append(b, ch); box.append(d);
+  });
+}
+
+/* Ein Teil mittig in ein Feld setzen (passend skaliert). */
+function setze(ctx, c, cx, top, maxW, maxH) {
+  const s = Math.min(maxW / c.width, maxH / c.height);
+  const w = c.width * s, h = c.height * s;
+  ctx.drawImage(c, cx - w / 2, top, w, h);
+  return { x: cx - w / 2, y: top, w, h };
+}
+
+function outfit(o, W = 360, H = 520) {
+  const cv = document.createElement("canvas"); cv.width = W * 2; cv.height = H * 2;
+  const ctx = cv.getContext("2d"); ctx.scale(2, 2);
+  ctx.fillStyle = "#fbf8f3"; ctx.fillRect(0, 0, W, H);
+  ctx.shadowColor = "rgba(0,0,0,.14)"; ctx.shadowBlur = 14; ctx.shadowOffsetY = 6;
+  const cx = W / 2;
+  const unten = o.unten, schuhe = o.schuhe;
+  const bottomEnd = schuhe ? 0.86 : 0.95;
+  if (unten) setze(ctx, unten.c, cx, H * 0.40, W * 0.46, H * (bottomEnd - 0.40));
+  if (schuhe) setze(ctx, schuhe.c, cx, H * 0.86, W * 0.36, H * 0.11);
+  if (o.oben && !o.jacke) setze(ctx, o.oben.c, cx, H * 0.06, W * 0.64, H * 0.42);
+  if (o.jacke) {
+    // Jacke offen tragen: Mitte ausschneiden, darin nur die Mitte des Teils darunter zeigen
+    const j = o.jacke.c, s = Math.min(W * 0.74 / j.width, H * 0.47 / j.height);
+    const jw = j.width * s, jh = j.height * s, jx = cx - jw / 2, jy = H * 0.045;
+    let keil = null;
+    if (o.oben) {
+      const ob = o.oben.c, os = Math.min(W * 0.64 / ob.width, H * 0.44 / ob.height);
+      const ow = ob.width * os, oh = ob.height * os, oy = jy + jh * 0.02;
+      const tief = Math.min(jh, oy + oh - jy) - 2;           // Keil endet, wo das Oberteil endet
+      const f = tief / jh;
+      keil = [[0.40, 0], [0.60, 0], [0.60 - 0.05 * f, f], [0.40 + 0.05 * f, f]];
+      ctx.save(); ctx.beginPath();
+      keil.forEach(([x, y], i) => ctx[i ? "lineTo" : "moveTo"](jx + jw * x, jy + jh * y)); ctx.closePath(); ctx.clip();
+      ctx.drawImage(ob, cx - ow / 2, oy, ow, oh); ctx.restore();
+    }
+    const t = document.createElement("canvas"); t.width = j.width; t.height = j.height;
+    const tx = t.getContext("2d"); tx.drawImage(j, 0, 0);
+    if (keil) {
+      tx.globalCompositeOperation = "destination-out"; tx.beginPath();
+      keil.forEach(([x, y], i) => tx[i ? "lineTo" : "moveTo"](j.width * x, j.height * y)); tx.closePath(); tx.fill();
+    }
+    ctx.drawImage(t, jx, jy, jw, jh);
+  }
+  return cv;
+}
+
+function zeigeRaster() {
+  const g = s => teile.filter(t => t.sorte === s);
+  const J = g("jacke"), O = g("oben"), U = g("unten"), S = g("schuhe");
+  const box = $("raster"); box.innerHTML = "";
+  if (!O.length && !J.length || !U.length) { $("kein").style.display = ""; return; }
+  $("kein").style.display = "none";
+  const jacken = J.length ? J : [null], schuhe = S.length ? S : [null], oben = O.length ? O : [null];
+  let n = 0;
+  for (const jacke of jacken) for (const ob of oben) for (const u of U) for (const s of schuhe) {
+    if (n++ >= 60) return;
+    const cv = outfit({ jacke, oben: ob, unten: u, schuhe: s });
+    cv.onclick = () => { const gr = $("gross"); gr.innerHTML = ""; gr.append(outfit({ jacke, oben: ob, unten: u, schuhe: s }, 420, 600)); gr.style.display = "grid"; };
+    box.append(cv);
+  }
+}
+$("gross").onclick = () => { $("gross").style.display = "none"; };
+</script>
+</body>
+</html>
