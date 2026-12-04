@@ -11,16 +11,50 @@ concurrency:
   group: pages
   cancel-in-progress: true
 jobs:
-  deploy:
+  bauen:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # verdichtet index.html, shim.js, sw.js und ki/erkennen.js in den Ordner dist/
+      - run: npm install --no-save html-minifier-terser@7.2.0 terser@5.36.0
+      - run: node werkzeuge/build.mjs
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+  # Übergang: solange die App noch unter tapir-app.github.io/app läuft
+  github-pages:
+    needs: bauen
     runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: .
       - id: deployment
         uses: actions/deploy-pages@v4
+  # IONOS-Webhosting: läuft erst, wenn die Zugangsdaten als Secrets eingetragen sind
+  ionos:
+    needs: bauen
+    runs-on: ubuntu-latest
+    env:
+      HOST: ${{ secrets.IONOS_SFTP_HOST }}
+      USER: ${{ secrets.IONOS_SFTP_USER }}
+      PASS: ${{ secrets.IONOS_SFTP_PASSWORD }}
+      DIR: ${{ secrets.IONOS_SFTP_DIR }}
+    steps:
+      - id: check
+        run: echo "ok=$([ -n "$HOST" ] && echo yes || echo no)" >> "$GITHUB_OUTPUT"
+      - if: steps.check.outputs.ok == 'yes'
+        uses: actions/download-artifact@v4
+        with:
+          name: github-pages
+      - if: steps.check.outputs.ok == 'yes'
+        run: |
+          mkdir dist && tar -xf artifact.tar -C dist
+          sudo apt-get install -y -qq lftp >/dev/null
+          lftp -u "$USER","$PASS" "sftp://$HOST" -e "set sftp:auto-confirm yes; set net:max-retries 3; \
+            mirror -R --ignore-time --verbose dist/ki ${DIR:-/tragfroh}/ki; \
+            mirror -R --delete --exclude ki/ --verbose dist/ ${DIR:-/tragfroh}/; bye"
