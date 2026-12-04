@@ -1965,7 +1965,8 @@ function renderBanner() {
     else b.innerHTML = gapBanner();
   } else b.innerHTML = "";
 }
-const SOURCES = [["freunde", "Freund:in hat sie gezeigt"], ["dede", "Von Dede"], ["social", "Social Media"], ["anders", "Anders"]];
+const SOURCES = [["freunde", "Freund:in hat sie gezeigt"], ["persoenlich", "Persönlich angesprochen"], ["store", "Im App-Store gefunden"], ["social", "Social Media"], ["anders", "Anders"]];
+const SOURCES_OLD = { dede: "Von Dede" }; // alte Antworten bleiben lesbar
 function exampleSheet() {
   openSheet(`<h2>Das ist ein Beispielschrank</h2>
     <p class="sub">Probier alles aus. Gespeichert wird erst, wenn du ihn übernimmst oder dein erstes eigenes Teil hinzufügst.</p>
@@ -4496,7 +4497,7 @@ function usageSummary() {
   ];
   for (const [k, label] of Object.entries(TRACKED)) if (meta.counts[k]) lines.push(`${label}: ${meta.counts[k]}`);
   if (meta.counts.nfc) lines.push(`Per NFC-Etikett geöffnet: ${meta.counts.nfc}`);
-  if (meta.source) lines.push(`Gekommen über: ${(SOURCES.find(x => x[0] === meta.source) || [0, meta.source === "einladung" ? "Einladungslink" : meta.source])[1]}`);
+  if (meta.source) lines.push(`Gekommen über: ${(SOURCES.find(x => x[0] === meta.source) || [0, meta.source === "einladung" ? "Einladungslink" : (SOURCES_OLD[meta.source] || meta.source)])[1]}`);
   if (meta.city) lines.push("Echtes Wetter: an");
   const e = ecoSaved(own); if (e.n) lines.push(`Nochmal getragen statt gewaschen: ${e.n}`);
   const pc = own.filter(i => i.price > 0).length; if (pc) lines.push(`Teile mit Kaufpreis: ${pc}`);
