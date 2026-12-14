@@ -200,7 +200,9 @@ a.btn { text-decoration: none; }
 .today .btn-inv { background: var(--inv-fg); color: var(--inv-bg); }
 .today-acts { display: flex; gap: 10px; }
 .today-acts .btn-inv { flex: 1 1 auto; }
-.today .btn-share { flex: none; width: 46px; padding: 0; background: rgba(127, 127, 120, .26); color: var(--inv-fg); }
+.today .btn-share { flex: none; padding: 0 16px; gap: 6px; background: rgba(127, 127, 120, .26); color: var(--inv-fg); }
+.today .btn-share svg { width: 18px; height: 18px; }
+@media (max-width: 340px) { .today .btn-share span { display: none; } .today .btn-share { padding: 0; width: 46px; } }
 .icon-btn.share:active { transform: scale(.9); }
 .add-alt { display: flex; flex-direction: column; gap: 8px; }
 .add-alt .cardlink span, .sheet .cardlink span { display: block; line-height: 1.35; margin-top: 2px; }
@@ -605,6 +607,13 @@ html.kb-open .sheet { max-height: calc(var(--vv-h, 100vh) - 8px); animation: non
 .lst-entwurf i { background: var(--faint); }
 .lst-online i { background: var(--st-waesche); }
 .lst-verkauft i { background: var(--st-schrank); }
+.earn { background: var(--accent-soft); border-radius: var(--r); padding: 16px 18px; display: flex; flex-direction: column; gap: 4px; }
+.earn .eyebrow { color: var(--accent); }
+.earn b { font-family: var(--font-display); font-weight: 420; font-size: 40px; line-height: 1.05; color: var(--ink); }
+.earn p { margin: 0; font-size: 14px; color: var(--ink); }
+.earn .m { font-size: 13px; color: var(--muted); }
+.earn .btn { align-self: flex-start; margin-top: 8px; }
+.earn-sold { display: flex; flex-direction: column; gap: 6px; }
 .copyrow { display: flex; gap: 8px; flex-wrap: wrap; }
 .copyrow .btn { flex: 1 1 120px; }
 .steps-howto { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
@@ -1145,7 +1154,7 @@ const TRACKED = {
   "invite": "Freunde eingeladen", "stats": "Schrank in Zahlen angesehen", "stats-share": "Zahlen als Bild geteilt",
   "lend-remind": "An Rückgabe erinnert", "lend-ics": "Rückgabe in Kalender", "wx-pick": "Ort fürs Wetter gewählt", "wash-every": "Waschrhythmus angepasst", "wash-all": "Doch alle gewaschen",
   "av-set": "Figur angepasst", "cat-fold": "Kategorie ein-/ausgeklappt", "cat-move": "Kategorien umsortiert", "tab:woche": "Woche angesehen", "tab:waesche": "Wäsche angesehen", "tab:verkaufen": "Verkaufen angesehen", "fstatus": "Filter genutzt",
-  "review": "Wochenrückblick angesehen", "review-share": "Wochenrückblick als Bild geteilt", "share-outfit": "Outfit als Bild geteilt",
+  "review": "Wochenrückblick angesehen", "review-share": "Wochenrückblick als Bild geteilt", "share-outfit": "Outfit als Bild geteilt", "share-earn": "Verdienst als Bild geteilt",
   "install-how": "Hinweis Home-Bildschirm geöffnet", "type-open": "Aufschreiben geöffnet", "type-import": "Aufgeschriebene Teile übernommen", "quick-capture": "Mehrere Fotos auf einmal erfasst",
   "csv-open": "Listen-Import geöffnet", "csv-import": "Liste importiert", "csv-export": "Als Liste gespeichert", "mail-probe": "„Aus Bestellung übernehmen“ angesehen", "value-sell": "Vom Schrankwert zum Verkaufen", "gear-tog": "Ausrüstung abgehakt", "gear-add": "Eigene Ausrüstung hinzugefügt"
 };
@@ -1650,9 +1659,9 @@ const KATALOG = { "T-Shirt": "t-shirt", "Longsleeve": "longsleeve", "Hemd": "hem
   "Tasche": "tasche", "Rucksack": "rucksack", "Sporttasche": "sporttasche", "Reisetasche": "reisetasche",
   "Koffer": "koffer", "Armband": "armband", "Kette": "kette", "Ohrringe": "ohrringe", "Ring": "ring", "Uhr": "uhr", "Brosche": "brosche", "Fußkettchen": "fusskettchen" };
 /* Muster als Kachel über dem umgefärbten Foto (gleiche Maske, Falten bleiben durch „multiply“ sichtbar) */
-function katPattern(it) {
+function katPatternDef(it) {
   const p = it.pattern;
-  if (!PATTERNS[p] || !PATTERN_CATS.has(it.cat)) return "";
+  if (!PATTERNS[p] || !PATTERN_CATS.has(it.cat)) return null;
   const c2 = encodeURIComponent(COLOR_HEX[color2Of(it)] || "#ffffff");
   let w = 12, h = 12, body = "", size = "11%";
   if (p === "streifen") {
@@ -1667,7 +1676,62 @@ function katPattern(it) {
     body = fl(4, 4) + fl(12, 12);
   }
   const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='${w}' height='${h}'>${body}</svg>`;
-  return `;--kp:url(&quot;data:image/svg+xml,${svg.replace(/</g, "%3C").replace(/>/g, "%3E").replace(/#/g, "%23")}&quot;);--ks:${size} auto`;
+  return { url: `data:image/svg+xml,${svg.replace(/</g, "%3C").replace(/>/g, "%3E").replace(/#/g, "%23")}`, size, w, h };
+}
+function katPattern(it) {
+  const d = katPatternDef(it);
+  return d ? `;--kp:url(&quot;${d.url}&quot;);--ks:${d.size} auto` : "";
+}
+/* Katalogbild umgefärbt auf eine Leinwand (wie .kat-in: Farbe + Muster, Foto „multiply“, Maske aus dem Foto). Für geteilte Bilder. */
+async function katCanvas(it, u, w, h) {
+  const im = await loadImg(u || `katalog/${KATALOG[it.type]}.webp`);
+  w = Math.max(1, Math.round(w || im.width)); h = Math.max(1, Math.round(h || im.height));
+  const c = document.createElement("canvas"); c.width = w; c.height = h;
+  const x = c.getContext("2d");
+  x.fillStyle = COLOR_HEX[it.color] || "#9b9ea6"; x.fillRect(0, 0, w, h);
+  const pd = katPatternDef(it);
+  if (pd) {
+    try {
+      const tile = await loadImg(pd.url), tw = w * parseFloat(pd.size) / 100, th = tw * pd.h / pd.w;
+      const pat = x.createPattern(tile, "repeat");
+      pat.setTransform(new DOMMatrix().translate((w / 2 - tw / 2) % tw, 0).scale(tw / pd.w, th / pd.h));
+      x.fillStyle = pat; x.fillRect(0, 0, w, h);
+    } catch {}
+  }
+  x.globalCompositeOperation = "multiply"; x.drawImage(im, 0, 0, w, h);
+  x.globalCompositeOperation = "screen"; x.globalAlpha = .07; x.drawImage(im, 0, 0, w, h);
+  x.globalAlpha = 1; x.globalCompositeOperation = "destination-in"; x.drawImage(im, 0, 0, w, h);
+  return c;
+}
+/* Outfit wie getragen (pfigHtml) auf eine Leinwand zeichnen: gleiche Ebenen, gleiche Maße */
+async function pfigCanvas(list, H) {
+  const sex = pfigSex(), F = PFIG.fig[sex], FW = F.w, FH = F.h - PF_Y0, sc = H / FH;
+  const c = document.createElement("canvas"); c.width = Math.round(FW * sc); c.height = Math.round(H);
+  const x = c.getContext("2d");
+  const html = pfigHtml(list), doc = new DOMParser().parseFromString(html, "text/html");
+  const bb = [Infinity, Infinity, -Infinity, -Infinity], grow = (L, T, w, h) => { bb[0] = Math.min(bb[0], L); bb[1] = Math.min(bb[1], T); bb[2] = Math.max(bb[2], L + w); bb[3] = Math.max(bb[3], T + h); };
+  for (const el of doc.querySelector(".pfig").children) {
+    const st = el.style, L = parseFloat(st.left) / 100 * c.width, T = parseFloat(st.top) / 100 * c.height;
+    try {
+      if (el.classList.contains("pf-base")) { x.drawImage(await loadImg(el.getAttribute("src")), 0, 0, c.width, c.height); continue; }
+      const w = parseFloat(st.width) / 100 * c.width, h = parseFloat(st.height) / 100 * c.height;
+      if (el.tagName === "IMG") { x.drawImage(await loadImg(el.getAttribute("src")), L, T, w, h); continue; }
+      const u = el.querySelector("img")?.getAttribute("src"), it = list.find(i => String(i.id) === el.dataset.id);
+      if (!it) continue;
+      const g = await katCanvas(it, u, w, h);
+      x.save();
+      const cp = st.clipPath || el.getAttribute("style").match(/clip-path:([^;]+)/)?.[1] || "";
+      const poly = cp.match(/polygon\((.+)\)/), ins = cp.match(/inset\(([\d.]+)%/);
+      if (poly) { x.beginPath(); poly[1].split(",").forEach((pt, i) => { const [a, b] = pt.trim().split(/\s+/).map(v => parseFloat(v) / 100); x[i ? "lineTo" : "moveTo"](L + a * w, T + b * h); }); x.closePath(); x.clip(); }
+      else if (ins) { x.beginPath(); x.rect(L, T + parseFloat(ins[1]) / 100 * h, w, h); x.clip(); }
+      x.drawImage(g, L, T, w, h); x.restore(); grow(L, T, w, h);
+    } catch {}
+  }
+  if (PF_PUPPE || !(bb[2] > bb[0])) return c;
+  // ohne Puppe: auf die Kleidung zuschneiden, damit das Outfit das Bild füllt
+  const cx = Math.max(0, Math.floor(bb[0])), cy = Math.max(0, Math.floor(bb[1])), cw = Math.min(c.width, Math.ceil(bb[2])) - cx, ch = Math.min(c.height, Math.ceil(bb[3])) - cy;
+  const o = document.createElement("canvas"); o.width = cw; o.height = ch; o.getContext("2d").drawImage(c, cx, cy, cw, ch, 0, 0, cw, ch);
+  return o;
 }
 function katStyle(it, u) { return `--kc:${COLOR_HEX[it.color] || "#9b9ea6"};--km:url(${u})${katPattern(it)}`; }
 function katalogArt(it) {
@@ -1936,7 +2000,7 @@ function pfigHtml(list, cls) {
     const [x, y0, w, h] = PFIG.place[it.type].box, y = y0 - PF_Y0, u = `katalog/${KATALOG[it.type]}${it === jk && vj ? "-figur" : ""}.webp`;
     let clip = PF_PUPPE && PF_HOOD.has(it.type) && PF_HOOD_Y > y0 ? `;clip-path:inset(${((PF_HOOD_Y - y) / h * 100).toFixed(2)}% 0 0 0)` : "";
     if (it === under) clip = `;clip-path:polygon(${vj.map(([px, py]) => `${((px - x) / w * 100).toFixed(2)}% ${((py - y0) / h * 100).toFixed(2)}%`).join(",")})`;
-    return `<span class="pf-g" style="left:${pct(x, W)};top:${pct(y, H)};width:${pct(w, W)};height:${pct(h, H)}${clip}"><span class="kat-in" style="${katStyle(it, u)}"><img src="${u}" alt="" decoding="async"><img class="kat-hl" src="${u}" alt="" decoding="async"></span></span>`;
+    return `<span class="pf-g" data-id="${esc(it.id)}" style="left:${pct(x, W)};top:${pct(y, H)};width:${pct(w, W)};height:${pct(h, H)}${clip}"><span class="kat-in" style="${katStyle(it, u)}"><img src="${u}" alt="" decoding="async"><img class="kat-hl" src="${u}" alt="" decoding="async"></span></span>`;
   };
   let hands = "";
   if (PF_PUPPE && outer) PFIG.place[outer.type].cuffs.forEach(([cx, cy], k) => {
@@ -2335,7 +2399,7 @@ function viewSchrank() {
       ${wxStrip}
       ${todayItems.length ? `${canFigure(todayItems) ? `<div class="look"><div class="look-fig">${figureAny(todayItems)}</div><div class="look-list">${todayItems.map(it => `<button class="look-item${it.status !== "schrank" ? " warn" : ""}" data-act="open-item" data-v="${it.id}"><div class="thumb">${thumb(it)}</div><span>${esc(it.name)}</span></button>`).join("")}${karList("jacket").length >= 2 ? `<button class="look-more" data-act="kar-open" data-v="jacket">Jacken durchblättern ›</button>` : karList("top").length >= 2 ? `<button class="look-more" data-act="kar-open" data-v="top">Oberteile durchblättern ›</button>` : ""}</div></div>`
         : `<div class="outfit">${todayItems.map(it => `<button class="mini${it.status !== "schrank" ? " warn" : ""}" data-act="open-item" data-v="${it.id}"><div class="thumb">${thumb(it)}</div><span>${esc(it.name)}</span></button>`).join("")}</div>`}
-      <div class="today-acts">${todayItems.every(wornAlready) ? '<button class="btn btn-inv" disabled>Getragen ✓</button>' : '<button class="btn btn-inv" data-act="worn-today">Heute getragen</button>'}<button class="btn btn-share" data-act="share-outfit" data-v="${tk}" aria-label="Outfit als Bild teilen" title="Als Bild teilen">${ICON_SHARE}</button></div>` : `<p class="note">Lass dir die Woche aus sauberen Teilen zusammenstellen.</p><button class="btn btn-inv btn-wide" data-act="tab" data-v="woche">Woche planen</button>`}
+      <div class="today-acts">${todayItems.every(wornAlready) ? '<button class="btn btn-inv" disabled>Getragen ✓</button>' : '<button class="btn btn-inv" data-act="worn-today">Heute getragen</button>'}<button class="btn btn-share" data-act="share-outfit" data-v="${tk}" aria-label="Outfit als Bild teilen" title="Als Bild teilen">${ICON_SHARE}<span>Teilen</span></button></div>` : `<p class="note">Lass dir die Woche aus sauberen Teilen zusammenstellen.</p><button class="btn btn-inv btn-wide" data-act="tab" data-v="woche">Woche planen</button>`}
     </section>`;
   const filtered = filtered0;
   const tree = meta.view === "tree" && !state.fromTree;
@@ -3019,7 +3083,9 @@ function drawAdd(focusName) {
     closeSheet();
     state.fCat = "all"; state.fType = "all"; state.fColor = null; state.fromTree = false; state.fBasic = false; state.fStatus = "all"; state.tab = "schrank";
     for (let k = 0; k < qty; k++) await addItem({ ...data, occasions: [...data.occasions], ...(data.material ? { material: data.material.map(r => ({ ...r })) } : {}) });
-    toast(qty > 1 ? `${qty}× „${name}“ hängen jetzt im Schrank.` : `„${name}“ hängt jetzt im Schrank.`);
+    // Fehlkauf-Bremse: ab dem dritten gleichen Teil (Art + Farbe) freundlich darauf hinweisen
+    const same = data.type ? state.items.filter(i => i.type === data.type && i.color === data.color && i.status !== "eingelagert").length : 0;
+    toast((qty > 1 ? `${qty}× „${name}“ hängen jetzt im Schrank.` : `„${name}“ hängt jetzt im Schrank.`) + (same >= 3 && !data.basic ? ` Gut zu wissen: Du hast jetzt ${same}× ${data.type} in ${data.color}. Spart beim nächsten Einkauf Geld.` : ""));
     if (next) addSheet();
   });
 }
@@ -3079,6 +3145,19 @@ state.listings = [];
 const nowIso = () => new Date().toISOString();
 const shortDate = s => { if (!s) return ""; const d = new Date(s); return isNaN(d) ? "" : d.toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit" }); };
 const fmtEur = n => (Number(n) || 0).toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €";
+/* Verdienst-Zähler („Make your users rich“): nur aus den eigenen Inseraten, bleibt auf dem Gerät */
+const soldPriceOf = l => { const n = Number(l.soldPrice ?? l.result?.preis?.inserat); return n > 0 ? n : 0; };
+function earnings() {
+  const sold = state.listings.filter(l => l.status === "verkauft");
+  const online = state.listings.filter(l => l.status === "online" && l.result?.preis?.inserat > 0);
+  const mon = localIso(new Date()).slice(0, 7);
+  return {
+    sum: sold.reduce((a, l) => a + soldPriceOf(l), 0), n: sold.length,
+    month: sold.filter(l => (l.soldAt || l.updatedAt || "").slice(0, 7) === mon).reduce((a, l) => a + soldPriceOf(l), 0),
+    waiting: online.reduce((a, l) => a + Number(l.result.preis.inserat), 0), nOnline: online.length
+  };
+}
+const eurRound = n => euro(Math.round(n * 100) / 100);
 const arr = a => Array.isArray(a) ? a.map(x => String(x)).filter(Boolean).slice(0, 8) : [];
 const newKey = p => p + Math.random().toString(36).slice(2, 10);
 
@@ -3449,15 +3528,31 @@ function listingThumb(l) {
   return (it ? garmentSvg(it) : garmentSvg({ cat: l.cat || "top", color: l.color || "Grau" })) + (src ? `<img src="${esc(src)}" alt="" loading="lazy" onerror="this.remove()">` : "");
 }
 
+function earnCard() {
+  const e = earnings();
+  if (e.n) return `<section class="earn" aria-label="Dein Verdienst">
+      <span class="eyebrow">Dein Verdienst</span>
+      <p>Du hast mit Tragfroh schon</p><b>${eurRound(e.sum)} verdient</b>
+      <span class="m">${e.n} ${e.n === 1 ? "Teil" : "Teile"} verkauft${e.month > 0 && e.month < e.sum ? ` · ${eurRound(e.month)} davon diesen Monat` : ""}${e.nOnline ? ` · ${e.nOnline} online für ca. ${eurRound(e.waiting)}` : ""}</span>
+      <button class="btn btn-ghost" data-act="share-earn">${ICON_SHARE} Erfolg teilen</button>
+    </section>`;
+  if (e.nOnline) return `<section class="earn" aria-label="Dein Verdienst">
+      <span class="eyebrow">Bald verdient</span>
+      <p>${e.nOnline} ${e.nOnline === 1 ? "Teil ist" : "Teile sind"} online für zusammen</p><b>ca. ${eurRound(e.waiting)}</b>
+      <span class="m">Verkauft? Im Inserat auf „Verkauft“ tippen, dann zählt Tragfroh mit.</span>
+    </section>`;
+  return "";
+}
 function viewVerkaufen() {
   if (sell.draft) return viewDraft();
   const forgotten = sortItems(state.items.filter(isForgotten)).slice(0, 4);
   const rows = state.listings.map(l => `<button class="row-item lrow" data-act="open-listing" data-v="${esc(l.id)}">
       <div class="thumb">${listingThumb(l)}</div>
-      <div class="txt"><b>${esc(l.result?.titel || l.name || "Ohne Titel")}</b><span>${l.result?.preis?.inserat ? fmtEur(l.result.preis.inserat) + " · " : ""}${shortDate(l.updatedAt)}</span></div>
+      <div class="txt"><b>${esc(l.result?.titel || l.name || "Ohne Titel")}</b><span>${l.status === "verkauft" && soldPriceOf(l) ? "für " + fmtEur(soldPriceOf(l)) + " verkauft · " : l.result?.preis?.inserat ? fmtEur(l.result.preis.inserat) + " · " : ""}${shortDate(l.status === "verkauft" && l.soldAt || l.updatedAt)}</span></div>
       <span class="pill solid lst-${esc(l.status || "entwurf")}"><i></i>${LSTATUS[l.status] || "Entwurf"}</span></button>`).join("");
   return `<div style="display:flex;flex-direction:column;gap:16px">
     <div><h2 class="section-h">Verkaufen auf <em>Vinted</em></h2><p class="sub">Die App bereitet dein Inserat vor. Du fügst es nur noch bei Vinted ein.</p></div>
+    ${earnCard()}
     <ol class="howto">
       <li><b>Fotos</b><span>aus der Galerie wählen, die App prüft sie und baut eine Styling-Collage</span></li>
       <li><b>Kurz erzählen</b><span>Größe, Zustand, Marke, Mängel, gern per Spracheingabe</span></li>
@@ -3564,6 +3659,7 @@ function viewDraft() {
           <button class="btn btn-ghost" data-act="s-gen" ${b ? "disabled" : ""}>${b === "gen" ? '<span class="spin"></span> Schreibe…' : "Neu schreiben lassen"}</button>
         </div>
         <div class="field"><span class="lbl">Status</span><div class="seg" role="group" aria-label="Status">${segs}</div></div>
+        ${d.status === "verkauft" ? `<div class="field earn-sold"><label for="soldPrice">Verkauft für (€)</label><div class="price"><input type="text" id="soldPrice" data-sold="1" inputmode="decimal" maxlength="8" value="${esc(String(soldPriceOf(d) || "").replace(".", ","))}"><span class="sub">ohne Versand. Zählt für deinen Verdienst.</span></div></div>` : ""}
         ${d.status === "verkauft" && it ? `<button class="btn btn-danger${sell.armRm ? " armed" : ""}" data-act="s-rmitem">${sell.armRm ? "Wirklich aus dem Schrank löschen? Nochmal tippen" : "Verkauft: aus dem Schrank entfernen"}</button>` : ""}`;
     }
   }
@@ -3582,7 +3678,7 @@ function toast(msg, action) {
     b.addEventListener("click", ev => { ev.stopPropagation(); t.hidden = true; action.fn(); });
     t.append(b);
   }
-  clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, action ? 6500 : 3400);
+  clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, action ? 6500 : Math.max(3400, msg.length * 55));
 }
 async function bulkBack(from) {
   const ids = state.items.filter(i => i.status === from).map(i => i.id);
@@ -3806,7 +3902,16 @@ document.addEventListener("click", async e => {
     case "s-nodef": sell.draft.answers.defects = "Keine Mängel"; render(); break;
     case "s-gen": generateListing(); break;
     case "s-save": saveListing(false); break;
-    case "s-status": sell.draft.status = v; sell.armRm = false; render(); saveListing(true); toast(`Status: ${LSTATUS[v]}`); break;
+    case "s-status": {
+      const d = sell.draft, was = d.status;
+      d.status = v; sell.armRm = false;
+      if (v === "verkauft" && was !== "verkauft") { d.soldAt = nowIso(); if (!(d.soldPrice > 0)) d.soldPrice = Number(d.result?.preis?.inserat) || 0; }
+      render(); await saveListing(true);
+      if (v === "verkauft" && was !== "verkauft") { const e = earnings(); toast(d.soldPrice > 0 ? `Glückwunsch! +${eurRound(d.soldPrice)}. Mit Tragfroh schon ${eurRound(e.sum)} verdient.` : "Glückwunsch zum Verkauf! Trag noch den Preis ein."); }
+      else toast(`Status: ${LSTATUS[v]}`);
+      break;
+    }
+    case "share-earn": shareEarn(); break;
     case "s-copy": {
       const r = sell.draft?.result; if (!r) break;
       if (v === "titel") copyText(r.titel, "rTitle", "Titel");
@@ -3843,8 +3948,9 @@ document.addEventListener("input", e => {
     d.result[t.dataset.r] = t.value;
     if (t.dataset.r === "titel") { const c = document.getElementById("titleCount"); if (c) c.textContent = t.value.length + "/60"; }
   } else if (t.dataset.p && d.result) { const n = parseFloat(t.value.replace(",", ".")); if (!isNaN(n)) d.result.preis[t.dataset.p] = n; }
+  else if (t.dataset.sold) { const n = parseFloat(t.value.replace(",", ".")); d.soldPrice = isNaN(n) ? 0 : Math.max(0, n); }
 });
-document.addEventListener("change", e => { if (e.target.id === "sellPhotos") { addSellPhotos(e.target.files); } });
+document.addEventListener("change", e => { if (e.target.id === "sellPhotos") { addSellPhotos(e.target.files); } else if (e.target.id === "soldPrice") saveListing(true); });
 // Inserat nicht verlieren, wenn die App in den Hintergrund geht (Galerie, Kamera, Anruf)
 document.addEventListener("visibilitychange", () => { const d = sell.draft; if (document.visibilityState === "hidden" && d && (d.photos.some(p => !p.shared) || d.freeText || d.result)) saveListing(true); });
 
@@ -4097,8 +4203,24 @@ async function drawThumb(x, it, X, Y, s) {
       x.save(); rr(x, X, Y, s, s, s * .22); x.clip(); x.drawImage(im, X + (s - w) / 2, Y + (s - h) / 2, w, h); x.restore(); return;
     } catch {}
   }
+  if (KATALOG[it.type]) {
+    try { const k = await katCanvas(it), r = Math.min(s * .84 / k.width, s * .84 / k.height); x.drawImage(k, X + (s - k.width * r) / 2, Y + (s - k.height * r) / 2, k.width * r, k.height * r); return; } catch {}
+  }
   const g = await svgImage(garmentSvg(it, true), s, s);
   if (g) x.drawImage(g, X + s * .1, Y + s * .1, s * .8, s * .8);
+}
+/* Kleines Tragfroh-Zeichen (Nadel-T wie icons/icon.svg) für geteilte Bilder */
+function drawLogo(x, X, Y, size, bg) {
+  const u = size / 48;
+  x.save(); rr(x, X, Y, size, size, 12 * u); x.fillStyle = bg || "#6d1f2f"; x.fill();
+  x.strokeStyle = "#fbf1f2"; x.lineCap = "round";
+  x.lineWidth = 4 * u; x.beginPath(); x.moveTo(X + 11 * u, Y + 15 * u); x.lineTo(X + 37 * u, Y + 15 * u); x.moveTo(X + 24 * u, Y + 15 * u); x.lineTo(X + 24 * u, Y + 31 * u); x.stroke();
+  x.lineWidth = 2.6 * u; x.beginPath(); x.arc(X + 24 * u, Y + 36 * u, 3.6 * u, 0, Math.PI * 2); x.stroke();
+  x.restore();
+}
+function drawBrand(x, PAL, X, Y, text) {
+  drawLogo(x, X, Y - 34, 44, PAL.accent);
+  x.fillStyle = "#6c6c66"; x.font = '600 26px "Geist", sans-serif'; x.textAlign = "left"; x.fillText(text, X + 60, Y - 2);
 }
 async function shareFonts() { try { await Promise.all([document.fonts.load('420 58px "Fraunces"'), document.fonts.load('italic 420 58px "Fraunces"'), document.fonts.load('600 26px "Geist"'), document.fonts.load('500 26px "Geist"')]); } catch {} }
 async function savePng(c, filename) {
@@ -4233,12 +4355,20 @@ async function shareOutfit(k) {
   const W = 1080, H = 1350, c = document.createElement("canvas"); c.width = W; c.height = H;
   const x = c.getContext("2d"), PAL = PALETTES[curPalette()], dn = DAYS.find(d => d[0] === k)[1];
   x.fillStyle = PAL.bg; x.fillRect(0, 0, W, H);
-  x.fillStyle = "#6c6c66"; x.font = '600 26px "Geist", sans-serif'; x.fillText("TRAGFROH", 72, 110);
+  drawBrand(x, PAL, 72, 110, "TRAGFROH");
   x.fillStyle = "#141413"; x.font = '420 96px "Fraunces", serif'; x.fillText("Mein Outfit", 72, 220);
   x.fillStyle = PAL.accent; x.font = 'italic 420 96px "Fraunces", serif'; x.fillText(k === todayKey() ? "für heute" : "für " + dn, 72, 310);
-  const fig = canFigure(items);
+  const fig = canFigure(items), photo = pfigCan(items);
   let LX = 72, LW = 936;
-  if (fig) {
+  if (photo) { // Kleidung wie getragen (Katalogfotos): größer, wie im Online-Shop
+    rr(x, 72, 370, 470, 820, 40); x.fillStyle = "#ffffff"; x.fill();
+    try {
+      const pc = await pfigCanvas(items, 1100), r = Math.min(400 / pc.width, 740 / pc.height), w = pc.width * r, h = pc.height * r;
+      x.save(); x.shadowColor = "rgba(0,0,0,.12)"; x.shadowBlur = 24; x.shadowOffsetY = 10;
+      x.drawImage(pc, 72 + (470 - w) / 2, 370 + (820 - h) / 2, w, h); x.restore();
+    } catch {}
+    LX = 582; LW = 426;
+  } else if (fig) {
     rr(x, 72, 370, 400, 820, 40); x.fillStyle = "#ffffff"; x.fill();
     const im = await svgImage(figureSvg(items), 330, 640);
     if (im) x.drawImage(im, 107, 460, 330, 640);
@@ -4257,7 +4387,8 @@ async function shareOutfit(k) {
   const w = dayWx(k);
   x.fillStyle = "#4a4a45"; x.font = '500 30px "Geist", sans-serif';
   if (w) x.fillText(fitText(x, `${w.max}° / ${w.min}°${w.rain >= 30 ? ` · Regen ${w.rain} %` : ""}${w.rain >= RAIN_UMB ? " · Schirm nicht vergessen" : ""}`, 936), 72, 1240);
-  x.fillStyle = "#6c6c66"; x.font = '600 26px "Geist", sans-serif'; x.fillText("Geplant mit Tragfroh · tapir-app.github.io/app", 72, 1290);
+  drawLogo(x, 72, 1262, 34, PAL.accent);
+  x.fillStyle = "#6c6c66"; x.font = '600 26px "Geist", sans-serif'; x.fillText("Geplant mit Tragfroh · tapir-app.github.io/app", 120, 1290);
   await savePng(c, `outfit-${k === todayKey() ? "heute" : dn.toLowerCase()}.png`);
 }
 async function shareReview() {
@@ -4285,6 +4416,39 @@ async function shareReview() {
   }
   x.fillStyle = "#6c6c66"; x.font = '600 26px "Geist", sans-serif'; x.fillText("#NichtsAnzuziehen · tapir-app.github.io/app", 72, 1280);
   await savePng(c, "meine-woche.png");
+}
+/* Verdienst als Bild: „Ich habe mit Tragfroh schon … verdient“ (Make your users rich) */
+async function shareEarn() {
+  const e = earnings();
+  if (!e.n) { toast("Sobald du etwas verkauft hast, kannst du deinen Erfolg teilen."); return; }
+  await shareFonts();
+  const W = 1080, H = 1350, c = document.createElement("canvas"); c.width = W; c.height = H;
+  const x = c.getContext("2d"), PAL = PALETTES[curPalette()];
+  x.fillStyle = PAL.bg; x.fillRect(0, 0, W, H);
+  drawBrand(x, PAL, 72, 110, "TRAGFROH · AUSGEMISTET UND VERKAUFT");
+  x.fillStyle = "#141413"; x.font = '420 88px "Fraunces", serif'; x.fillText("Mit meinem Schrank", 72, 230);
+  x.fillStyle = PAL.accent; x.font = 'italic 420 88px "Fraunces", serif'; x.fillText("schon verdient", 72, 330);
+  rr(x, 72, 400, 936, 330, 40); x.fillStyle = PAL.soft; x.fill();
+  x.fillStyle = "#141413"; x.font = '420 190px "Fraunces", serif'; x.fillText(fitText(x, eurRound(e.sum), 860), 120, 620);
+  x.fillStyle = "#4a4a45"; x.font = '500 34px "Geist", sans-serif';
+  x.fillText(fitText(x, `${e.n} ${e.n === 1 ? "Teil" : "Teile"} weitergegeben statt im Schrank vergessen`, 860), 120, 690);
+  const sold = state.listings.filter(l => l.status === "verkauft").sort((a, b) => String(b.soldAt || b.updatedAt).localeCompare(String(a.soldAt || a.updatedAt))).slice(0, 4);
+  const s = 200, gap = (936 - 4 * s) / 3;
+  for (let i = 0; i < sold.length; i++) {
+    const l = sold[i], X = 72 + i * (s + gap), Y = 790, it = l.itemId ? byId(l.itemId) : null;
+    const src = photoSrc((l.photos || [])[0]);
+    let drawn = false;
+    if (src) { try { const im = await loadImg(src); x.save(); rr(x, X, Y, s, s, 44); x.clip(); drawFit(x, im, X, Y, s, s, true); x.restore(); drawn = true; } catch {} }
+    if (!drawn) await drawThumb(x, it || { cat: l.cat || "top", color: l.color || "Grau", name: l.name }, X, Y, s);
+    x.fillStyle = "#141413"; x.font = '600 28px "Geist", sans-serif'; x.textAlign = "center";
+    x.fillText(fitText(x, soldPriceOf(l) ? eurRound(soldPriceOf(l)) : "", s), X + s / 2, Y + s + 44);
+    x.textAlign = "left";
+  }
+  x.fillStyle = "#4a4a45"; x.font = '500 32px "Geist", sans-serif';
+  x.fillText(fitText(x, "Inserat in 2 Minuten: Fotos, Preisvorschlag, Text.", 936), 72, 1180);
+  drawLogo(x, 72, 1262, 34, PAL.accent);
+  x.fillStyle = "#6c6c66"; x.font = '600 26px "Geist", sans-serif'; x.fillText("#Ausgemistet · tapir-app.github.io/app", 120, 1290);
+  await savePng(c, "mein-verdienst.png");
 }
 
 /* ---------- Liste importieren und exportieren (CSV aus Excel, Numbers oder Google Tabellen) ---------- */
