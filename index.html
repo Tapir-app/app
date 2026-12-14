@@ -255,6 +255,13 @@ a.btn { text-decoration: none; }
 .thumb svg.garment.wide { width: 86%; height: 86%; }
 .thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .thumb .pill { position: absolute; left: 8px; top: 8px; }
+.garment.kat { position: relative; display: block; width: 74%; height: 74%; filter: drop-shadow(0 6px 9px rgba(0, 0, 0, .10)); }
+.kat-in { position: absolute; inset: 0; isolation: isolate; background: var(--kc); -webkit-mask: var(--km) center / contain no-repeat; mask: var(--km) center / contain no-repeat; }
+.thumb .garment.kat img, .garment.kat img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; border-radius: 0; filter: none; }
+.thumb .garment.kat img.kat-hl, .garment.kat img.kat-hl { mix-blend-mode: screen; opacity: .07; }
+.look-item .thumb .garment.kat, .kar-bar .thumb .garment.kat { width: 86%; height: 86%; }
+.kar-cut .garment.kat { position: absolute; inset: 0; width: 100%; height: 100%; }
+
 .tile .name { font-weight: 600; font-size: 14px; line-height: 1.3; overflow-wrap: anywhere; padding-inline: 2px; }
 .tile .meta { font-size: 12.5px; color: var(--muted); margin-top: -6px; padding-inline: 2px; font-variant-numeric: tabular-nums; }
 .tile.is-dim .thumb > svg.garment, .tile.is-dim .thumb > img { opacity: .4; }
@@ -348,7 +355,7 @@ a.btn { text-decoration: none; }
 .kar-cut img { border-radius: 14px; }
 .kar-info { position: absolute; left: 18px; top: 16px; width: 36%; z-index: 2; pointer-events: none; transition: opacity .18s ease; }
 .kar-info .eyebrow { color: var(--muted); }
-.kar-info b { display: block; font-family: var(--font-display); font-weight: 420; font-size: 24px; line-height: 1.08; margin: 6px 0 6px; overflow-wrap: anywhere; }
+.kar-info b { display: block; font-family: var(--font-display); font-weight: 420; font-size: 24px; line-height: 1.08; margin: 6px 0 6px; hyphens: auto; -webkit-hyphens: auto; overflow-wrap: break-word; }
 .kar-info span.m { display: block; font-size: 13px; color: var(--muted); line-height: 1.35; }
 .kar-info .pill { margin-top: 8px; }
 .kar-info.fade { opacity: 0; }
@@ -1567,7 +1574,18 @@ function patternDef(it, base) {
   }
   return { id, def: `<defs><pattern id="${id}" patternUnits="userSpaceOnUse" width="${w}" height="${h}"${tf}><rect width="${w}" height="${h}" fill="${base}"/>${body}</pattern></defs>` };
 }
-function garmentSvg(it) {
+/* Katalogbilder (0.38, Entwurf): KI-Fotos in Hellgrau, freigestellt (katalog/*.webp, Werkzeug werkzeuge/katalog/freistellen.py).
+   Die App färbt sie per CSS um: Farbfläche in Form des Teils (mask), darüber das Graubild mit „multiply“, ein Hauch „screen“ für Details bei dunklen Farben.
+   Gemusterte Teile und Arten ohne Bild bleiben Zeichnungen. */
+const KATALOG = { "T-Shirt": "t-shirt", "Longsleeve": "longsleeve", "Hemd": "hemd", "Bluse": "bluse", "Jeans": "jeans", "Stoffhose": "stoffhose", "Rock": "rock", "Blazer": "blazer", "Mantel": "mantel" };
+function katalogArt(it) {
+  const f = KATALOG[it.type], c = COLOR_HEX[it.color];
+  if (!f || !c || (PATTERNS[it.pattern] && PATTERN_CATS.has(it.cat))) return "";
+  const u = `katalog/${f}.webp`;
+  return `<span class="garment kat" aria-hidden="true"><span class="kat-in" style="--kc:${c};--km:url(${u})"><img src="${u}" alt="" loading="lazy" decoding="async"><img class="kat-hl" src="${u}" alt="" loading="lazy" decoding="async"></span></span>`;
+}
+function garmentSvg(it, drawnOnly) {
+  if (!drawnOnly) { const k = katalogArt(it); if (k) return k; }
   const fill = COLOR_HEX[it.color] || "#9b9ea6", pt = patternDef(it, fill);
   const wide = it.cat === "shoes" && it.type !== "Sandalen" ? " wide" : "";
   const lx = "gl" + (++figSeq) + "-", used = new Set(), box = FIG_THUMB[it.type];
@@ -3914,7 +3932,7 @@ async function drawThumb(x, it, X, Y, s) {
       x.save(); rr(x, X, Y, s, s, s * .22); x.clip(); x.drawImage(im, X + (s - w) / 2, Y + (s - h) / 2, w, h); x.restore(); return;
     } catch {}
   }
-  const g = await svgImage(garmentSvg(it), s, s);
+  const g = await svgImage(garmentSvg(it, true), s, s);
   if (g) x.drawImage(g, X + s * .1, Y + s * .1, s * .8, s * .8);
 }
 async function shareFonts() { try { await Promise.all([document.fonts.load('420 58px "Fraunces"'), document.fonts.load('italic 420 58px "Fraunces"'), document.fonts.load('600 26px "Geist"'), document.fonts.load('500 26px "Geist"')]); } catch {} }
