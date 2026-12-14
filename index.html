@@ -737,15 +737,15 @@ img { max-width: 100%; }
 .cardlink b { display: block; font-size: 14.5px; font-weight: 600; }
 .cardlink span { font-size: 12.5px; color: var(--muted); }
 .cardlink svg { width: 18px; height: 18px; transform: rotate(-90deg); flex: none; color: var(--muted); }
-.shortcuts { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: -2px -20px; padding: 2px 20px; scroll-snap-type: x proximity; scroll-padding-inline: 20px; }
-.shortcuts::-webkit-scrollbar { display: none; }
-.shortcuts .cardlink { flex: none; width: auto; max-width: 210px; padding: 10px 14px; border-radius: 16px; scroll-snap-align: start; }
-.shortcuts .cardlink > div { min-width: 0; }
-.shortcuts .cardlink b { font-size: 13.5px; line-height: 1.2; white-space: nowrap; }
-.shortcuts .cardlink span { display: block; font-size: 12px; line-height: 1.3; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.shortcuts { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }
+.shortcuts .cardlink { position: relative; width: auto; min-width: 0; padding: 10px 3px; border-radius: 16px; justify-content: center; text-align: center; }
+.shortcuts .cardlink > div { min-width: 0; width: 100%; }
+.shortcuts .cardlink b { display: block; font-size: 13px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.shortcuts .cardlink span { display: block; font-size: 11.5px; line-height: 1.3; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .shortcuts .cardlink svg { display: none; }
 .shortcuts .cardlink.is-new { background: var(--accent-soft); }
-.shortcuts .cardlink.is-new b::after { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); margin-left: 6px; vertical-align: 2px; }
+.shortcuts .cardlink.is-new::after { content: ""; position: absolute; top: 5px; right: 6px; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+@media (max-width: 359px) { .shortcuts { gap: 6px; } .shortcuts .cardlink b { font-size: 12px; } .shortcuts .cardlink span { font-size: 11px; } }
 .link-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .link-row.n1 { grid-template-columns: minmax(0, 1fr); }
 .link-row.n3 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
@@ -2457,7 +2457,7 @@ function viewSchrank() {
   const tripbar = filtered || !kfN ? "" : `<div class="quickbar">${STATUS_ICON.koffer}<span>${kfN} ${kfN === 1 ? "Teil" : "Teile"} im Koffer${meta.trip?.dest ? " · " + esc(meta.trip.dest) : ""}${(() => { const d = meta.trip?.date, t0 = localIso(new Date()); if (!d || d < t0) return ""; const n = Math.round((Date.parse(d + "T12:00:00") - Date.parse(t0 + "T12:00:00")) / 86400000); return n === 0 ? " · Abreise heute" : n === 1 ? " · Abreise morgen" : ` · Abreise in ${n} Tagen`; })()}</span><button class="btn btn-ghost" data-act="unpack">Auspacken</button></div>`;
   const gymIds = (meta.gym?.ids || []).filter(id => byId(id)), gymOld = meta.gym?.at && meta.gym.at < todayIso();
   const gymbar = filtered || !gymIds.length ? "" : `<div class="quickbar gym-bar">${ICON_GYM}<span>${gymOld ? "Sporttasche noch gepackt" : `${gymIds.length} ${gymIds.length === 1 ? "Teil" : "Teile"} in der Sporttasche`}</span><button class="btn btn-ghost" data-act="gym-after">Nach dem Training</button></div>`;
-  const gymLink = filtered || gymIds.length || !hasSport() ? "" : `<button class="cardlink" data-act="gym"><div><b>Sporttasche</b><span>fürs Training</span></div></button>`;
+  const gymLink = filtered || gymIds.length || !hasSport() ? "" : `<button class="cardlink" data-act="gym"><div><b>Sport</b><span>Training</span></div></button>`;
   return `<div class="stack" style="gap:22px">
     ${filtered ? "" : todayCard}
     ${quickbar}
@@ -2465,9 +2465,9 @@ function viewSchrank() {
     ${gymbar}
     ${filtered ? "" : (() => { const cards = [
       reviewCard(),
-      kfN ? "" : `<button class="cardlink" data-act="trip"><div><b>Koffer packen</b><span>für die Reise</span></div></button>`,
+      kfN ? "" : `<button class="cardlink" data-act="trip"><div><b>Koffer</b><span>Reise</span></div></button>`,
       gymLink,
-      `<button class="cardlink" data-act="stats" title="${esc(statsTeaser())}"><div><b>Schrankwert</b><span>${schrankwertShort()}</span></div></button>`].filter(Boolean);
+      `<button class="cardlink" data-act="stats" title="${esc(statsTeaser())}"><div><b>Wert</b><span>${schrankwertShort()}</span></div></button>`].filter(Boolean);
       return `<div class="shortcuts" role="group" aria-label="Mehr">${cards.join("")}</div>`; })()}
     <div class="stats" role="group" aria-label="Filter nach Zustand">${stat("all", all.length, all.length === 1 ? "Teil" : "Teile")}${stat("schrank", clean, "Sauber")}${stat("waesche", laundry, "Wäsche")}${stat("forgotten", forgotten, "Lange her")}</div>
     ${state.fromTree ? crumb : `<div class="toolbar">
@@ -2513,7 +2513,7 @@ function treeView(list) {
 }
 function schrankwertShort() {
   const priced = state.items.filter(i => i.price > 0), v = priced.length >= 3 ? wardrobeValue(state.items) : null;
-  return v ? (v.nEst ? "ca. " + roundEuro(v.total) : euro(v.total)) : "und mehr Zahlen";
+  return v ? (v.nEst ? roundEuro(v.total) : euro(v.total)) : "Zahlen";
 }
 function statsTeaser(short) {
   const full = statsTeaserFull();
@@ -4222,7 +4222,7 @@ function reviewCard() {
   const k = reviewKey();
   if (!k || meta.reviewSeen === k || state.items.length < 3) return "";
   const r = weekReview();
-  return `<button class="cardlink is-new" data-act="review"><div><b>Wochenrückblick</b><span>${r.worn.length ? `${r.worn.length} ${r.worn.length === 1 ? "Teil" : "Teile"} getragen${r.fav ? " · Liebling: " + esc(r.fav.name) : ""}` : "Was du diese Woche getragen hast"}</span></div>${ICON_CHEV}</button>`;
+  return `<button class="cardlink is-new" data-act="review"><div><b>Rückblick</b><span>${r.worn.length ? `${r.worn.length} ${r.worn.length === 1 ? "Teil" : "Teile"}` : "Woche"}</span></div>${ICON_CHEV}</button>`;
 }
 
 /* ---------- Bilder zum Teilen: SVG (Figur, Skizzen) mit festen hellen Farben auf ein Canvas bringen ---------- */
