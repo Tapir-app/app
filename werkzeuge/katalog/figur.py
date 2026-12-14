@@ -64,8 +64,14 @@ RULES = {"Hemd": (240, "arm"), "Bluse": (240, "arm"), "Longsleeve": (246, "arm")
          "Radlerhose": (498, ("waist", 172)), "Shorts": (498, ("waist", 180)),
          "Sommerkleid": (248, ("h", 592, 1)), "Maxikleid": (248, ("h", 842, 1)), "Etuikleid": (256, ("h", 584, 1)),
          "Abendkleid": (248, ("h", 847, 1)), "Strickkleid": (246, "arm"), "Blusenkleid": (240, "arm"), "Jumpsuit": (248, ("h", 863, 1)),
-         "Jacke": (234, "arm"), "Zip-Jacke": (234, "arm"), "Daunenjacke": (232, "arm"), "Lederjacke": (234, "arm"), "Parka": (270, "sharm")}
-FILES = {t: t.lower().replace("ü", "ue") for t in RULES}
+         "Jacke": (234, "arm"), "Zip-Jacke": (234, "arm"), "Daunenjacke": (232, "arm"), "Lederjacke": (234, "arm"), "Parka": (270, "sharm"),
+         # ab Nr. 79 (Beispielschrank-Thread)
+         "Body": (246, "arm"), "Overshirt": (236, "arm"), "Minikleid": (246, "arm"), "Trenchcoat": (232, "arm"), "Steppjacke": (234, "arm"), "Bomberjacke": (234, "arm"), "Fleecejacke": (234, "arm"),
+         "Lederhose": (498, ("h", 600, .84)), "Schlaghose": (498, ("h", 615, .9)), "Culotte": (498, ("h", 470, 1)),
+         "Minirock": (496, ("h", 230, 1)), "Bleistiftrock": (496, ("h", 370, 1)),
+         "Wickelkleid": (250, ("h", 600, 1)), "Trägerkleid": (262, ("h", 700, 1)),
+         "Ballerinas": (0, ("foot", 200)), "Loafer": (0, ("foot", 220)), "Chelsea Boots": (0, ("foot", 215)), "Pantoletten": (0, ("foot", 220))}
+FILES = {t: t.lower().replace("ü", "ue").replace("ä", "ae").replace("ö", "oe").replace(" ", "-") for t in RULES}
 FOOT_Y = 1200  # Unterkante der Schuhe
 # Jacken: V-Ausschnitt (Futter hinten) im 480er-Bild. An der Figur wird er durchsichtig, darin sieht man das Oberteil
 VHOLE = {"Blazer": [(200,14),(277,14),(276,30),(268,80),(242,212),(235,212),(206,80),(200,30)],

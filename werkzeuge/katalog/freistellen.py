@@ -13,7 +13,10 @@ NAMES = {"01-t-shirt":"T-Shirt","02-hemd":"Hemd","03-bluse":"Bluse","05-jeans":"
          "52-badeanzug":"Badeanzug","53-badehose":"Badehose","54-badeshorts":"Badeshorts","55-sonnenbrille":"Sonnenbrille","56-guertel":"Gürtel","57-schal":"Schal",
          "58-muetze":"Mütze","59-cap":"Cap","60-hut":"Hut","61-handschuhe":"Handschuhe","62-strumpfhose":"Strumpfhose","63-krawatte":"Krawatte","64-haarschmuck":"Haarschmuck","65-regenschirm":"Regenschirm",
          "66-tasche":"Tasche","67-rucksack":"Rucksack","68-sporttasche":"Sporttasche","69-reisetasche":"Reisetasche",
-         "70-koffer":"Koffer","71-armband":"Armband","72-kette":"Kette","73-ohrringe":"Ohrringe","74-ring":"Ring","75-uhr":"Uhr","76-brosche":"Brosche","77-fusskettchen":"Fußkettchen"}
+         "70-koffer":"Koffer","71-armband":"Armband","72-kette":"Kette","73-ohrringe":"Ohrringe","74-ring":"Ring","75-uhr":"Uhr","76-brosche":"Brosche","77-fusskettchen":"Fußkettchen",
+         "79-body":"Body","80-overshirt":"Overshirt","83-culotte":"Culotte","84-lederhose":"Lederhose","85-schlaghose":"Schlaghose","86-minirock":"Minirock","87-bleistiftrock":"Bleistiftrock",
+         "88-minikleid":"Minikleid","89-wickelkleid":"Wickelkleid","90-traegerkleid":"Trägerkleid","91-trenchcoat":"Trenchcoat","93-steppjacke":"Steppjacke","94-bomberjacke":"Bomberjacke","95-fleecejacke":"Fleecejacke",
+         "96-ballerinas":"Ballerinas","97-loafer":"Loafer","98-chelsea-boots":"Chelsea Boots","99-pantoletten":"Pantoletten"}
 HOLES = {"64-haarschmuck", "66-tasche", "68-sporttasche", "69-reisetasche", "70-koffer"}
 CUT = {"41-halbschuhe": 374}  # dunkler Kontaktschatten unter der Sohle: ab dieser Zeile (im 480er-Bild) weg
 SHADOW = {"76-brosche": 247, "75-uhr": 241, "41-halbschuhe": 199, "42-stiefel": 212}  # weicher Bodenschatten: strengere Schwelle
