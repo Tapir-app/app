@@ -1623,9 +1623,11 @@ function katPattern(it) {
 /* WebKit (iOS) zeichnet ein mask/multiply-Element manchmal nicht, wenn es außerhalb des sichtbaren Bereichs eingesetzt wurde
    (leeres Bildfeld nach Artwechsel). Darum jedes Katalogbild einmal neu einsetzen, sobald es sichtbar wird. */
 const katIO = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(e => {
-  if (!e.isIntersecting) return; katIO.unobserve(e.target);
+  /* erst neu einsetzen, wenn das Bild (fast) ganz sichtbar ist; große Elemente: so viel, wie überhaupt in den Bildschirm passt */
+  const b = e.boundingClientRect, need = .95 * Math.min(1, innerHeight / Math.max(1, b.height), innerWidth / Math.max(1, b.width));
+  if (!e.isIntersecting || e.intersectionRatio < need - .01) return; katIO.unobserve(e.target);
   if (e.target.isConnected) { const n = e.target.cloneNode(true); n.dataset.katOk = "1"; e.target.replaceWith(n); }
-})) : null;
+}), { threshold: [.1, .2, .3, .4, .5, .6, .7, .8, .9, .95, 1] }) : null;
 if (katIO && "MutationObserver" in window) new MutationObserver(() => {
   document.querySelectorAll(".garment.kat:not([data-kat-ok]):not([data-kat-seen]), .pfig:not([data-kat-ok]):not([data-kat-seen])").forEach(el => { el.dataset.katSeen = "1"; katIO.observe(el); });
 }).observe(document.documentElement, { childList: true, subtree: true });
@@ -1912,7 +1914,7 @@ function pfigHtml(list, cls) {
     const sc = shoe && PFIG.place[shoe.type].c;
     const X = v => ((v - x) / w * 100).toFixed(2) + "%", Y = v => ((v - y0) / h * 100).toFixed(2) + "%";
     if (it === tights && sc) { // Strumpfhose: ab dem Knöchel nur so breit wie der Schuh, endet im Schuh (keine Füße oder Zipfel daneben)
-      const ya = Math.min(1040, sc[0]), ye = sc[0] + .4 * (sc[1] - sc[0]), m = .1 * (sc[4] - sc[3]), l = sc[3] + m, r = sc[4] - m;
+      const ya = Math.min(1000, sc[0] - 40), ye = sc[0] + .4 * (sc[1] - sc[0]), m = .1 * (sc[4] - sc[3]), l = sc[3] + m, r = sc[4] - m;
       clip = `;clip-path:polygon(0 0,100% 0,100% ${Y(ya)},${X(r)} ${Y(ya + 25)},${X(r)} ${Y(ye)},${X(l)} ${Y(ye)},${X(l)} ${Y(ya + 25)},0 ${Y(ya)})`;
     }
     const pants = pantsOn && wear.find(i => PF_PANTS.has(i.type));
