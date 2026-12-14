@@ -59,7 +59,7 @@ RULES = {"Hemd": (240, "arm"), "Bluse": (240, "arm"), "Longsleeve": (246, "arm")
          "Stiefel": (0, ("foot", 200)), "Stiefeletten": (0, ("foot", 190)),
          "Skijacke": (270, "sharm"), "Regenjacke": (270, "sharm"), "Weste": (236, ("w", 236)),
          "Anzug": (234, ("h", 877, 1)), "Hosenanzug": (234, ("h", 877, 1)), "Smoking": (234, ("h", 877, .9)), "Kostüm": (234, ("h", 606, 1)),
-         "Bikini": (268, ("w", 176)),
+         "Bikini": (268, ("w", 176)), "Badeanzug": (262, ("h", 290, 1)), "Badehose": (498, ("waist", 168)), "Badeshorts": (498, ("waist", 180)),
          "Jogginghose": (498, ("h", 615, .89)), "Skihose": (498, ("h", 615, .95)), "Leggings": (498, ("h", 615, .97)),
          "Radlerhose": (498, ("waist", 172)), "Shorts": (498, ("waist", 180)),
          "Sommerkleid": (248, ("h", 592, 1)), "Maxikleid": (248, ("h", 842, 1)), "Etuikleid": (256, ("h", 584, 1)),
