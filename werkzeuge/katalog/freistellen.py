@@ -73,6 +73,8 @@ def open_holes(m, L):
                     for y, x in pts: out[y, x] = True
     big = np.asarray(Image.fromarray((out*255).astype(np.uint8)).resize(m.shape[::-1], Image.NEAREST)) > 0
     return m & ~(big & (L >= 240))
+MEDP = {"55-sonnenbrille": 92}   # Bezugsgrau = Gestell, nicht die dunklen Gläser
+ACCENT = {"55-sonnenbrille": .62}
 for f in sorted(glob.glob(os.path.join(src, "*.jpg"))):
     key = os.path.basename(f)[:-4]
     if key not in NAMES: continue
@@ -81,13 +83,23 @@ for f in sorted(glob.glob(os.path.join(src, "*.jpg"))):
     elif key in HOLES: m = open_holes(biggest(mask_plane(L) if L[5,5] < 245 else mask_white(L, SHADOW.get(key, 228))), L)
     else: m = biggest(mask_plane(L, -14 - (228 - SHADOW.get(key, 228))) if L[5,5] < 245 else mask_white(L, SHADOW.get(key, 228)))
     alpha = Image.fromarray((m*255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.0))
-    med = float(np.median(L[m]))
+    med = float(np.percentile(L[m], MEDP.get(key, 50)))
     dark = np.clip(L.astype(np.float32)/med*255, 0, 255).astype(np.uint8)
+    # Lichter (alles heller als das mittlere Grau) getrennt speichern, sonst gehen Glanz und helle Kanten verloren
+    top = max(float(np.percentile(L[m], 99.5)), med + 4)
+    licht = np.clip((L.astype(np.float32) - med)/(top - med)*255, 0, 255).astype(np.uint8)
     ys, xs = np.where(m); x0,x1,y0,y1 = xs.min(), xs.max(), ys.min(), ys.max()
     side = int(max(x1-x0, y1-y0)*1.04); cx, cy = (x0+x1)//2, (y0+y1)//2
     box = (cx-side//2, cy-side//2, cx-side//2+side, cy-side//2+side)
     out = Image.merge("LA", (Image.fromarray(dark), alpha)).crop(box).resize((480,480), Image.LANCZOS).convert("RGBA")
+    li = Image.merge("LA", (Image.fromarray(licht), alpha)).crop(box).resize((480,480), Image.LANCZOS).convert("RGBA")
+    if key in ACCENT:  # Teile aus anderem Material (z. B. Brillengläser) werden nicht umgefärbt: eigenes, neutrales Bild darüber
+        am = Image.fromarray((((L.astype(np.float32)/med) < ACCENT[key]) & m).astype(np.uint8)*255).filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.GaussianBlur(1.2))
+        am = Image.fromarray(np.minimum(np.asarray(am), np.asarray(alpha)))
+        Image.merge("LA", (Image.fromarray(L), am)).crop(box).resize((480,480), Image.LANCZOS).convert("RGBA").save(os.path.join(dst, key + "-akzent.webp"), quality=86, method=4)
     if key in CUT:
         o = np.asarray(out).copy(); o[CUT[key]:, :, 3] = 0; out = Image.fromarray(o)
+        o = np.asarray(li).copy(); o[CUT[key]:, :, 3] = 0; li = Image.fromarray(o)
     out.save(os.path.join(dst, key + ".webp"), quality=86, method=4)
+    li.save(os.path.join(dst, key + "-licht.webp"), quality=80, method=4)
     print(key, round(med), os.path.getsize(os.path.join(dst, key + ".webp")))

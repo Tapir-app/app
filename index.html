@@ -274,7 +274,11 @@ a.btn { text-decoration: none; }
 .pfig { filter: var(--kat-fx); }
 .kat-in { position: absolute; inset: 0; isolation: isolate; background: var(--kc); background-image: var(--kp, none); background-size: var(--ks, auto); background-position: center top; -webkit-mask: var(--km) center / contain no-repeat; mask: var(--km) center / contain no-repeat; }
 .kat-in img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; border-radius: 0; filter: none; }
-.kat-in img.kat-hl { mix-blend-mode: screen; opacity: .07; }
+.kat-in img.kat-hl { mix-blend-mode: screen; opacity: var(--hlo, .07); }
+/* Lichter aus dem Gemini-Foto (Glanz, helle Kanten) als weißes Licht über der Farbe; Teile aus anderem Material (Brillengläser) ohne Umfärben darüber */
+.kat-in img.kat-li { mix-blend-mode: screen; opacity: .5; }
+.garment.kat > img.kat-ak, .pf-g > img.kat-ak { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; filter: brightness(.8); border-radius: 0; }
+.pfig .pf-g > img.kat-ak { object-fit: fill; }
 .look-item .thumb .garment.kat, .kar-bar .thumb .garment.kat { width: 86%; height: 86%; }
 .pfig { position: relative; aspect-ratio: 832 / 1248; width: 100%; }
 .pfig > img, .pfig .pf-g { position: absolute; display: block; }
@@ -363,7 +367,14 @@ a.btn { text-decoration: none; }
 .kar-top h2 em { font-style: italic; }
 .kar-x { flex: none; width: 40px; height: 40px; border-radius: 50%; border: 0; background: var(--surface-2); color: var(--ink); display: grid; place-items: center; }
 .kar-x svg { width: 18px; height: 18px; }
-.kar-tabs { display: flex; gap: 8px; padding: 12px 18px 0; }
+.kar-tabs { display: flex; gap: 8px; padding: 12px 18px 0; overflow-x: auto; scrollbar-width: none; }
+.kar-tabs::-webkit-scrollbar { display: none; }
+.kar-tabs .chip { flex: none; }
+.kar-save { margin: 10px 14px 0; display: flex; gap: 10px; }
+.kar-save .btn { flex: 1; min-height: 46px; }
+.kar-save .btn-inv { background: var(--ink); color: var(--bg); }
+.kar-save .btn-ghost { flex: 0 0 auto; }
+.day-build { background: none; border: 0; padding: 4px 0 0; color: var(--muted); font: inherit; font-size: 13px; font-weight: 500; text-align: left; }
 .kar-stage { position: relative; flex: 1; min-height: 0; margin: 12px 0 0; overflow: hidden; cursor: grab; user-select: none; -webkit-user-select: none; outline: none;
   background: radial-gradient(120% 70% at 50% 46%, var(--surface) 0%, var(--surface) 38%, var(--surface-2) 100%); }
 .kar-stage.drag { cursor: grabbing; }
@@ -1711,8 +1722,11 @@ async function katCanvas(it, u, w, h) {
     } catch {}
   }
   x.globalCompositeOperation = "multiply"; x.drawImage(im, 0, 0, w, h);
-  x.globalCompositeOperation = "screen"; x.globalAlpha = .07; x.drawImage(im, 0, 0, w, h);
+  x.globalCompositeOperation = "screen"; x.globalAlpha = +katLift(COLOR_HEX[it.color]); x.drawImage(im, 0, 0, w, h);
+  const b = `katalog/${KATALOG[it.type]}`;
+  try { x.globalAlpha = .5; x.drawImage(await loadImg(`${b}-licht.webp`), 0, 0, w, h); } catch {}
   x.globalAlpha = 1; x.globalCompositeOperation = "destination-in"; x.drawImage(im, 0, 0, w, h);
+  if (KAT_AKZENT.has(it.type)) try { x.globalCompositeOperation = "source-over"; x.filter = "brightness(.8)"; x.drawImage(await loadImg(`${b}-akzent.webp`), 0, 0, w, h); x.filter = "none"; } catch {}
   return c;
 }
 /* Outfit wie getragen (pfigHtml) auf eine Leinwand zeichnen: gleiche Ebenen, gleiche Maße */
@@ -1756,12 +1770,23 @@ const katIO = "IntersectionObserver" in window ? new IntersectionObserver(es => 
 if (katIO && "MutationObserver" in window) new MutationObserver(() => {
   document.querySelectorAll(".garment.kat:not([data-kat-ok]):not([data-kat-seen]), .pfig:not([data-kat-ok]):not([data-kat-seen])").forEach(el => { el.dataset.katSeen = "1"; katIO.observe(el); });
 }).observe(document.documentElement, { childList: true, subtree: true });
-function katStyle(it, u) { return `--kc:${COLOR_HEX[it.color] || "#9b9ea6"};--km:url(${u})${katPattern(it)}`; }
+/* Dunkle Farben: etwas vom Foto selbst aufhellen, damit Nähte und Falten sichtbar bleiben (bei Schwarz bis .15, ab mittlerer Helligkeit .07) */
+function katLift(hex) {
+  const v = (hex || "#9b9ea6").match(/\w\w/g).map(h => parseInt(h, 16) / 255), y = .2126 * v[0] + .7152 * v[1] + .0722 * v[2];
+  return (.07 + .08 * Math.max(0, (.35 - y) / .35)).toFixed(3);
+}
+function katStyle(it, u) { const c = COLOR_HEX[it.color] || "#9b9ea6"; return `--kc:${c};--hlo:${katLift(c)};--km:url(${u})${katPattern(it)}`; }
+const KAT_AKZENT = new Set(["Sonnenbrille"]);
+/* Ebenen eines umgefärbten Katalogbilds: Foto (multiply), Foto hell (screen), Lichter (screen); ggf. neutrales Akzentbild */
+function katLayers(it, u) {
+  const b = `katalog/${KATALOG[it.type]}`;
+  return `<span class="kat-in" style="${katStyle(it, u)}"><img src="${u}" alt="" decoding="async"><img class="kat-hl" src="${u}" alt="" decoding="async"><img class="kat-li" src="${b}-licht.webp" alt="" decoding="async" onerror="this.remove()"></span>${KAT_AKZENT.has(it.type) ? `<img class="kat-ak" src="${b}-akzent.webp" alt="" decoding="async" onerror="this.remove()">` : ""}`;
+}
 function katalogArt(it) {
   const f = KATALOG[it.type];
   if (!f) return "";
   const u = `katalog/${f}.webp`;
-  return `<span class="garment kat" aria-hidden="true"><span class="kat-in" style="${katStyle(it, u)}"><img src="${u}" alt="" decoding="async"><img class="kat-hl" src="${u}" alt="" decoding="async"></span></span>`;
+  return `<span class="garment kat" aria-hidden="true">${katLayers(it, u)}</span>`;
 }
 function garmentSvg(it, drawnOnly) {
   if (!drawnOnly) { const k = katalogArt(it); if (k) return k; }
@@ -2045,7 +2070,7 @@ function pfigHtml(list, cls) {
     const pants = pantsOn && wear.find(i => PF_PANTS.has(i.type));
     if (it === shoe && pants && PF_OPENSHOE.has(it.type)) clip = cut(PFIG.place[pants.type].c[1] - 6, "top"); // offener Schuh unter Hose: beginnt genau am Saum
     if (it.cat === "dress" && jk && PFIG.place[jk.type].c) clip = cut(PFIG.place[jk.type].c[2] - 30, "top"); // Kleid unter Jacke: Schnitt verdeckt unter dem Jackensaum
-    return `<span class="pf-g" data-id="${esc(it.id)}" style="left:${pct(x, W)};top:${pct(y, H)};width:${pct(w, W)};height:${pct(h, H)}${clip}"><span class="kat-in" style="${katStyle(it, u)}"><img src="${u}" alt="" decoding="async"><img class="kat-hl" src="${u}" alt="" decoding="async"></span></span>`;
+    return `<span class="pf-g" data-id="${esc(it.id)}" style="left:${pct(x, W)};top:${pct(y, H)};width:${pct(w, W)};height:${pct(h, H)}${clip}">${katLayers(it, u)}</span>`;
   };
   let hands = "";
   if (PF_PUPPE && outer) PFIG.place[outer.type].cuffs.forEach(([cx, cy], k) => {
@@ -2443,9 +2468,9 @@ function viewSchrank() {
   const todayCard = `<section class="today" aria-label="Outfit für heute">
       <div class="today-top"><div><span class="eyebrow">Heute · ${dayName} · ${OCC[state.plan.days[tk]?.occ] || ""}</span><h2>${todayItems.length ? "Dein <em>Outfit</em>" : "Noch <em>nichts</em> geplant"}</h2></div><button class="link" data-act="tab" data-v="woche">Woche ›</button></div>
       ${wxStrip}
-      ${todayItems.length ? `${canFigure(todayItems) ? `<div class="look"><div class="look-fig">${figureAny(todayItems)}</div><div class="look-list">${todayItems.map(it => `<button class="look-item${it.status !== "schrank" ? " warn" : ""}" data-act="open-item" data-v="${it.id}"><div class="thumb">${thumb(it)}</div><span>${esc(it.name)}</span></button>`).join("")}${karList("jacket").length >= 2 ? `<button class="look-more" data-act="kar-open" data-v="jacket">Jacken durchblättern ›</button>` : karList("top").length >= 2 ? `<button class="look-more" data-act="kar-open" data-v="top">Oberteile durchblättern ›</button>` : ""}</div></div>`
+      ${todayItems.length ? `${canFigure(todayItems) ? `<div class="look"><div class="look-fig">${figureAny(todayItems)}</div><div class="look-list">${todayItems.map(it => `<button class="look-item${it.status !== "schrank" ? " warn" : ""}" data-act="open-item" data-v="${it.id}"><div class="thumb">${thumb(it)}</div><span>${esc(it.name)}</span></button>`).join("")}<button class="look-more" data-act="kar-build" data-v="${tk}">Outfit erstellen ›</button>${karList("jacket").length >= 2 ? `<button class="look-more" data-act="kar-open" data-v="jacket">Jacken durchblättern ›</button>` : karList("top").length >= 2 ? `<button class="look-more" data-act="kar-open" data-v="top">Oberteile durchblättern ›</button>` : ""}</div></div>`
         : `<div class="outfit">${todayItems.map(it => `<button class="mini${it.status !== "schrank" ? " warn" : ""}" data-act="open-item" data-v="${it.id}"><div class="thumb">${thumb(it)}</div><span>${esc(it.name)}</span></button>`).join("")}</div>`}
-      <div class="today-acts">${todayItems.every(wornAlready) ? '<button class="btn btn-inv" disabled>Getragen ✓</button>' : '<button class="btn btn-inv" data-act="worn-today">Heute getragen</button>'}<button class="btn btn-share" data-act="share-outfit" data-v="${tk}" aria-label="Outfit als Bild teilen" title="Als Bild teilen">${ICON_SHARE}<span>Teilen</span></button></div>` : `<p class="note">Lass dir die Woche aus sauberen Teilen zusammenstellen.</p><button class="btn btn-inv btn-wide" data-act="tab" data-v="woche">Woche planen</button>`}
+      <div class="today-acts">${todayItems.every(wornAlready) ? '<button class="btn btn-inv" disabled>Getragen ✓</button>' : '<button class="btn btn-inv" data-act="worn-today">Heute getragen</button>'}<button class="btn btn-share" data-act="share-outfit" data-v="${tk}" aria-label="Outfit als Bild teilen" title="Als Bild teilen">${ICON_SHARE}<span>Teilen</span></button></div>` : `<p class="note">Lass dir die Woche aus sauberen Teilen zusammenstellen oder stell dein Outfit selbst zusammen.</p><button class="btn btn-inv btn-wide" data-act="tab" data-v="woche">Woche planen</button>${state.items.length ? `<button class="look-more" data-act="kar-build" data-v="${tk}">Outfit selbst erstellen ›</button>` : ""}`}
     </section>`;
   const filtered = filtered0;
   const tree = meta.view === "tree" && !state.fromTree;
@@ -2548,6 +2573,7 @@ function viewWoche() {
         </div>
       </div>
       ${minis ? `<div class="outfit-row">${canFigure(items) ? `<div class="mini-fig">${figureAny(items, "", di + 1)}</div>` : ""}<div class="outfit">${minis}</div></div>` : '<p class="note">Noch kein Outfit. Tippe ↻ oder plane die ganze Woche.</p>'}
+      ${state.items.length ? `<button class="day-build" data-act="kar-build" data-v="${k}">${minis ? "Outfit ändern" : "Outfit erstellen"} ›</button>` : ""}
       ${w && w.rain >= RAIN_UMB ? `<p class="rain-line umb">${ICON_UMB}Regenschirm mitnehmen</p>` : ""}
       ${d.note ? `<p class="note">${esc(d.note)}</p>` : ""}
       ${dirty.length ? `<p class="warn-line">${dirty.map(i => esc(i.name)).join(", ")}: ${dirty.length === 1 ? "ist" : "sind"} gerade nicht im Schrank.</p>` : ""}
@@ -4278,31 +4304,44 @@ async function savePng(c, filename) {
    Ziehen, Pfeiltasten oder Antippen blättert; „Anziehen“ tauscht das Teil im heutigen Outfit. */
 let kar = null;
 var KAR_CATS = { jacket: ["Jacken", "Jacke", "Jacke"], top: ["Oberteile", "Oberteil", "Oberteil"] };
+/* „Outfit erstellen“: dasselbe Karussell für einen ganzen Tag, Schritt für Schritt durch alle Teile; gespeichert wird erst am Ende */
+var KAR_BUILD = { top: ["Oberteile", "Oberteil", "Oberteil"], bottom: ["Hosen & Röcke", "Hose oder Rock", "Hose"], dress: ["Kleider", "Kleid", "Kleid"], jacket: ["Jacken", "Jacke", "Jacke"], shoes: ["Schuhe", "Schuhe", "Schuhe"] };
+let karDraft = null; // { k: Tag, ids: [...] } solange „Outfit erstellen“ offen ist
+const karCats = () => karDraft ? KAR_BUILD : KAR_CATS;
 function karList(cat) { return state.items.filter(i => i.cat === cat && i.status !== "eingelagert"); }
 function karBase(cat) {
-  const tk = todayKey(), today = (state.plan.days[tk]?.items || []).map(byId).filter(Boolean);
+  const tk = todayKey(), today = (karDraft ? karDraft.ids : state.plan.days[tk]?.items || []).map(byId).filter(Boolean);
   // Bei Oberteilen kommt die Jacke kurz aus, sonst sieht man das Oberteil nicht; beim Anziehen bleibt sie im Outfit
-  const keep = cat === "top" ? today.filter(i => i.cat === "jacket") : [];
-  let base = today.filter(i => i.cat !== cat && !keep.includes(i) && (cat !== "top" || i.cat !== "dress"));
+  const keep = (karDraft ? ["top", "bottom", "dress"] : ["top"]).includes(cat) ? today.filter(i => i.cat === "jacket") : [];
+  let base = today.filter(i => i.cat !== cat && !keep.includes(i) && (!["top", "bottom"].includes(cat) || i.cat !== "dress") && (cat !== "dress" || !["top", "bottom"].includes(i.cat)));
   const neutral = ["Schwarz", "Weiß", "Grau", "Navy", "Beige", "Denim"];
   const pick = c => state.items.filter(i => i.cat === c && i.status === "schrank").sort((a, b) => neutral.includes(b.color) - neutral.includes(a.color))[0];
-  const dress = base.some(i => i.cat === "dress");
-  for (const c of cat === "jacket" ? ["top", "bottom", "shoes"] : ["bottom", "shoes"]) {
+  const dress = base.some(i => i.cat === "dress") || cat === "dress";
+  for (const c of (karDraft ? ["top", "bottom", "shoes"] : cat === "jacket" ? ["top", "bottom", "shoes"] : ["bottom", "shoes"]).filter(c => c !== cat)) {
     if (dress && (c === "top" || c === "bottom")) continue;
     if (!base.some(i => i.cat === c)) { const p = pick(c); if (p) base.push(p); }
   }
   return { base, keep, cur: today.find(i => i.cat === cat) };
 }
+function karBuild(k) {
+  const ids = (state.plan.days[k]?.items || []).filter(id => byId(id));
+  karDraft = { k, ids };
+  const items = ids.map(byId), first = items.some(i => i.cat === "dress") ? "dress" : ["top", "dress", "bottom", "jacket", "shoes"].find(c => karList(c).length);
+  if (!first) { karDraft = null; toast("Leg zuerst ein paar Teile in deinen Schrank."); return; }
+  karOpen(first);
+}
 function karOpen(cat) {
-  const list = karList(cat); if (list.length < 2) { toast(`Für das Karussell brauchst du mindestens zwei ${KAR_CATS[cat][0]}.`); return; }
+  const CATS = karCats();
+  const list = karList(cat); if (list.length < (karDraft ? 1 : 2)) { toast(`Für das Karussell brauchst du mindestens zwei ${CATS[cat][0]}.`); return; }
   const { base, keep, cur } = karBase(cat);
   const order = [...list].sort((a, b) => (b === cur) - (a === cur) || (b.status === "schrank") - (a.status === "schrank") || (b.wears || 0) - (a.wears || 0));
   document.querySelector(".kar")?.remove();
-  const tk = todayKey(), dayName = DAYS.find(d => d[0] === tk)[1];
-  const el = document.createElement("div"); el.className = "kar"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", KAR_CATS[cat][0] + " durchblättern");
-  const tabs = Object.keys(KAR_CATS).filter(c => karList(c).length >= 2);
-  el.innerHTML = `<div class="kar-top"><div><span class="eyebrow">Heute · ${dayName}</span><h2>${KAR_CATS[cat][1]} <em>wählen</em></h2></div><button class="kar-x" data-act="kar-close" aria-label="Schließen">${ICON_X}</button></div>
-    ${tabs.length > 1 ? `<div class="kar-tabs">${tabs.map(c => `<button class="chip${c === cat ? " on" : ""}" data-act="kar-open" data-v="${c}" aria-pressed="${c === cat}">${KAR_CATS[c][0]} · ${karList(c).length}</button>`).join("")}</div>` : ""}
+  const tk = karDraft ? karDraft.k : todayKey(), dayName = DAYS.find(d => d[0] === tk)[1];
+  const el = document.createElement("div"); el.className = "kar"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", CATS[cat][0] + " durchblättern");
+  const tabs = Object.keys(CATS).filter(c => karList(c).length >= (karDraft ? 1 : 2));
+  const eyebrow = karDraft ? `Outfit erstellen · ${tk === todayKey() ? "Heute" : dayName}` : `Heute · ${dayName}`;
+  el.innerHTML = `<div class="kar-top"><div><span class="eyebrow">${eyebrow}</span><h2>${CATS[cat][1]} <em>wählen</em></h2></div><button class="kar-x" data-act="kar-close" aria-label="Schließen">${ICON_X}</button></div>
+    ${tabs.length > 1 ? `<div class="kar-tabs">${tabs.map(c => `<button class="chip${c === cat ? " on" : ""}" data-act="kar-open" data-v="${c}" aria-pressed="${c === cat}">${CATS[c][0]} · ${karList(c).length}</button>`).join("")}</div>` : ""}
     <div class="kar-stage" tabindex="0" aria-roledescription="Karussell">
       <div class="kar-floor"></div>
       <div class="kar-info" aria-live="polite"></div>
@@ -4310,12 +4349,13 @@ function karOpen(cat) {
       <div class="kar-dots">${order.map(() => "<i></i>").join("")}</div>
       <div class="kar-hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7 3 12l5 5M16 7l5 5-5 5"/></svg>Ziehen zum Blättern</div>
     </div>
-    <div class="kar-bar"><div class="thumb"></div><div class="txt"><b></b><span></span></div><button class="btn" data-act="kar-wear"></button></div>`;
+    <div class="kar-bar"><div class="thumb"></div><div class="txt"><b></b><span></span></div><button class="btn" data-act="kar-wear"></button></div>
+    ${karDraft ? `<div class="kar-save">${["jacket", "shoes"].includes(cat) && cur ? `<button class="btn btn-ghost" data-act="kar-without">Ohne ${CATS[cat][2]}</button>` : ""}<button class="btn btn-inv" data-act="kar-save">Outfit speichern</button></div>` : ""}`;
   document.body.append(el); document.documentElement.style.overflow = "hidden";
   kar = { el, cat, order, base, keep, cur, pos: 0, shown: -1, anim: 0, stage: el.querySelector(".kar-stage"), slides: [...el.querySelectorAll(".kar-slide")] };
   karLayout(); karBind(); kar.stage.focus({ preventScroll: true });
 }
-function karClose() { if (!kar) return; cancelAnimationFrame(kar.anim); window.removeEventListener("resize", kar.onResize); kar.el.remove(); kar = null; document.documentElement.style.overflow = ""; }
+function karClose() { karDraft = null; if (!kar) return; cancelAnimationFrame(kar.anim); window.removeEventListener("resize", kar.onResize); kar.el.remove(); kar = null; document.documentElement.style.overflow = ""; }
 function karLayout() {
   const k = kar, W = k.stage.clientWidth, H = k.stage.clientHeight, n = k.order.length;
   const fh = Math.min(H * .86, W * .56 * 1.94); // Figur höchstens halb so breit wie die Bühne, links bleibt Platz für den Namen
@@ -4348,13 +4388,13 @@ function karInfo(i) {
   info.classList.add("fade");
   clearTimeout(k.infoT);
   k.infoT = setTimeout(() => {
-    info.innerHTML = `<span class="eyebrow">${i + 1} von ${k.order.length} ${KAR_CATS[k.cat][0]}</span><b>${esc(it.name)}</b><span class="m">${meta1}</span><span class="m">${meta2}</span>${clean ? "" : pill(it.status)}`;
+    info.innerHTML = `<span class="eyebrow">${i + 1} von ${k.order.length} ${karCats()[k.cat][0]}</span><b>${esc(it.name)}</b><span class="m">${meta1}</span><span class="m">${meta2}</span>${clean ? "" : pill(it.status)}`;
     info.classList.remove("fade");
   }, 90);
   bar.querySelector(".thumb").innerHTML = thumb(it);
   bar.querySelector("b").textContent = it.name;
   bar.querySelector(".txt span").textContent = [it.color, it.size ? "Gr. " + it.size : "", STATUS[it.status]?.label].filter(Boolean).join(" · ");
-  btn.disabled = !clean || on; btn.classList.toggle("is-on", !!on); btn.textContent = on ? "✓ Trägst du heute" : clean ? "Anziehen" : STATUS[it.status]?.short || "Nicht da";
+  btn.disabled = !clean || on; btn.classList.toggle("is-on", !!on); btn.textContent = on ? (karDraft ? "✓ Im Outfit" : "✓ Trägst du heute") : clean ? (karDraft ? "Nehmen" : "Anziehen") : STATUS[it.status]?.short || "Nicht da";
   k.el.querySelectorAll(".kar-dots i").forEach((d, j) => d.classList.toggle("on", j === i));
 }
 function karGo(target, from) {
@@ -4387,7 +4427,28 @@ function karBind() {
   });
   k.onResize = () => kar && karLayout(); window.addEventListener("resize", k.onResize);
 }
+/* Outfit erstellen: Teil ins Outfit nehmen und zum nächsten Schritt weiterblättern */
+function karPick() {
+  const k = kar, it = k.order[k.shown]; if (!it || it.status !== "schrank") return;
+  karDraft.ids = [...k.base, it, ...k.keep].map(i => i.id);
+  const steps = Object.keys(KAR_BUILD).filter(c => karList(c).length && !(it.cat === "dress" && ["top", "bottom"].includes(c)) && !(["top", "bottom"].includes(it.cat) && c === "dress"));
+  const next = steps[steps.indexOf(k.cat) + 1];
+  toast(`${it.name} ist im Outfit.`);
+  if (next) karReopen(next); else karReopen(k.cat);
+}
+function karReopen(cat) { const d = karDraft; cancelAnimationFrame(kar.anim); window.removeEventListener("resize", kar.onResize); kar.el.remove(); kar = null; karDraft = d; karOpen(cat); }
+function karWithout() { const k = kar; karDraft.ids = karDraft.ids.filter(id => byId(id)?.cat !== k.cat); toast(`Ohne ${KAR_BUILD[k.cat][2]}.`); karReopen(k.cat); }
+async function karSave() {
+  const k = kar; if (!k || !karDraft) return; const it = k.order[k.shown];
+  // das Teil in der Mitte zählt mit, wenn es sauber ist; sonst bleibt der bisherige Stand
+  const ids = it && it.status === "schrank" ? [...k.base, it, ...k.keep].map(i => i.id) : karDraft.ids;
+  const dk = karDraft.k, name = DAYS.find(d => d[0] === dk)[1];
+  state.plan.days[dk].items = [...new Set(ids)];
+  await savePlan(); karClose(); render();
+  toast(dk === todayKey() ? "Outfit für heute gespeichert." : `Outfit für ${name} gespeichert.`);
+}
 async function karWear() {
+  if (karDraft) { karPick(); return; }
   const k = kar; if (!k) return; const it = k.order[k.shown]; if (!it || it.status !== "schrank") return;
   const tk = todayKey(), day = state.plan.days[tk];
   day.items = [...k.base, it, ...k.keep].map(i => i.id);
@@ -4878,7 +4939,10 @@ document.addEventListener("click", async e => {
     case "value-sell": closeSheet(); state.tab = "verkaufen"; render(); requestAnimationFrame(() => { const h = [...document.querySelectorAll("#view .h3")].find(x => /Lange nicht getragen/.test(x.textContent)); if (h) window.scrollTo({ top: Math.max(0, h.getBoundingClientRect().top + window.scrollY - 80) }); else window.scrollTo({ top: 0 }); }); break;
     case "review-plan": closeSheet(); state.tab = "woche"; render(); window.scrollTo({ top: 0 }); break;
     case "review-share": shareReview(); break;
-    case "kar-open": karOpen(el.dataset.v); break;
+    case "kar-open": if (kar && karDraft) karReopen(el.dataset.v); else karOpen(el.dataset.v); break;
+    case "kar-build": karBuild(el.dataset.v || todayKey()); break;
+    case "kar-save": karSave(); break;
+    case "kar-without": karWithout(); break;
     case "kar-close": karClose(); break;
     case "kar-wear": karWear(); break;
     case "share-outfit": shareOutfit(el.dataset.v); break;
