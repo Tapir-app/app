@@ -1673,7 +1673,7 @@ function katPatternDef(it) {
   let w = 12, h = 12, body = "", size = "11%";
   if (p === "streifen") { // als Verlauf statt Kachel: keine hellen Nahtlinien zwischen den Kacheln
     const c = COLOR_HEX[color2Of(it)] || "#ffffff", v = STRIPE_VERTICAL.has(it.type);
-    return `;--kp:repeating-linear-gradient(${v ? 90 : 180}deg, ${c} 0 ${v ? 1.8 : 2.8}%, transparent 0 ${v ? 4.5 : 7}%);--ks:100% 100%`;
+    return { stripe: { c, v, a: v ? 1.8 : 2.8, p: v ? 4.5 : 7 } };
   } else if (p === "karo") { body = `<rect width='12' height='5' fill='${c2}' fill-opacity='.5'/><rect width='5' height='12' fill='${c2}' fill-opacity='.5'/><path d='M0 8.5H12M8.5 0V12' stroke='${c2}' stroke-opacity='.55' stroke-width='.6' fill='none'/>`; size = "12%"; }
   else if (p === "punkte") { w = h = 9; body = `<circle cx='2.25' cy='2.25' r='1.55' fill='${c2}'/><circle cx='6.75' cy='6.75' r='1.55' fill='${c2}'/>`; size = "7%"; }
   else {
@@ -1687,6 +1687,7 @@ function katPatternDef(it) {
 }
 function katPattern(it) {
   const d = katPatternDef(it);
+  if (d?.stripe) { const t = d.stripe; return `;--kp:repeating-linear-gradient(${t.v ? 90 : 180}deg, ${t.c} 0 ${t.a}%, transparent 0 ${t.p}%);--ks:100% 100%`; }
   return d ? `;--kp:url(&quot;${d.url}&quot;);--ks:${d.size} auto` : "";
 }
 /* Katalogbild umgefärbt auf eine Leinwand (wie .kat-in: Farbe + Muster, Foto „multiply“, Maske aus dem Foto). Für geteilte Bilder. */
@@ -1697,7 +1698,11 @@ async function katCanvas(it, u, w, h) {
   const x = c.getContext("2d");
   x.fillStyle = COLOR_HEX[it.color] || "#9b9ea6"; x.fillRect(0, 0, w, h);
   const pd = katPatternDef(it);
-  if (pd) {
+  if (pd?.stripe) { // Streifen wie im CSS-Verlauf: Breite a %, Abstand p % der Bildbreite bzw. -höhe
+    const t = pd.stripe, L = t.v ? w : h, step = L * t.p / 100, band = L * t.a / 100;
+    x.fillStyle = t.c;
+    for (let o = 0; o < L; o += step) t.v ? x.fillRect(o, 0, band, h) : x.fillRect(0, o, w, band);
+  } else if (pd) {
     try {
       const tile = await loadImg(pd.url), tw = w * parseFloat(pd.size) / 100, th = tw * pd.h / pd.w;
       const pat = x.createPattern(tile, "repeat");
@@ -4786,7 +4791,7 @@ function probeSummary() {
   return out.length ? "Geld-Tests: " + out.join(" · ") : "";
 }
 
-const APP_VERSION = "0.37";
+const APP_VERSION = "0.38";
 document.addEventListener("click", async e => {
   const el = e.target.closest("[data-act]"); if (!el) return;
   switch (el.dataset.act) {
