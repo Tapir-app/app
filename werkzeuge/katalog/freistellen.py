@@ -16,7 +16,7 @@ NAMES = {"01-t-shirt":"T-Shirt","02-hemd":"Hemd","03-bluse":"Bluse","05-jeans":"
          "70-koffer":"Koffer","71-armband":"Armband","72-kette":"Kette","73-ohrringe":"Ohrringe","74-ring":"Ring","75-uhr":"Uhr","76-brosche":"Brosche","77-fusskettchen":"Fußkettchen"}
 HOLES = {"64-haarschmuck", "66-tasche", "68-sporttasche", "69-reisetasche", "70-koffer"}
 CUT = {"41-halbschuhe": 374}  # dunkler Kontaktschatten unter der Sohle: ab dieser Zeile (im 480er-Bild) weg
-SHADOW = {"75-uhr": 241, "41-halbschuhe": 199, "42-stiefel": 212}  # weicher Bodenschatten: strengere Schwelle
+SHADOW = {"76-brosche": 247, "75-uhr": 241, "41-halbschuhe": 199, "42-stiefel": 212}  # weicher Bodenschatten: strengere Schwelle
 def mask_white(L, t=228):
     mk = Image.fromarray(((L < t)*255).astype(np.uint8)).filter(ImageFilter.MinFilter(5)).filter(ImageFilter.MaxFilter(5))
     ImageDraw.floodfill(mk, (0,0), 128)
@@ -49,7 +49,7 @@ def biggest(m):
     k = np.asarray(Image.fromarray((k*255).astype(np.uint8)).filter(ImageFilter.MaxFilter(9))) > 0
     return m & k
 # Schmuck: feine Ketten und Löcher (Ring, Creolen) bleiben erhalten – kein Schrumpfen, kein Füllen, auch kleine Teile behalten
-JEWEL = {"44-sandalen", "71-armband", "72-kette", "73-ohrringe", "74-ring", "76-brosche", "77-fusskettchen"}
+JEWEL = {"44-sandalen", "71-armband", "72-kette", "73-ohrringe", "74-ring", "77-fusskettchen"}
 def mask_jewel(L, t=236):
     m = Image.fromarray(((L < t)*255).astype(np.uint8)).filter(ImageFilter.MedianFilter(3))
     # Glanzstellen schließen (sonst Löcher im Metall), große Öffnungen wie die Ringmitte bleiben
