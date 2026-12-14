@@ -4,7 +4,10 @@ import numpy as np
 src, dst = sys.argv[1], sys.argv[2]
 NAMES = {"01-t-shirt":"T-Shirt","02-hemd":"Hemd","03-bluse":"Bluse","05-jeans":"Jeans","06-stoffhose":"Stoffhose","07-rock":"Rock","08-blazer":"Blazer","09-mantel":"Mantel","11-longsleeve":"Longsleeve",
          "04-pullover":"Pullover","10-sneaker":"Sneaker","12-top":"Top","13-funktionsshirt":"Funktionsshirt","14-sport-bh":"Sport-BH","15-polo":"Polo",
-         "16-hoodie":"Hoodie","17-zip-hoodie":"Zip-Hoodie","18-sweatshirt":"Sweatshirt","19-strickjacke":"Strickjacke","20-chino":"Chino"}
+         "16-hoodie":"Hoodie","17-zip-hoodie":"Zip-Hoodie","18-sweatshirt":"Sweatshirt","19-strickjacke":"Strickjacke","20-chino":"Chino",
+         "21-jogginghose":"Jogginghose","22-leggings":"Leggings","23-radlerhose":"Radlerhose","24-shorts":"Shorts","25-skihose":"Skihose",
+         "26-sommerkleid":"Sommerkleid","27-etuikleid":"Etuikleid","28-abendkleid":"Abendkleid","29-maxikleid":"Maxikleid","30-strickkleid":"Strickkleid",
+         "31-blusenkleid":"Blusenkleid","32-jumpsuit":"Jumpsuit","33-jacke":"Jacke","34-zip-jacke":"Zip-Jacke","35-parka":"Parka","36-lederjacke":"Lederjacke","37-daunenjacke":"Daunenjacke"}
 def mask_white(L):
     mk = Image.fromarray(((L < 228)*255).astype(np.uint8)).filter(ImageFilter.MinFilter(5)).filter(ImageFilter.MaxFilter(5))
     ImageDraw.floodfill(mk, (0,0), 128)
