@@ -997,7 +997,7 @@ let db = null, assets = null, sample = null, sampleImages = false, itemsCol = nu
 
 /* ---------- contact (Dede trägt hier ein, wohin Feedback und Warteliste gehen) ---------- */
 const CONTACT = {
-  email: "dede@akcay.online", // Feedback und Warteliste gehen zusätzlich per E-Mail hierhin
+  email: "hallo@tragfroh.de", // Feedback und Warteliste gehen zusätzlich per E-Mail hierhin
   feedbackForm: "",   // optional: Link zu einem längeren Fragebogen
   waitlistForm: ""    // optional: Link zu einem Wartelisten-Formular (bekommt ?email=… angehängt)
 };
@@ -3695,6 +3695,8 @@ function settingsSheet(msg) {
       <p class="hint">Was gefällt dir, was nervt, was fehlt? Jede Rückmeldung hilft.</p>
       <div class="set-row"><button class="btn btn-ghost" data-act="feedback">Feedback geben</button><button class="btn btn-ghost" data-act="invite">Freunde einladen</button></div></div>
     ${waitlistBlock()}
+    <div class="set-group"><span class="eyebrow">Rechtliches</span>
+      <div class="set-row"><a class="btn btn-ghost" href="impressum.html">Impressum</a><a class="btn btn-ghost" href="datenschutz.html">Datenschutz</a></div></div>
     <p class="hint" id="verLine">Tragfroh · Test-Version ${APP_VERSION}${meta.dev ? " · Entwickler" : ""}</p>`, () => { state.armedWipe = false; });
   bindWaitlist();
   // Verstecktes Entwickler-Feld: 7× schnell auf die Versionszeile tippen blendet das KI-Feld ein oder aus
@@ -4535,7 +4537,7 @@ const MOODS = [["1", "Eher nicht"], ["2", "Geht so"], ["3", "Gut"], ["4", "Sehr 
 const KEEP = [["ja", "Ja"], ["vielleicht", "Vielleicht"], ["nein", "Nein"]];
 let fb = null;
 function feedbackSheet() {
-  fb = fb || { mood: null, keep: null, text: "", stats: true };
+  fb = fb || { mood: null, keep: null, text: "", stats: false };
   meta.fbAsked = new Date().toISOString(); saveMeta(); count("feedback-open");
   drawFeedback(); render();
 }

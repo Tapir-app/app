@@ -3,7 +3,7 @@ const VERSION = "sb-0.37";
 // Foto-Erkennung (Ordner ki/, ca. 73 MB) liegt in einem eigenen Speicher, der Updates überlebt.
 // Wenn sich Dateien in ki/ ändern, den Namen hochzählen (und in index.html bei "ki-remove").
 const KI_CACHE = "giyo-ki-1";
-const SHELL = ["./", "index.html", "shim.js", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png",
+const SHELL = ["./", "index.html", "shim.js", "manifest.webmanifest", "impressum.html", "datenschutz.html", "recht.css", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png",
   "fonts/fonts.css", "fonts/fraunces-normal-latin.woff2", "fonts/fraunces-normal-latin-ext.woff2", "fonts/fraunces-italic-latin.woff2", "fonts/fraunces-italic-latin-ext.woff2", "fonts/geist-normal-latin.woff2", "fonts/geist-normal-latin-ext.woff2"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => {
