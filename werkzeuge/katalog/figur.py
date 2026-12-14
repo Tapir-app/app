@@ -4,7 +4,7 @@ import sys, os, json
 from PIL import Image, ImageFilter, ImageDraw
 import numpy as np
 src, dst = sys.argv[1], sys.argv[2]
-CX, ARM_L, ARM_R, HAND_Y = 415, 326, 506, 648
+CX, ARM_L, ARM_R, HAND_Y, HEAD_Y = 415, 326, 506, 648, 262
 out = {}
 for key, fn in (("herren", "figur-herren-gerade.jpg"), ("damen", "figur-damen-gerade.jpg")):
     F = Image.open(os.path.join(src, fn)).convert("RGB"); L = np.asarray(F.convert("L")); h, w = L.shape
@@ -39,27 +39,43 @@ for key, fn in (("herren", "figur-herren-gerade.jpg"), ("damen", "figur-damen-ge
         save(m, f"figur-{key}-hand-{side}.webp", box)
         top = np.where(m[box[1]])[0]
         info["hand" + side] = [box[2]-box[0], box[3]-box[1], round(float(top.mean()) - box[0], 1)]
+    # Kopf + Hals: liegt über Kapuzen, damit die Kapuze hinter dem Kopf hängt
+    head = fg.copy(); head[HEAD_Y:] = False; head[:, :CX-75] = False; head[:, CX+75:] = False
+    ys, xs = np.where(head); hb = (int(xs.min()), int(ys.min()), int(xs.max())+1, int(ys.max())+1)
+    save(head, f"figur-{key}-kopf.webp", hb)
+    info["kopf"] = [hb[0], hb[1], hb[2]-hb[0], hb[3]-hb[1]]
     out[key] = info
 # Kleidung: Lage auf der Figur (Pixel der 832×1248-Figur)
 WRIST = 668
 RULES = {"Hemd": (240, "arm"), "Bluse": (240, "arm"), "Longsleeve": (246, "arm"), "Blazer": (234, "arm"), "Mantel": (234, "arm"),
-         "T-Shirt": (252, ("w", 400)), "Jeans": (498, ("h", 615, .84)), "Stoffhose": (498, ("h", 615, .98)), "Rock": (496, ("h", 385, 1))}
-FILES = {"T-Shirt": "t-shirt", "Longsleeve": "longsleeve", "Hemd": "hemd", "Bluse": "bluse", "Jeans": "jeans", "Stoffhose": "stoffhose", "Rock": "rock", "Blazer": "blazer", "Mantel": "mantel"}
+         "Pullover": (246, "arm"), "Sweatshirt": (246, "arm"), "Strickjacke": (246, "arm"),
+         "Hoodie": (270, "sharm"), "Zip-Hoodie": (270, "sharm"),
+         "T-Shirt": (248, ("body", 200)), "Funktionsshirt": (248, ("body", 200)), "Polo": (236, ("body", 208)),
+         "Top": (264, ("body", 172)), "Sport-BH": (264, ("w", 214)), "Chino": (498, ("h", 615, .96)), "Jeans": (498, ("h", 615, .84)), "Stoffhose": (498, ("h", 615, .98)), "Rock": (496, ("h", 385, 1))}
+FILES = {t: t.lower() for t in RULES}
 place = {}
 for t, (top, rule) in RULES.items():
     im = Image.open(os.path.join(dst, FILES[t] + ".webp")).convert("RGBA"); A0 = np.asarray(im)[..., 3] > 40
     ys, xs = np.where(A0); bx = (xs.min(), ys.min(), xs.max()+1, ys.max()+1); A = A0[bx[1]:bx[3], bx[0]:bx[2]]; gh, gw = A.shape
     sx = sy = 1
-    if rule == "arm":
+    def body(y):
+        c = gw // 2; l = r = c
+        while l > 0 and A[y, l-1]: l -= 1
+        while r < gw-1 and A[y, r+1]: r += 1
+        return r - l + 1
+    sh = int(np.argmax(A.sum(1) >= .55*gw))  # Schulterzeile (bei Kapuzen unter der Kapuze)
+    if rule in ("arm", "sharm"):
         sf = max(np.where(A[:, :int(gw*.06)].any(1))[0].max(), np.where(A[:, int(gw*.94):].any(1))[0].max()) / gh
-        sy = sx = (WRIST - top) / (sf * gh)
+        sy = sx = (WRIST - top) / (sf * gh) if rule == "arm" else (WRIST - top) / (sf * gh - sh)
+        if rule == "sharm": top -= sh * sy
     elif rule[0] == "w": sx = sy = rule[1] / gw
+    elif rule[0] == "body": sx = sy = rule[1] / body(int(gh*.6))
     else: sy = rule[1] / gh; sx = sy * rule[2]
     W, H = gw*sx, gh*sy; x0 = CX - W/2
     # ganzes 480er-Bild so platzieren, dass der Inhalt (bx) an der richtigen Stelle sitzt
     full = [round(x0 - bx[0]*sx, 1), round(top - bx[1]*sy, 1), round(480*sx, 1), round(480*sy, 1)]
     p = {"box": full}
-    if rule == "arm":
+    if rule in ("arm", "sharm"):
         cuffs = []
         for side in ("l", "r"):
             outer = A[:, :int(gw*.06)] if side == "l" else A[:, int(gw*.94):]

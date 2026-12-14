@@ -2,7 +2,9 @@ import sys, glob, os
 from PIL import Image, ImageFilter, ImageDraw
 import numpy as np
 src, dst = sys.argv[1], sys.argv[2]
-NAMES = {"01-t-shirt":"T-Shirt","02-hemd":"Hemd","03-bluse":"Bluse","05-jeans":"Jeans","06-stoffhose":"Stoffhose","07-rock":"Rock","08-blazer":"Blazer","09-mantel":"Mantel","11-longsleeve":"Longsleeve"}
+NAMES = {"01-t-shirt":"T-Shirt","02-hemd":"Hemd","03-bluse":"Bluse","05-jeans":"Jeans","06-stoffhose":"Stoffhose","07-rock":"Rock","08-blazer":"Blazer","09-mantel":"Mantel","11-longsleeve":"Longsleeve",
+         "04-pullover":"Pullover","10-sneaker":"Sneaker","12-top":"Top","13-funktionsshirt":"Funktionsshirt","14-sport-bh":"Sport-BH","15-polo":"Polo",
+         "16-hoodie":"Hoodie","17-zip-hoodie":"Zip-Hoodie","18-sweatshirt":"Sweatshirt","19-strickjacke":"Strickjacke","20-chino":"Chino"}
 def mask_white(L):
     mk = Image.fromarray(((L < 228)*255).astype(np.uint8)).filter(ImageFilter.MinFilter(5)).filter(ImageFilter.MaxFilter(5))
     ImageDraw.floodfill(mk, (0,0), 128)
@@ -48,9 +50,4 @@ for f in sorted(glob.glob(os.path.join(src, "*.jpg"))):
     box = (cx-side//2, cy-side//2, cx-side//2+side, cy-side//2+side)
     out = Image.merge("LA", (Image.fromarray(dark), alpha)).crop(box).resize((480,480), Image.LANCZOS).convert("RGBA")
     out.save(os.path.join(dst, key + ".webp"), quality=86, method=4)
-    if key == "10-sneaker":  # weiße Sohle bleibt weiß
-        sole = (L > 222) & m
-        sa = Image.fromarray((sole*255).astype(np.uint8)).filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(1.0))
-        o2 = Image.merge("LA", (Image.fromarray(L), sa)).crop(box).resize((480,480), Image.LANCZOS).convert("RGBA")
-        o2.save(os.path.join(dst, key + "-fest.webp"), quality=86, method=4)
     print(key, round(med), os.path.getsize(os.path.join(dst, key + ".webp")))
