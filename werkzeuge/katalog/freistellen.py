@@ -9,21 +9,24 @@ NAMES = {"01-t-shirt":"T-Shirt","02-hemd":"Hemd","03-bluse":"Bluse","05-jeans":"
          "26-sommerkleid":"Sommerkleid","27-etuikleid":"Etuikleid","28-abendkleid":"Abendkleid","29-maxikleid":"Maxikleid","30-strickkleid":"Strickkleid",
          "31-blusenkleid":"Blusenkleid","32-jumpsuit":"Jumpsuit","33-jacke":"Jacke","34-zip-jacke":"Zip-Jacke","35-parka":"Parka","36-lederjacke":"Lederjacke","37-daunenjacke":"Daunenjacke",
          "38-skijacke":"Skijacke","39-regenjacke":"Regenjacke","40-weste":"Weste","41-halbschuhe":"Halbschuhe","42-stiefel":"Stiefel","43-stiefeletten":"Stiefeletten",
-         "44-sandalen":"Sandalen","47-anzug":"Anzug","48-hosenanzug":"Hosenanzug","49-kostuem":"Kostüm","50-smoking":"Smoking","51-bikini":"Bikini",
+         "44-sandalen":"Sandalen","45-pumps":"Pumps","46-sportschuhe":"Sportschuhe","47-anzug":"Anzug","48-hosenanzug":"Hosenanzug","49-kostuem":"Kostüm","50-smoking":"Smoking","51-bikini":"Bikini",
          "52-badeanzug":"Badeanzug","53-badehose":"Badehose","54-badeshorts":"Badeshorts","55-sonnenbrille":"Sonnenbrille","56-guertel":"Gürtel","57-schal":"Schal",
          "58-muetze":"Mütze","59-cap":"Cap","60-hut":"Hut","61-handschuhe":"Handschuhe","62-strumpfhose":"Strumpfhose","63-krawatte":"Krawatte","64-haarschmuck":"Haarschmuck","65-regenschirm":"Regenschirm",
-         "66-tasche":"Tasche","67-rucksack":"Rucksack","68-sporttasche":"Sporttasche","69-reisetasche":"Reisetasche"}
-def mask_white(L):
-    mk = Image.fromarray(((L < 228)*255).astype(np.uint8)).filter(ImageFilter.MinFilter(5)).filter(ImageFilter.MaxFilter(5))
+         "66-tasche":"Tasche","67-rucksack":"Rucksack","68-sporttasche":"Sporttasche","69-reisetasche":"Reisetasche",
+         "70-koffer":"Koffer","71-armband":"Armband","72-kette":"Kette","73-ohrringe":"Ohrringe","74-ring":"Ring","75-uhr":"Uhr","76-brosche":"Brosche","77-fusskettchen":"Fußkettchen"}
+CUT = {"41-halbschuhe": 374}  # dunkler Kontaktschatten unter der Sohle: ab dieser Zeile (im 480er-Bild) weg
+SHADOW = {"41-halbschuhe": 199, "42-stiefel": 212}  # weicher Bodenschatten: strengere Schwelle
+def mask_white(L, t=228):
+    mk = Image.fromarray(((L < t)*255).astype(np.uint8)).filter(ImageFilter.MinFilter(5)).filter(ImageFilter.MaxFilter(5))
     ImageDraw.floodfill(mk, (0,0), 128)
     return np.asarray(mk) != 128
-def mask_plane(L):
+def mask_plane(L, dt=-14):
     h,w = L.shape; yy,xx = np.mgrid[0:h,0:w]
     b = np.zeros_like(L, bool); b[:12,:]=b[-12:,:]=b[:,:12]=b[:,-12:]=True
     A = np.c_[xx[b], yy[b], np.ones(b.sum())]; c,*_ = np.linalg.lstsq(A, L[b].astype(float), rcond=None)
     bg = c[0]*xx + c[1]*yy + c[2]
     d = L.astype(float) - bg
-    m = (d < -14) | (d > 7)
+    m = (d < dt) | (d > 7)
     mk = Image.fromarray((m*255).astype(np.uint8)).filter(ImageFilter.MinFilter(5)).filter(ImageFilter.MaxFilter(5))
     ImageDraw.floodfill(mk, (0,0), 128)
     return np.asarray(mk) != 128
@@ -44,12 +47,17 @@ def biggest(m):
     k = np.asarray(Image.fromarray((keep[lab]*255).astype(np.uint8)).resize(m.shape[::-1], Image.NEAREST)) > 0
     k = np.asarray(Image.fromarray((k*255).astype(np.uint8)).filter(ImageFilter.MaxFilter(9))) > 0
     return m & k
+# Schmuck: feine Ketten und Löcher (Ring, Creolen) bleiben erhalten – kein Schrumpfen, kein Füllen, auch kleine Teile behalten
+JEWEL = {"44-sandalen", "71-armband", "72-kette", "73-ohrringe", "74-ring", "76-brosche", "77-fusskettchen"}
+def mask_jewel(L):
+    m = Image.fromarray(((L < 236)*255).astype(np.uint8)).filter(ImageFilter.MedianFilter(3))
+    return np.asarray(m) > 0
 for f in sorted(glob.glob(os.path.join(src, "*.jpg"))):
     key = os.path.basename(f)[:-4]
     if key not in NAMES: continue
     L = np.asarray(Image.open(f).convert("L"))
-    m = mask_plane(L) if L[5,5] < 245 else mask_white(L)
-    m = biggest(m)
+    if key in JEWEL: m = mask_jewel(L)
+    else: m = biggest(mask_plane(L, -14 - (228 - SHADOW.get(key, 228))) if L[5,5] < 245 else mask_white(L, SHADOW.get(key, 228)))
     alpha = Image.fromarray((m*255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.0))
     med = float(np.median(L[m]))
     dark = np.clip(L.astype(np.float32)/med*255, 0, 255).astype(np.uint8)
@@ -57,5 +65,7 @@ for f in sorted(glob.glob(os.path.join(src, "*.jpg"))):
     side = int(max(x1-x0, y1-y0)*1.04); cx, cy = (x0+x1)//2, (y0+y1)//2
     box = (cx-side//2, cy-side//2, cx-side//2+side, cy-side//2+side)
     out = Image.merge("LA", (Image.fromarray(dark), alpha)).crop(box).resize((480,480), Image.LANCZOS).convert("RGBA")
+    if key in CUT:
+        o = np.asarray(out).copy(); o[CUT[key]:, :, 3] = 0; out = Image.fromarray(o)
     out.save(os.path.join(dst, key + ".webp"), quality=86, method=4)
     print(key, round(med), os.path.getsize(os.path.join(dst, key + ".webp")))
