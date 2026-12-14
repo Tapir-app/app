@@ -97,7 +97,7 @@ for t, (top, rule) in RULES.items():
     W, H = gw*sx, gh*sy; x0 = CX - W/2
     # ganzes 480er-Bild so platzieren, dass der Inhalt (bx) an der richtigen Stelle sitzt
     full = [round(x0 - bx[0]*sx, 1), round(top - bx[1]*sy, 1), round(480*sx, 1), round(480*sy, 1)]
-    p = {"box": full}
+    p = {"box": full, "c": [round(top + 0*sy, 1), round(top + gh*sy, 1)]}  # Ober-/Unterkante des Inhalts
     if rule in ("arm", "sharm"):
         cuffs = []
         for side in ("l", "r"):
