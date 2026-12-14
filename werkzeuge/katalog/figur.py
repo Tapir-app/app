@@ -57,6 +57,9 @@ RULES = {"Hemd": (240, "arm"), "Bluse": (240, "arm"), "Longsleeve": (246, "arm")
          "T-Shirt": (248, ("body", 200)), "Funktionsshirt": (248, ("body", 200)), "Polo": (236, ("body", 208)),
          "Top": (264, ("body", 172)), "Sport-BH": (264, ("w", 214)), "Chino": (498, ("h", 615, .86)), "Jeans": (498, ("h", 615, .84)), "Stoffhose": (498, ("h", 615, .84)), "Rock": (496, ("h", 385, 1))}
 FILES = {t: t.lower() for t in RULES}
+# Jacken: V-Ausschnitt (Futter hinten) im 480er-Bild. An der Figur wird er durchsichtig, darin sieht man das Oberteil
+VHOLE = {"Blazer": [(200,14),(277,14),(276,30),(268,80),(242,212),(235,212),(206,80),(200,30)],
+         "Mantel": [(214,12),(268,12),(266,30),(256,60),(240,110),(235,110),(220,70),(213,30)]}
 place = {}
 for t, (top, rule) in RULES.items():
     im = Image.open(os.path.join(dst, FILES[t] + ".webp")).convert("RGBA"); A0 = np.asarray(im)[..., 3] > 40
@@ -87,5 +90,11 @@ for t, (top, rule) in RULES.items():
             cx = np.where(A[yb-6, c0:c0+int(gw*.2)])[0].mean() + c0
             cuffs.append([round(x0 + cx*sx, 1), round(top + yb*sy, 1)])
         p["cuffs"] = cuffs
+    if t in VHOLE:
+        p["v"] = [[round(full[0] + x*full[2]/480, 1), round(full[1] + y*full[3]/480, 1)] for x, y in VHOLE[t]]
+        hole = Image.new("L", im.size, 255); ImageDraw.Draw(hole).polygon(VHOLE[t], fill=0)
+        hole = hole.filter(ImageFilter.MaxFilter(7)).filter(ImageFilter.GaussianBlur(1.2))  # Jacke reicht etwas über den Rand des Oberteils
+        j = im.copy(); j.putalpha(Image.fromarray(np.minimum(np.asarray(im)[..., 3], np.asarray(hole))))
+        j.save(os.path.join(dst, FILES[t] + "-figur.webp"), quality=86, method=4)
     place[t] = p
 print(json.dumps({"fig": out, "place": place}, separators=(",", ":")))
