@@ -55,13 +55,18 @@ RULES = {"Hemd": (240, "arm"), "Bluse": (240, "arm"), "Longsleeve": (246, "arm")
          "Pullover": (246, "arm"), "Sweatshirt": (246, "arm"), "Strickjacke": (246, "arm"),
          "Hoodie": (270, "sharm"), "Zip-Hoodie": (270, "sharm"),
          "T-Shirt": (248, ("body", 200)), "Funktionsshirt": (248, ("body", 200)), "Polo": (236, ("body", 208)),
-         "Top": (264, ("body", 172)), "Sport-BH": (264, ("w", 214)), "Chino": (498, ("h", 615, .86)), "Jeans": (498, ("h", 615, .84)), "Stoffhose": (498, ("h", 615, .84)), "Rock": (496, ("h", 385, 1)), "Sneaker": (1072, ("w", 236)),
+         "Top": (264, ("body", 172)), "Sport-BH": (264, ("w", 214)), "Chino": (498, ("h", 615, .86)), "Jeans": (498, ("h", 615, .84)), "Stoffhose": (498, ("h", 615, .84)), "Rock": (496, ("h", 385, 1)), "Sneaker": (1072, ("w", 236)), "Halbschuhe": (0, ("foot", 236)), "Sandalen": (0, ("foot", 236)),
+         "Stiefel": (0, ("foot", 200)), "Stiefeletten": (0, ("foot", 190)),
+         "Skijacke": (270, "sharm"), "Regenjacke": (270, "sharm"), "Weste": (236, ("w", 236)),
+         "Anzug": (234, ("h", 877, 1)), "Hosenanzug": (234, ("h", 877, 1)), "Smoking": (234, ("h", 877, .9)), "Kostüm": (234, ("h", 606, 1)),
+         "Bikini": (268, ("w", 176)),
          "Jogginghose": (498, ("h", 615, .89)), "Skihose": (498, ("h", 615, .95)), "Leggings": (498, ("h", 615, .97)),
          "Radlerhose": (498, ("waist", 172)), "Shorts": (498, ("waist", 180)),
          "Sommerkleid": (248, ("h", 592, 1)), "Maxikleid": (248, ("h", 842, 1)), "Etuikleid": (256, ("h", 584, 1)),
          "Abendkleid": (248, ("h", 847, 1)), "Strickkleid": (246, "arm"), "Blusenkleid": (240, "arm"), "Jumpsuit": (248, ("h", 863, 1)),
          "Jacke": (234, "arm"), "Zip-Jacke": (234, "arm"), "Daunenjacke": (232, "arm"), "Lederjacke": (234, "arm"), "Parka": (270, "sharm")}
-FILES = {t: t.lower() for t in RULES}
+FILES = {t: t.lower().replace("ü", "ue") for t in RULES}
+FOOT_Y = 1200  # Unterkante der Schuhe
 # Jacken: V-Ausschnitt (Futter hinten) im 480er-Bild. An der Figur wird er durchsichtig, darin sieht man das Oberteil
 VHOLE = {"Blazer": [(200,14),(277,14),(276,30),(268,80),(242,212),(235,212),(206,80),(200,30)],
          "Mantel": [(214,12),(268,12),(266,30),(256,60),(240,110),(235,110),(220,70),(213,30)]}
@@ -81,6 +86,7 @@ for t, (top, rule) in RULES.items():
         sy = sx = (WRIST - top) / (sf * gh) if rule == "arm" else (WRIST - top) / (sf * gh - sh)
         if rule == "sharm": top -= sh * sy
     elif rule[0] == "w": sx = sy = rule[1] / gw
+    elif rule[0] == "foot": sx = sy = rule[1] / gw; top = FOOT_Y - gh * sy
     elif rule[0] == "waist": sx = sy = rule[1] / (np.ptp(np.where(A[5])[0]) + 1)
     elif rule[0] == "body": sx = sy = rule[1] / body(int(gh*.6))
     else: sy = rule[1] / gh; sx = sy * rule[2]

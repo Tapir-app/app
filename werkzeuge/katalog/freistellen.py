@@ -7,7 +7,9 @@ NAMES = {"01-t-shirt":"T-Shirt","02-hemd":"Hemd","03-bluse":"Bluse","05-jeans":"
          "16-hoodie":"Hoodie","17-zip-hoodie":"Zip-Hoodie","18-sweatshirt":"Sweatshirt","19-strickjacke":"Strickjacke","20-chino":"Chino",
          "21-jogginghose":"Jogginghose","22-leggings":"Leggings","23-radlerhose":"Radlerhose","24-shorts":"Shorts","25-skihose":"Skihose",
          "26-sommerkleid":"Sommerkleid","27-etuikleid":"Etuikleid","28-abendkleid":"Abendkleid","29-maxikleid":"Maxikleid","30-strickkleid":"Strickkleid",
-         "31-blusenkleid":"Blusenkleid","32-jumpsuit":"Jumpsuit","33-jacke":"Jacke","34-zip-jacke":"Zip-Jacke","35-parka":"Parka","36-lederjacke":"Lederjacke","37-daunenjacke":"Daunenjacke"}
+         "31-blusenkleid":"Blusenkleid","32-jumpsuit":"Jumpsuit","33-jacke":"Jacke","34-zip-jacke":"Zip-Jacke","35-parka":"Parka","36-lederjacke":"Lederjacke","37-daunenjacke":"Daunenjacke",
+         "38-skijacke":"Skijacke","39-regenjacke":"Regenjacke","40-weste":"Weste","41-halbschuhe":"Halbschuhe","42-stiefel":"Stiefel","43-stiefeletten":"Stiefeletten",
+         "44-sandalen":"Sandalen","47-anzug":"Anzug","48-hosenanzug":"Hosenanzug","49-kostuem":"Kostüm","50-smoking":"Smoking","51-bikini":"Bikini"}
 def mask_white(L):
     mk = Image.fromarray(((L < 228)*255).astype(np.uint8)).filter(ImageFilter.MinFilter(5)).filter(ImageFilter.MaxFilter(5))
     ImageDraw.floodfill(mk, (0,0), 128)
