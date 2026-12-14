@@ -286,6 +286,22 @@ a.btn { text-decoration: none; }
 
 .tile .name { font-weight: 600; font-size: 14px; line-height: 1.3; overflow-wrap: anywhere; padding-inline: 2px; }
 .tile .meta { font-size: 12.5px; color: var(--muted); margin-top: -6px; padding-inline: 2px; font-variant-numeric: tabular-nums; }
+.tile .worn { font-size: 12.5px; color: var(--muted); margin-top: -7px; padding-inline: 2px; font-variant-numeric: tabular-nums; }
+.tile .worn b { color: var(--ink); font-weight: 600; }
+.pick-v, .pick-sec, .pick-foot { flex: none; }
+.pick-sec { margin-top: 18px; }
+.pick-h { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+.pick-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.pick-it { background: none; border: 0; padding: 0; text-align: left; display: flex; flex-direction: column; gap: 4px; min-width: 0; color: var(--ink); }
+.pick-it .nm { font-size: 12px; line-height: 1.25; overflow-wrap: anywhere; }
+.pick-it .ck { position: absolute; top: 6px; right: 6px; width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--muted); background: var(--surface); }
+.pick-it[aria-pressed="true"] .ck { background: var(--accent); border-color: var(--accent); }
+.pick-it[aria-pressed="true"] .ck::after { content: ""; position: absolute; left: 6px; top: 2px; width: 5px; height: 10px; border: solid var(--bg); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.pick-it[aria-pressed="false"] .thumb > :not(.ck) { opacity: .35; filter: grayscale(1); }
+.pick-it[aria-pressed="false"] .nm { color: var(--muted); text-decoration: line-through; }
+.pick-it .qty { right: 6px; bottom: 6px; padding: 3px 7px; font-size: 10.5px; }
+.pick-foot { position: sticky; bottom: calc(-24px - env(safe-area-inset-bottom, 0px)); background: var(--bg); display: flex; flex-direction: column; gap: 6px; padding: 12px 0 calc(24px + env(safe-area-inset-bottom, 0px)); margin: 0 0 calc(-24px - env(safe-area-inset-bottom, 0px)); box-shadow: 0 -10px 14px -10px rgba(0,0,0,.15); }
+.thumb .qty { position: absolute; right: 8px; bottom: 8px; border-radius: 999px; padding: 4px 9px; font-size: 11.5px; font-weight: 700; background: var(--ink); color: var(--surface); font-variant-numeric: tabular-nums; box-shadow: 0 1px 4px rgba(0,0,0,.18); }
 .tile.is-dim .thumb > svg.garment, .tile.is-dim .thumb > img { opacity: .4; }
 .tile-add { aspect-ratio: 4 / 5; max-width: 100%; border-radius: var(--r); border: 1.5px dashed var(--line-strong); background: transparent; color: var(--muted); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; font-weight: 500; font-size: 13.5px; }
 .tile-add svg { width: 26px; height: 26px; }
@@ -1019,7 +1035,57 @@ const EXAMPLES = [
   { id: "ex20", type: "Badeshorts", name: "Badeshorts", cat: "swim", color: "Navy", pattern: "streifen", color2: "Weiß", occasions: ["freizeit", "sport"], status: "eingelagert", wears: 8, lastWorn: daysAgo(70) },
   { id: "ex21", unisex: true, type: "Koffer", name: "Schwarzer Koffer", cat: "bag", color: "Schwarz", occasions: ["freizeit", "buero"], status: "schrank", wears: 3, lastWorn: daysAgo(40) },
   { id: "ex22", type: "Anzug", fit: "slim", name: "Grauer Anzug", cat: "suit", color: "Grau", size: "50", material: [{ m: "Wolle", p: 100, a: true }], care: { wash: "no", bleach: "no", dry: "no", iron: "2", pro: "P" }, origin: "Italien", occasions: ["buero", "abend"], status: "schrank", wears: 5, lastWorn: daysAgo(18), price: 299 },
-  { id: "ex18", type: "Armband", basic: true, name: "Silberarmband", cat: "jewelry", color: "Silber", occasions: ["buero", "freizeit", "abend"], status: "schrank", wears: 27, lastWorn: daysAgo(2) }
+  { id: "ex18", type: "Armband", basic: true, name: "Silberarmband", cat: "jewelry", color: "Silber", occasions: ["buero", "freizeit", "abend"], status: "schrank", wears: 27, lastWorn: daysAgo(2) },
+  // ab 0.39: größerer Beispielschrank, damit die Woche abwechslungsreich wird (gleiche Teile mehrfach = Anzahl im Bild)
+  { id: "ex25", unisex: true, type: "T-Shirt", neck: "rund", basic: true, name: "Weißes T-Shirt", cat: "top", color: "Weiß", occasions: ["freizeit", "sport", "schule"], status: "schrank", wears: 19, lastWorn: daysAgo(4) },
+  { id: "ex26", unisex: true, type: "T-Shirt", neck: "rund", basic: true, name: "Weißes T-Shirt", cat: "top", color: "Weiß", occasions: ["freizeit", "sport", "schule"], status: "schrank", wears: 17, lastWorn: daysAgo(8) },
+  { id: "ex27", unisex: true, type: "T-Shirt", neck: "rund", basic: true, name: "Weißes T-Shirt", cat: "top", color: "Weiß", occasions: ["freizeit", "sport", "schule"], status: "waesche", wears: 21, lastWorn: daysAgo(2) },
+  { id: "ex28", unisex: true, type: "T-Shirt", neck: "rund", basic: true, name: "Schwarzes T-Shirt", cat: "top", color: "Schwarz", occasions: ["freizeit", "abend", "schule"], status: "schrank", wears: 15, lastWorn: daysAgo(5) },
+  { id: "ex29", unisex: true, type: "T-Shirt", neck: "rund", basic: true, name: "Schwarzes T-Shirt", cat: "top", color: "Schwarz", occasions: ["freizeit", "abend", "schule"], status: "schrank", wears: 12, lastWorn: daysAgo(11) },
+  { id: "ex30", type: "Polo", neck: "kragen", name: "Navy Poloshirt", cat: "top", color: "Navy", occasions: ["buero", "freizeit"], status: "schrank", wears: 9, lastWorn: daysAgo(13) },
+  { id: "ex31", type: "Polo", neck: "kragen", name: "Weißes Poloshirt", cat: "top", color: "Weiß", occasions: ["buero", "freizeit"], status: "schrank", wears: 6, lastWorn: daysAgo(21) },
+  { id: "ex32", type: "Hemd", neck: "kragen", basic: true, brand: "COS", size: "M", material: [{ m: "Baumwolle", p: 100, a: true }], care: { wash: "40", mode: "schon", bleach: "no", dry: "1", iron: "2" }, origin: "Portugal", name: "Weißes Hemd", cat: "top", color: "Weiß", occasions: ["buero", "abend"], status: "schrank", wears: 11, lastWorn: daysAgo(9), price: 49 },
+  { id: "ex33", type: "Hemd", neck: "kragen", name: "Kariertes Hemd", cat: "top", color: "Blau", pattern: "karo", color2: "Weiß", occasions: ["freizeit", "schule"], status: "schrank", wears: 10, lastWorn: daysAgo(7) },
+  { id: "ex34", type: "Hemd", neck: "kragen", name: "Schwarzes Hemd", cat: "top", color: "Schwarz", occasions: ["abend", "buero"], status: "schrank", wears: 4, lastWorn: daysAgo(25) },
+  { id: "ex35", type: "Pullover", neck: "rund", name: "Grauer Kaschmirpullover", cat: "top", color: "Grau", material: [{ m: "Kaschmir", p: 100, a: true }], occasions: ["buero", "freizeit", "abend"], status: "schrank", wears: 7, lastWorn: daysAgo(6), price: 149 },
+  { id: "ex36", type: "Pullover", neck: "rund", name: "Grüner Pullover", cat: "top", color: "Grün", occasions: ["buero", "freizeit"], status: "schrank", wears: 5, lastWorn: daysAgo(16) },
+  { id: "ex37", unisex: true, type: "Sweatshirt", neck: "rund", name: "Graues Sweatshirt", cat: "top", color: "Grau", occasions: ["freizeit", "schule"], status: "schrank", wears: 14, lastWorn: daysAgo(3) },
+  { id: "ex38", unisex: true, type: "Hoodie", neck: "kapuze", name: "Schwarzer Hoodie", cat: "top", color: "Schwarz", occasions: ["freizeit", "sport"], status: "schrank", wears: 20, lastWorn: daysAgo(2) },
+  { id: "ex39", unisex: true, type: "Zip-Hoodie", neck: "kapuze", name: "Grauer Zip-Hoodie", cat: "top", color: "Grau", occasions: ["freizeit", "sport"], status: "schrank", wears: 8, lastWorn: daysAgo(10) },
+  { id: "ex40", type: "Strickjacke", name: "Navy Strickjacke", cat: "top", color: "Navy", occasions: ["buero", "freizeit"], status: "schrank", wears: 6, lastWorn: daysAgo(12) },
+  { id: "ex41", type: "Longsleeve", neck: "rund", name: "Weißes Longsleeve", cat: "top", color: "Weiß", occasions: ["freizeit", "schule"], status: "schrank", wears: 9, lastWorn: daysAgo(14) },
+  { id: "ex42", unisex: true, type: "Funktionsshirt", neck: "rund", name: "Blaues Laufshirt", cat: "top", color: "Blau", occasions: ["sport"], status: "schrank", wears: 16, lastWorn: daysAgo(4) },
+  { id: "ex43", fit: "slim", type: "Jeans", name: "Schwarze Jeans", cat: "bottom", color: "Schwarz", occasions: ["freizeit", "abend", "schule"], status: "schrank", wears: 22, lastWorn: daysAgo(3) },
+  { id: "ex44", fit: "regular", type: "Jeans", name: "Helle Jeans", cat: "bottom", color: "Hellblau", occasions: ["freizeit", "schule"], status: "schrank", wears: 13, lastWorn: daysAgo(9) },
+  { id: "ex45", fit: "slim", type: "Chino", name: "Navy Chino", cat: "bottom", color: "Navy", occasions: ["buero", "freizeit"], status: "schrank", wears: 10, lastWorn: daysAgo(6) },
+  { id: "ex46", fit: "regular", type: "Chino", name: "Olivgrüne Chino", cat: "bottom", color: "Oliv", occasions: ["freizeit", "buero"], status: "schrank", wears: 7, lastWorn: daysAgo(15) },
+  { id: "ex47", fit: "slim", type: "Stoffhose", name: "Graue Stoffhose", cat: "bottom", color: "Grau", occasions: ["buero", "abend"], status: "schrank", wears: 9, lastWorn: daysAgo(8) },
+  { id: "ex48", unisex: true, type: "Jogginghose", name: "Graue Jogginghose", cat: "bottom", color: "Grau", occasions: ["freizeit", "sport"], status: "schrank", wears: 18, lastWorn: daysAgo(1) },
+  { id: "ex49", type: "Shorts", name: "Beige Shorts", cat: "bottom", color: "Beige", occasions: ["freizeit"], status: "eingelagert", wears: 11, lastWorn: daysAgo(95) },
+  { id: "ex50", type: "Anzug", fit: "slim", name: "Navy Anzug", cat: "suit", color: "Navy", material: [{ m: "Wolle", p: 100, a: true }], occasions: ["buero", "abend"], status: "schrank", wears: 6, lastWorn: daysAgo(22) },
+  { id: "ex51", type: "Smoking", name: "Schwarzer Smoking", cat: "suit", color: "Schwarz", occasions: ["abend"], status: "schrank", wears: 1, lastWorn: daysAgo(200), price: 349 },
+  { id: "ex52", type: "Blazer", name: "Grauer Blazer", cat: "jacket", color: "Grau", occasions: ["buero", "abend"], status: "schrank", wears: 8, lastWorn: daysAgo(10) },
+  { id: "ex53", type: "Lederjacke", name: "Braune Lederjacke", cat: "jacket", color: "Braun", material: [{ m: "Leder", p: 100, a: true }], occasions: ["freizeit", "abend"], status: "schrank", wears: 14, lastWorn: daysAgo(6) },
+  { id: "ex54", type: "Daunenjacke", name: "Schwarze Daunenjacke", cat: "jacket", color: "Schwarz", occasions: ["freizeit", "buero", "schule"], status: "schrank", wears: 17, lastWorn: daysAgo(2) },
+  { id: "ex55", unisex: true, type: "Regenjacke", name: "Navy Regenjacke", cat: "jacket", color: "Navy", occasions: ["freizeit", "sport", "schule"], status: "schrank", wears: 7, lastWorn: daysAgo(18) },
+  { id: "ex56", type: "Parka", name: "Navy Parka", cat: "jacket", color: "Navy", occasions: ["freizeit", "buero"], status: "schrank", wears: 9, lastWorn: daysAgo(4) },
+  { id: "ex57", unisex: true, type: "Zip-Jacke", name: "Schwarze Trainingsjacke", cat: "jacket", color: "Schwarz", occasions: ["sport", "freizeit"], status: "schrank", wears: 12, lastWorn: daysAgo(5) },
+  { id: "ex58", type: "Stiefel", name: "Braune Boots", cat: "shoes", color: "Braun", occasions: ["freizeit", "buero"], status: "schrank", wears: 15, lastWorn: daysAgo(3) },
+  { id: "ex59", type: "Halbschuhe", name: "Schwarze Lederschuhe", cat: "shoes", color: "Schwarz", occasions: ["buero", "abend"], status: "schrank", wears: 11, lastWorn: daysAgo(9) },
+  { id: "ex60", unisex: true, type: "Sneaker", name: "Schwarze Sneaker", cat: "shoes", color: "Schwarz", occasions: ["freizeit", "schule"], status: "schrank", wears: 16, lastWorn: daysAgo(5) },
+  { id: "ex61", unisex: true, type: "Sandalen", name: "Braune Sandalen", cat: "shoes", color: "Braun", occasions: ["freizeit"], status: "eingelagert", wears: 10, lastWorn: daysAgo(100) },
+  { id: "ex62", type: "Krawatte", name: "Navy Krawatte", cat: "acc", color: "Navy", occasions: ["buero", "abend"], status: "schrank", wears: 8, lastWorn: daysAgo(22) },
+  { id: "ex63", type: "Krawatte", name: "Bordeaux Krawatte", cat: "acc", color: "Bordeaux", occasions: ["buero", "abend"], status: "schrank", wears: 3, lastWorn: daysAgo(45) },
+  { id: "ex64", unisex: true, type: "Mütze", name: "Schwarze Mütze", cat: "acc", color: "Schwarz", occasions: ["freizeit", "schule", "buero"], status: "schrank", wears: 10, lastWorn: daysAgo(2) },
+  { id: "ex65", unisex: true, type: "Handschuhe", name: "Braune Lederhandschuhe", cat: "acc", color: "Braun", occasions: ["buero", "freizeit"], status: "schrank", wears: 5, lastWorn: daysAgo(6) },
+  { id: "ex66", unisex: true, type: "Cap", name: "Navy Cap", cat: "acc", color: "Navy", occasions: ["freizeit", "sport"], status: "schrank", wears: 7, lastWorn: daysAgo(60) },
+  { id: "ex67", type: "Gürtel", name: "Schwarzer Gürtel", cat: "acc", color: "Schwarz", occasions: ["buero", "abend", "freizeit"], status: "schrank", wears: 14, lastWorn: daysAgo(8) },
+  { id: "ex68", unisex: true, type: "Regenschirm", name: "Schwarzer Regenschirm", cat: "acc", color: "Schwarz", occasions: ["buero", "freizeit"], status: "schrank", wears: 6, lastWorn: daysAgo(12) },
+  { id: "ex69", unisex: true, type: "Rucksack", name: "Schwarzer Rucksack", cat: "bag", color: "Schwarz", occasions: ["freizeit", "schule", "buero"], status: "schrank", wears: 33, lastWorn: daysAgo(1) },
+  { id: "ex70", unisex: true, type: "Sporttasche", name: "Sporttasche", cat: "bag", color: "Grau", occasions: ["sport"], status: "schrank", wears: 18, lastWorn: daysAgo(4) },
+  { id: "ex71", type: "Tasche", name: "Braune Aktentasche", cat: "bag", color: "Braun", material: [{ m: "Leder", p: 100, a: true }], occasions: ["buero"], status: "schrank", wears: 24, lastWorn: daysAgo(3) },
+  { id: "ex72", unisex: true, type: "Uhr", name: "Silberne Uhr", cat: "jewelry", color: "Silber", occasions: ["buero", "freizeit", "abend"], status: "schrank", wears: 41, lastWorn: daysAgo(1) },
+  { id: "ex73", type: "Badehose", name: "Blaue Badehose", cat: "swim", color: "Blau", occasions: ["freizeit", "sport"], status: "eingelagert", wears: 5, lastWorn: daysAgo(110) }
 ].map(it => ({ ...it, createdAt: daysAgo(120) }));
 /* Beispielschrank Damen (Standard für neue Nutzerinnen) */
 const EXAMPLES_W = [
@@ -1048,11 +1114,72 @@ const EXAMPLES_W = [
   { id: "ew23", unisex: true, type: "Sonnenbrille", name: "Schwarze Sonnenbrille", cat: "acc", color: "Schwarz", occasions: ["freizeit"], status: "schrank", wears: 9, lastWorn: daysAgo(60) },
   { id: "ew24", type: "Tasche", name: "Braune Ledertasche", cat: "bag", color: "Braun", material: [{ m: "Leder", p: 100, a: true }], occasions: ["buero", "freizeit", "abend"], status: "schrank", wears: 30, lastWorn: daysAgo(1), price: 149 },
   { id: "ew25", type: "Sommerkleid", name: "Geblümtes Sommerkleid", cat: "dress", color: "Blau", pattern: "blumen", color2: "Weiß", occasions: ["freizeit"], status: "eingelagert", wears: 8, lastWorn: daysAgo(80) },
-  { id: "ew26", type: "Kette", basic: true, name: "Goldkette", cat: "jewelry", color: "Gold", occasions: ["buero", "freizeit", "abend"], status: "schrank", wears: 27, lastWorn: daysAgo(2) }
+  { id: "ew26", type: "Kette", basic: true, name: "Goldkette", cat: "jewelry", color: "Gold", occasions: ["buero", "freizeit", "abend"], status: "schrank", wears: 27, lastWorn: daysAgo(2) },
+  // ab 0.39: größerer Beispielschrank, damit die Woche abwechslungsreich wird (gleiche Teile mehrfach = Anzahl im Bild)
+  { id: "ew27", type: "T-Shirt", neck: "rund", basic: true, name: "Weißes T-Shirt", cat: "top", color: "Weiß", occasions: ["freizeit", "sport"], status: "schrank", wears: 19, lastWorn: daysAgo(5) },
+  { id: "ew28", type: "T-Shirt", neck: "rund", basic: true, name: "Weißes T-Shirt", cat: "top", color: "Weiß", occasions: ["freizeit", "sport"], status: "schrank", wears: 16, lastWorn: daysAgo(9) },
+  { id: "ew29", type: "T-Shirt", neck: "rund", basic: true, name: "Schwarzes T-Shirt", cat: "top", color: "Schwarz", occasions: ["freizeit", "abend"], status: "schrank", wears: 14, lastWorn: daysAgo(6) },
+  { id: "ew30", type: "T-Shirt", neck: "rund", basic: true, name: "Schwarzes T-Shirt", cat: "top", color: "Schwarz", occasions: ["freizeit", "abend"], status: "schrank", wears: 12, lastWorn: daysAgo(12) },
+  { id: "ew31", type: "Top", name: "Schwarzes Top", cat: "top", color: "Schwarz", occasions: ["abend", "freizeit"], status: "schrank", wears: 8, lastWorn: daysAgo(17) },
+  { id: "ew32", type: "Bluse", neck: "kragen", name: "Rosa Seidenbluse", cat: "top", color: "Rosa", material: [{ m: "Seide", p: 100, a: true }], occasions: ["buero", "abend"], status: "schrank", wears: 5, lastWorn: daysAgo(13), price: 89 },
+  { id: "ew33", type: "Bluse", neck: "v", name: "Schwarze Bluse", cat: "top", color: "Schwarz", occasions: ["buero", "abend"], status: "schrank", wears: 11, lastWorn: daysAgo(7) },
+  { id: "ew34", type: "Bluse", neck: "kragen", name: "Bluse mit Punkten", cat: "top", color: "Weiß", pattern: "punkte", color2: "Navy", occasions: ["buero", "freizeit"], status: "schrank", wears: 6, lastWorn: daysAgo(19) },
+  { id: "ew35", type: "Pullover", neck: "rund", name: "Grauer Kaschmirpullover", cat: "top", color: "Grau", material: [{ m: "Kaschmir", p: 100, a: true }], occasions: ["buero", "freizeit", "abend"], status: "schrank", wears: 9, lastWorn: daysAgo(5), price: 129 },
+  { id: "ew36", type: "Pullover", neck: "rund", name: "Bordeaux Pullover", cat: "top", color: "Bordeaux", occasions: ["buero", "freizeit"], status: "schrank", wears: 7, lastWorn: daysAgo(10) },
+  { id: "ew37", type: "Strickjacke", name: "Beige Strickjacke", cat: "top", color: "Beige", occasions: ["buero", "freizeit"], status: "schrank", wears: 13, lastWorn: daysAgo(4) },
+  { id: "ew38", type: "Longsleeve", neck: "rund", basic: true, name: "Schwarzes Longsleeve", cat: "top", color: "Schwarz", occasions: ["buero", "freizeit"], status: "schrank", wears: 15, lastWorn: daysAgo(3) },
+  { id: "ew39", unisex: true, type: "Sweatshirt", neck: "rund", name: "Graues Sweatshirt", cat: "top", color: "Grau", occasions: ["freizeit"], status: "schrank", wears: 12, lastWorn: daysAgo(6) },
+  { id: "ew40", fit: "oversize", type: "Hemd", neck: "kragen", name: "Gestreiftes Oversize-Hemd", cat: "top", color: "Weiß", pattern: "streifen", color2: "Blau", occasions: ["buero", "freizeit"], status: "schrank", wears: 8, lastWorn: daysAgo(11) },
+  { id: "ew41", type: "Funktionsshirt", neck: "rund", name: "Schwarzes Sportshirt", cat: "top", color: "Schwarz", occasions: ["sport"], status: "schrank", wears: 17, lastWorn: daysAgo(4) },
+  { id: "ew42", type: "Sport-BH", name: "Sport-BH", cat: "top", color: "Schwarz", occasions: ["sport"], status: "schrank", wears: 18, lastWorn: daysAgo(4) },
+  { id: "ew43", type: "Top", name: "Weißes Top", cat: "top", color: "Weiß", occasions: ["freizeit"], status: "schrank", wears: 10, lastWorn: daysAgo(40) },
+  { id: "ew44", type: "Pullover", neck: "rund", basic: true, name: "Navy Pullover", cat: "top", color: "Navy", occasions: ["buero", "freizeit"], status: "schrank", wears: 10, lastWorn: daysAgo(8) },
+  { id: "ew45", type: "Bluse", neck: "v", name: "Grüne Satinbluse", cat: "top", color: "Grün", occasions: ["buero", "abend"], status: "schrank", wears: 4, lastWorn: daysAgo(23) },
+  { id: "ew46", fit: "relaxed", type: "Jeans", name: "Helle Jeans", cat: "bottom", color: "Hellblau", occasions: ["freizeit"], status: "schrank", wears: 17, lastWorn: daysAgo(7) },
+  { id: "ew47", fit: "skinny", type: "Jeans", name: "Schwarze Jeans", cat: "bottom", color: "Schwarz", occasions: ["freizeit", "buero", "abend"], status: "schrank", wears: 23, lastWorn: daysAgo(3) },
+  { id: "ew48", fit: "wide", type: "Stoffhose", name: "Beige Stoffhose", cat: "bottom", color: "Beige", occasions: ["buero", "freizeit"], status: "schrank", wears: 9, lastWorn: daysAgo(9) },
+  { id: "ew49", fit: "straight", type: "Stoffhose", name: "Graue Anzughose", cat: "bottom", color: "Grau", occasions: ["buero"], status: "schrank", wears: 8, lastWorn: daysAgo(6) },
+  { id: "ew50", type: "Rock", name: "Schwarzer Lederrock", cat: "bottom", color: "Schwarz", material: [{ m: "Leder", p: 100, a: true }], occasions: ["abend", "freizeit", "buero"], status: "schrank", wears: 7, lastWorn: daysAgo(12) },
+  { id: "ew51", type: "Rock", name: "Navy Plisseerock", cat: "bottom", color: "Navy", occasions: ["buero", "freizeit"], status: "schrank", wears: 6, lastWorn: daysAgo(15) },
+  { id: "ew52", type: "Chino", name: "Olivgrüne Chino", cat: "bottom", color: "Oliv", occasions: ["freizeit"], status: "schrank", wears: 5, lastWorn: daysAgo(21) },
+  { id: "ew53", unisex: true, type: "Jogginghose", name: "Graue Jogginghose", cat: "bottom", color: "Grau", occasions: ["freizeit", "sport"], status: "schrank", wears: 20, lastWorn: daysAgo(2) },
+  { id: "ew54", type: "Shorts", name: "Jeansshorts", cat: "bottom", color: "Hellblau", occasions: ["freizeit"], status: "eingelagert", wears: 12, lastWorn: daysAgo(100) },
+  { id: "ew55", type: "Radlerhose", name: "Schwarze Radlerhose", cat: "bottom", color: "Schwarz", occasions: ["sport"], status: "schrank", wears: 9, lastWorn: daysAgo(11) },
+  { id: "ew56", type: "Etuikleid", neck: "rund", name: "Navy Etuikleid", cat: "dress", color: "Navy", occasions: ["buero", "abend"], status: "schrank", wears: 6, lastWorn: daysAgo(16) },
+  { id: "ew57", type: "Blusenkleid", neck: "kragen", name: "Grünes Blusenkleid", cat: "dress", color: "Grün", occasions: ["buero", "freizeit"], status: "schrank", wears: 5, lastWorn: daysAgo(20) },
+  { id: "ew58", type: "Maxikleid", neck: "v", name: "Beiges Maxikleid", cat: "dress", color: "Beige", occasions: ["freizeit", "abend"], status: "eingelagert", wears: 4, lastWorn: daysAgo(90) },
+  { id: "ew59", type: "Jumpsuit", neck: "v", name: "Schwarzer Jumpsuit", cat: "dress", color: "Schwarz", occasions: ["abend", "buero"], status: "schrank", wears: 3, lastWorn: daysAgo(35) },
+  { id: "ew60", type: "Hosenanzug", name: "Navy Hosenanzug", cat: "suit", color: "Navy", occasions: ["buero", "abend"], status: "schrank", wears: 5, lastWorn: daysAgo(18), price: 199 },
+  { id: "ew61", type: "Blazer", name: "Beiger Blazer", cat: "jacket", color: "Beige", occasions: ["buero", "abend", "freizeit"], status: "schrank", wears: 11, lastWorn: daysAgo(5) },
+  { id: "ew62", unisex: true, type: "Regenjacke", name: "Gelbe Regenjacke", cat: "jacket", color: "Gelb", occasions: ["freizeit", "sport"], status: "schrank", wears: 6, lastWorn: daysAgo(14) },
+  { id: "ew63", type: "Daunenjacke", name: "Schwarze Daunenjacke", cat: "jacket", color: "Schwarz", occasions: ["freizeit", "buero"], status: "schrank", wears: 16, lastWorn: daysAgo(2) },
+  { id: "ew64", unisex: true, type: "Jacke", name: "Jeansjacke", cat: "jacket", color: "Denim", occasions: ["freizeit"], status: "schrank", wears: 10, lastWorn: daysAgo(30) },
+  { id: "ew65", type: "Mantel", name: "Schwarzer Mantel", cat: "jacket", color: "Schwarz", material: [{ m: "Wolle", p: 70, a: true }, { m: "Polyamid", p: 30 }], occasions: ["buero", "abend"], status: "schrank", wears: 12, lastWorn: daysAgo(4) },
+  { id: "ew66", type: "Stiefel", name: "Braune Stiefel", cat: "shoes", color: "Braun", occasions: ["freizeit", "buero"], status: "schrank", wears: 18, lastWorn: daysAgo(2) },
+  { id: "ew67", type: "Sandalen", name: "Braune Sandalen", cat: "shoes", color: "Braun", occasions: ["freizeit"], status: "eingelagert", wears: 14, lastWorn: daysAgo(95) },
+  { id: "ew68", unisex: true, type: "Sneaker", name: "Schwarze Sneaker", cat: "shoes", color: "Schwarz", occasions: ["freizeit", "buero"], status: "schrank", wears: 13, lastWorn: daysAgo(6) },
+  { id: "ew69", type: "Halbschuhe", name: "Schwarze Loafer", cat: "shoes", color: "Schwarz", occasions: ["buero", "freizeit"], status: "schrank", wears: 16, lastWorn: daysAgo(5) },
+  { id: "ew70", unisex: true, type: "Mütze", name: "Graue Strickmütze", cat: "acc", color: "Grau", occasions: ["freizeit", "buero"], status: "schrank", wears: 9, lastWorn: daysAgo(3) },
+  { id: "ew71", unisex: true, type: "Handschuhe", name: "Schwarze Lederhandschuhe", cat: "acc", color: "Schwarz", occasions: ["buero", "freizeit", "abend"], status: "schrank", wears: 6, lastWorn: daysAgo(5) },
+  { id: "ew72", type: "Gürtel", name: "Schwarzer Ledergürtel", cat: "acc", color: "Schwarz", occasions: ["buero", "freizeit", "abend"], status: "schrank", wears: 11, lastWorn: daysAgo(7) },
+  { id: "ew73", unisex: true, type: "Regenschirm", name: "Schwarzer Regenschirm", cat: "acc", color: "Schwarz", occasions: ["buero", "freizeit"], status: "schrank", wears: 5, lastWorn: daysAgo(10) },
+  { id: "ew74", type: "Haarschmuck", name: "Haarspange", cat: "acc", color: "Gold", occasions: ["buero", "abend", "freizeit"], status: "schrank", wears: 8, lastWorn: daysAgo(9) },
+  { id: "ew75", type: "Strumpfhose", name: "Schwarze Strumpfhose", cat: "acc", color: "Schwarz", occasions: ["buero", "freizeit", "abend"], status: "schrank", wears: 7, lastWorn: daysAgo(21) },
+  { id: "ew76", unisex: true, type: "Rucksack", name: "Schwarzer Rucksack", cat: "bag", color: "Schwarz", occasions: ["freizeit", "sport"], status: "schrank", wears: 15, lastWorn: daysAgo(6) },
+  { id: "ew77", type: "Tasche", name: "Schwarze Clutch", cat: "bag", color: "Schwarz", occasions: ["abend"], status: "schrank", wears: 4, lastWorn: daysAgo(35) },
+  { id: "ew78", unisex: true, type: "Sporttasche", name: "Sporttasche", cat: "bag", color: "Rosa", occasions: ["sport"], status: "schrank", wears: 17, lastWorn: daysAgo(4) },
+  { id: "ew79", unisex: true, type: "Koffer", name: "Kabinenkoffer", cat: "bag", color: "Beige", occasions: ["freizeit", "buero"], status: "schrank", wears: 4, lastWorn: daysAgo(50) },
+  { id: "ew80", type: "Bikini", name: "Schwarzer Bikini", cat: "swim", color: "Schwarz", occasions: ["freizeit"], status: "eingelagert", wears: 6, lastWorn: daysAgo(105) },
+  { id: "ew81", type: "Badeanzug", name: "Navy Badeanzug", cat: "swim", color: "Navy", occasions: ["freizeit", "sport"], status: "eingelagert", wears: 5, lastWorn: daysAgo(110) },
+  { id: "ew82", type: "Ohrringe", name: "Goldene Creolen", cat: "jewelry", color: "Gold", occasions: ["buero", "freizeit", "abend"], status: "schrank", wears: 30, lastWorn: daysAgo(1) },
+  { id: "ew83", unisex: true, type: "Uhr", name: "Silberne Uhr", cat: "jewelry", color: "Silber", occasions: ["buero", "freizeit", "abend"], status: "schrank", wears: 25, lastWorn: daysAgo(2) },
+  { id: "ew84", type: "Ring", name: "Goldring", cat: "jewelry", color: "Gold", occasions: ["buero", "freizeit", "abend"], status: "schrank", wears: 20, lastWorn: daysAgo(3) }
 ].map(it => ({ ...it, createdAt: daysAgo(120) }));
 /* Welche Beispielteile die Einführung zeigt: 6 im Raster, 4 im Outfit, 3 in der Liste (vergessen, verliehen, öfter getragen) */
 // „Alle“: gemischter Beispielschrank ohne doppelte Teile (keine dritte Geschlechtsangabe, einfach alles)
-const EX_ALL_IDS = ["ew01", "ex01", "ew02", "ex02", "ew03", "ex04", "ew07", "ex16", "ew08", "ex06", "ex07", "ew10", "ew11", "ew25", "ex22", "ew13", "ew14", "ew15", "ex11", "ew16", "ex13", "ew17", "ew19", "ew21", "ex17", "ew24", "ex21", "ew26"];
+const EX_ALL_IDS = ["ew01", "ex01", "ew02", "ex02", "ew03", "ex04", "ew07", "ex16", "ew08", "ex06", "ex07", "ew10", "ew11", "ew25", "ex22", "ew13", "ew14", "ew15", "ex11", "ew16", "ex13", "ew17", "ew19", "ew21", "ex17", "ew24", "ex21", "ew26",
+  "ew27", "ew28", "ex28", "ex29", "ex23", "ew32", "ew35", "ex30", "ew37", "ex37", "ex38", "ew42", "ex42", "ew46", "ew47", "ex45", "ew48", "ew50", "ew53", "ew56", "ew57", "ew59", "ex50",
+  "ew61", "ew63", "ex55", "ew64", "ew66", "ex59", "ew69", "ew70", "ex62", "ew72", "ew73", "ew76", "ex69", "ew82", "ex72", "ew80", "ex73", "ex14", "ew20", "ew22"];
 const EX_ROLES = {
   alle: { grid: [["ex01", "schrank"], ["ew10", "schrank"], ["ew03", "waesche"], ["ex11", "schrank"], ["ew11", "schrank"], ["ew16", "schrank"]], outfit: ["ew07", "ex06", "ew14", "ew16"], forgot: "ex16", lent: "ew15", rewear: "ew08" },
   damen: { grid: [["ew08", "schrank"], ["ew01", "schrank"], ["ew03", "waesche"], ["ew14", "schrank"], ["ew11", "schrank"], ["ew16", "schrank"]], outfit: ["ew02", "ew10", "ew14", "ew17"], forgot: "ew07", lent: "ew15", rewear: "ew08" },
@@ -1139,7 +1266,7 @@ function saveMeta() { try { localStorage.setItem(META_KEY, JSON.stringify(meta))
 // Beispielschrank Damen, Herren oder Alle. Wer die Einführung schon vor 0.33 gesehen hat, behält den bisherigen (Herren).
 const CLOSETS = ["damen", "herren", "alle"];
 const closet = () => CLOSETS.includes(meta.closet) ? meta.closet : (meta.onboarded ? "herren" : "damen");
-const exPool = () => closet() === "herren" ? EXAMPLES : closet() === "damen" ? EXAMPLES_W : EX_ALL_IDS.map(id => EXAMPLES_W.find(x => x.id === id) || EXAMPLES.find(x => x.id === id)).filter(Boolean);
+const exPool = (c = closet()) => c === "herren" ? EXAMPLES : c === "damen" ? EXAMPLES_W : EX_ALL_IDS.map(id => EXAMPLES_W.find(x => x.id === id) || EXAMPLES.find(x => x.id === id)).filter(Boolean);
 const exampleItems = () => exPool().map(x => ({ ...x }));
 state.items = exampleItems();
 function count(ev) { meta.counts[ev] = (meta.counts[ev] || 0) + 1; saveMeta(); }
@@ -2217,7 +2344,7 @@ function generateOutfit(occ, weather, used, rain = 0, prev = new Set()) {
   const tights = pool.filter(i => i.type === "Strumpfhose");
   if (tights.length && weather !== "warm" && ids.some(id => { const x = byId(id); return x && (x.cat === "dress" || x.type === "Rock" || x.type === "Kostüm"); }))
     ids.push(tights[Math.floor(Math.random() * tights.length)].id);
-  const accPool = pool.filter(i => i.cat === "acc" && i.type !== "Strumpfhose" && i.type !== "Regenschirm" && (ACC_WEATHER[i.type] ? ACC_WEATHER[i.type] === weather || (ACC_WEATHER[i.type] === "warm" && rain < 30 && weather === "mild" && [3, 4, 5, 6, 7, 8].includes(new Date().getMonth())) : true));
+  const accPool = pool.filter(i => i.cat === "acc" && i.type !== "Strumpfhose" && i.type !== "Regenschirm" && (i.type !== "Krawatte" || ids.some(id => byId(id)?.type === "Hemd")) && (ACC_WEATHER[i.type] ? ACC_WEATHER[i.type] === weather || (ACC_WEATHER[i.type] === "warm" && rain < 30 && weather === "mild" && [3, 4, 5, 6, 7, 8].includes(new Date().getMonth())) : true));
   const seasonal = accPool.filter(i => ACC_WEATHER[i.type] === weather);
   const accFrom = seasonal.length ? seasonal : accPool;
   if (accFrom.length && Math.random() < (seasonal.length ? .85 : .5)) ids.push(accFrom[Math.floor(Math.random() * accFrom.length)].id);
@@ -2352,12 +2479,60 @@ const SOURCES = [["freunde", "Freund:in hat sie gezeigt"], ["persoenlich", "Pers
 const SOURCES_OLD = { dede: "Von Dede" }; // alte Antworten bleiben lesbar
 function exampleSheet() {
   openSheet(`<h2>Das ist ein Beispielschrank</h2>
-    <p class="sub">Probier alles aus. Gespeichert wird erst, wenn du ihn übernimmst oder dein erstes eigenes Teil hinzufügst.</p>
+    <p class="sub">Probier alles aus. Gespeichert wird erst, wenn du deinen Startschrank auswählst oder dein erstes eigenes Teil hinzufügst.</p>
     <div class="hint-actions">
-      <button class="btn btn-primary btn-wide" data-act="adopt">Als Start übernehmen</button>
+      <button class="btn btn-primary btn-wide" data-act="pick-open">Startschrank aus Liste auswählen</button>
       <button class="btn btn-ghost btn-wide" data-act="open-add">Eigenes Teil hinzufügen</button>
       <button class="linkbtn" data-act="close-sheet">Erst weiter umschauen</button>
     </div>`);
+}
+/* ---------- Startschrank aus einer Vorschlagsliste (0.39): abhaken statt jedes Teil einzeln eintragen ---------- */
+const pick = { v: "damen", sel: new Set(), armed: false };
+function pickSheet(v) {
+  if (v !== pick.v || !pick.sel.size) { pick.v = v; pick.sel = new Set(exPool(v).map(x => x.id)); }
+  pick.armed = false;
+  const own = !state.usingExamples && state.items.length > 0, pool = exPool(pick.v);
+  const secs = catOrder().map(c => {
+    const g = sameGroups(pool.filter(x => x.cat === c)); if (!g.length) return "";
+    return `<section class="pick-sec"><div class="pick-h"><b>${CATS[c]}</b><button type="button" class="linkbtn" data-act="pick-cat" data-v="${c}">Alle an/aus</button></div>
+      <div class="pick-grid">${g.map(gr => { const it = gr[0], on = pick.sel.has(it.id); return `<button type="button" class="pick-it" data-act="pick-tg" data-v="${gr.map(x => x.id).join(",")}" data-cat="${c}" aria-pressed="${on}">
+        <span class="thumb">${thumb({ ...it, photo: null })}${gr.length > 1 ? `<span class="qty">${gr.length} Stück</span>` : ""}<i class="ck" aria-hidden="true"></i></span><span class="nm">${esc(it.name)}</span></button>`; }).join("")}</div></section>`;
+  }).join("");
+  openSheet(`<h2>Startschrank auswählen</h2>
+    <p class="sub">Tipp weg, was du nicht hast. Farbe, Name oder Marke änderst du danach mit einem Tipp aufs Teil. Getragen-Zahlen starten bei 0.</p>
+    <div class="chips pick-v" role="group" aria-label="Vorschlag">${CLOSETS.map(k => `<button class="chip" data-act="pick-v" data-v="${k}" aria-pressed="${pick.v === k}">${{ damen: "Damen", herren: "Herren", alle: "Alle" }[k]}</button>`).join("")}</div>
+    ${secs}
+    <div class="pick-foot">${own
+      ? `<button class="btn btn-primary btn-wide" data-act="pick-go" data-v="add" id="pickGo"></button>
+         <button class="btn btn-danger btn-wide" data-act="pick-go" data-v="wipe" id="pickWipe">Alles löschen und mit dieser Auswahl neu starten</button>`
+      : `<button class="btn btn-primary btn-wide" data-act="pick-go" data-v="replace" id="pickGo"></button>`}</div>`);
+  pickCount();
+}
+function pickCount() {
+  const n = exPool(pick.v).filter(x => pick.sel.has(x.id)).length, b = document.getElementById("pickGo");
+  if (b) b.textContent = n ? `${n} ${n === 1 ? "Teil" : "Teile"} ${b.dataset.v === "add" ? "zu meinem Schrank hinzufügen" : "übernehmen"}` : "Nichts ausgewählt";
+}
+// Kopie ohne Beispiel-Geschichte: keine Marke, Größe, Preise, kein Verleih, noch nie getragen
+function freshCopy(x) {
+  const { id, brand, size, price, material, care, origin, lentTo, lentUntil, rewears, sinceWash, wears, lastWorn, createdAt, photo, ...rest } = x;
+  return { ...rest, status: x.status === "eingelagert" ? "eingelagert" : "schrank", wears: 0, lastWorn: null, createdAt: todayIso(), id: newId() };
+}
+async function adoptPick(mode) {
+  if (state.mode !== "db") { toast("Speichern klappt gerade nicht."); return; }
+  const chosen = exPool(pick.v).filter(x => pick.sel.has(x.id)).map(freshCopy);
+  if (!chosen.length) { toast("Wähl mindestens ein Teil aus."); return; }
+  const fresh = mode !== "add" || state.usingExamples;
+  if (mode === "wipe") { await SB.wipe(); state.listings = []; sell.draft = null; }
+  meta.closet = pick.v; saveMeta();
+  state.usingExamples = false;
+  state.items = fresh ? chosen : [...state.items, ...chosen];
+  if (fresh) { state.plan = emptyPlan(); fillWeekLocal(); }
+  closeSheet(); state.tab = "schrank"; render(); window.scrollTo({ top: 0 }); askPersist(); noteChange(); count("pick-" + mode);
+  try {
+    await Promise.all(chosen.map(({ id, ...body }) => itemsCol.doc(id).set(body)));
+    if (fresh) await savePlan();
+    toast(`${chosen.length} Teile ${fresh ? "sind jetzt dein Startschrank" : "hinzugefügt"}. Ändere oder lösche sie jederzeit.`);
+  } catch (e) { toast(dbErrorText(e)); }
 }
 function sourceSheet() {
   openSheet(`<h2>Kurze Frage</h2>
@@ -2393,6 +2568,15 @@ function reminder() {
   return null;
 }
 
+// Gleiche Teile erkennen: gleicher Name, gleiche Art, Farbe, Muster, Marke und Größe
+const sameKey = it => [it.name, it.cat, it.type, it.color, it.pattern, it.color2, it.brand, it.size, it.fit, it.neck].map(x => x || "").join("|");
+const sameOf = it => state.items.filter(x => sameKey(x) === sameKey(it));
+// Reihenfolge bleibt; vorne steht ein Teil, das im Schrank hängt (darauf zeigt die Kachel)
+function sameGroups(list) {
+  const m = new Map();
+  for (const it of list) { const k = sameKey(it); if (!m.has(k)) m.set(k, []); m.get(k).push(it); }
+  return [...m.values()].map(g => [...g.filter(x => x.status === "schrank"), ...g.filter(x => x.status !== "schrank")]);
+}
 function viewSchrank() {
   const all = state.items;
   const clean = all.filter(i => i.status === "schrank").length;
@@ -2416,23 +2600,26 @@ function viewSchrank() {
   const basicChip = (all.some(i => i.basic) ? `<button class="chip" data-act="fbasic" aria-pressed="${state.fBasic}">Basics</button>` : "")
     + (storedN ? `<button class="chip" data-act="fstatus" data-v="eingelagert" aria-pressed="${state.fStatus === "eingelagert"}">Eingelagert · ${storedN}</button>` : "");
   const filtered0 = state.fCat !== "all" || state.fStatus !== "all" || state.fBasic || !!state.fColor;
-  const tileOf = it => `<button class="tile${it.status !== "schrank" ? " is-dim" : ""}" data-act="open-item" data-v="${it.id}">
-      <div class="thumb">${thumb(it)}${pill(it.status)}</div>
+  // Gleiche Teile (z. B. 3 weiße Basic-Shirts) als eine Kachel: Anzahl als Zeichen im Bild, darunter „getragen“ für alle zusammen
+  const tileOf = g => { const it = g[0], n = g.length, w = g.reduce((a, x) => a + (x.wears || 0), 0);
+    return `<button class="tile${it.status !== "schrank" ? " is-dim" : ""}" data-act="open-item" data-v="${it.id}">
+      <div class="thumb">${thumb(it)}${pill(it.status)}${n > 1 ? `<span class="qty" aria-label="${n} gleiche Teile">${n} Stück</span>` : ""}</div>
       <div class="name">${esc(it.name)}</div>
-      <div class="meta">${esc(it.type || CATS[it.cat])}${it.brand ? " · " + esc(it.brand) : ""} · ${it.wears || 0}×</div></button>`;
+      <div class="meta">${esc(it.type || CATS[it.cat])}${it.brand ? " · " + esc(it.brand) : ""}</div>
+      <div class="worn">${w ? `getragen: <b>${w}×</b>` : "noch nie getragen"}</div></button>`; };
   const addTile = `<button class="tile-add" data-act="open-add">${ICON_PLUS}Neues Teil</button>`;
   // Alle Kategorien: je Kategorie eine einklappbare Überschrift. Eine gewählte Kategorie: flache Kacheln wie bisher.
   const grouped = state.fCat === "all" && !state.fromTree;
   const folded = new Set(meta.catFold || []);
   const secs = [];
-  const sec = (key, label, items) => { if (!items.length) return; const open = !folded.has(key); secs.push(`<section class="cat-sec${open ? "" : " is-folded"}" data-cat="${key}">${catHead(key, label, items.length, open)}${open ? `<div class="grid">${items.map(tileOf).join("")}</div>` : ""}</section>`); };
+  const sec = (key, label, items) => { if (!items.length) return; const open = !folded.has(key); secs.push(`<section class="cat-sec${open ? "" : " is-folded"}" data-cat="${key}">${catHead(key, label, items.length, open)}${open ? `<div class="grid">${sameGroups(items).map(tileOf).join("")}</div>` : ""}</section>`); };
   if (grouped) {
     const keep = state.fStatus === "all" ? list.filter(i => i.status !== "eingelagert") : list, known = new Set(catOrder());
     for (const c of catOrder()) sec(c, CATS[c], keep.filter(i => i.cat === c));
     sec("other", "Weitere", keep.filter(i => !known.has(i.cat)));
     if (state.fStatus === "all") sec("stored", "Eingelagert", list.filter(i => i.status === "eingelagert"));
   }
-  const tiles = list.length ? (grouped ? `<div class="cat-secs">${secs.join("")}${filtered0 ? "" : `<div class="grid">${addTile}</div>`}</div>` : `<div class="grid">${list.map(tileOf).join("")}${filtered0 ? "" : addTile}</div>`) : "";
+  const tiles = list.length ? (grouped ? `<div class="cat-secs">${secs.join("")}${filtered0 ? "" : `<div class="grid">${addTile}</div>`}</div>` : `<div class="grid">${sameGroups(list).map(tileOf).join("")}${filtered0 ? "" : addTile}</div>`) : "";
   const tk = todayKey();
   const todayItems = (state.plan.days[tk]?.items || []).map(byId).filter(Boolean);
   const dayName = DAYS.find(d => d[0] === tk)[1];
@@ -2967,6 +3154,12 @@ function careTip(it) {
   if (syn.length && (syn.reduce((a, r) => a + (r.p || 0), 0) >= 50 || syn.length === (it.material || []).length)) return "Gibt beim Waschen Mikrofasern ab. Ein spezieller Waschbeutel fängt einen Teil davon auf.";
   return "";
 }
+function sameCountText(it) {
+  const g = sameOf(it), by = {};
+  for (const x of g) by[x.status] = (by[x.status] || 0) + 1;
+  const lbl = k => { const l = STATUS[k]?.label || k; return l[0].toLowerCase() + l.slice(1); };
+  return `${g.length} Stück · ` + Object.entries(by).map(([k, n]) => `${n} ${lbl(k)}`).join(", ");
+}
 function itemKv(it) {
   const tip = careTip(it);
   return `${it.brand ? `<dt>Marke</dt><dd>${esc(it.brand)}</dd>` : ""}${it.size ? `<dt>Größe</dt><dd>${esc(it.size)}</dd>` : ""}
@@ -2974,7 +3167,8 @@ function itemKv(it) {
       <dt>Farbe</dt><dd>${esc(it.color)}${PATTERNS[it.pattern] && PATTERN_CATS.has(it.cat) ? ` · ${PATTERNS[it.pattern]} mit ${esc(color2Of(it))}` : ""}</dd>
       ${it.material?.length ? `<dt>Stoff</dt><dd>${esc(matText(it))}</dd>` : ""}${it.care ? `<dt>Etikett</dt><dd class="care-dd">${careLines(it.care)}</dd>` : ""}${tip ? `<dt>Pflege-Tipp</dt><dd>${tip}</dd>` : ""}${it.origin ? `<dt>Hergestellt in</dt><dd>${esc(it.origin)}</dd>` : ""}
       <dt>Anlass</dt><dd>${(it.occasions || []).map(o => OCC[o]).join(", ") || "–"}</dd>
-      <dt>Getragen</dt><dd>${it.wears || 0}× · ${lastWornText(it)}</dd>
+      ${sameOf(it).length > 1 ? `<dt>Anzahl</dt><dd>${sameCountText(it)}</dd>` : ""}
+      <dt>Getragen</dt><dd>${it.wears || 0}× · ${lastWornText(it)}${sameOf(it).length > 1 ? `<br>Alle ${sameOf(it).length} zusammen: ${sameOf(it).reduce((a, x) => a + (x.wears || 0), 0)}×` : ""}</dd>
       ${it.price > 0 ? `<dt>Pro Tragen</dt><dd>${euro(it.price / Math.max(1, it.wears || 0))}${(it.wears || 0) < 1 ? " (noch nie getragen)" : ""}</dd>` : ""}`;
 }
 function itemSheet(id, fromTag) {
@@ -3798,6 +3992,19 @@ document.addEventListener("click", async e => {
       break;
     case "open-add": addSheet(); break;
     case "adopt": if (!scrim.hidden) closeSheet(); adoptExamples(); break;
+    case "pick-open": state.armedWipe = false; pickSheet(pick.sel.size ? pick.v : closet()); break;
+    case "pick-v": pickSheet(v); break;
+    case "pick-tg": {
+      const ids = v.split(","), on = el.getAttribute("aria-pressed") !== "true";
+      ids.forEach(id => on ? pick.sel.add(id) : pick.sel.delete(id)); el.setAttribute("aria-pressed", on); pickCount(); break;
+    }
+    case "pick-cat": {
+      const els = [...sheet.querySelectorAll(`.pick-it[data-cat="${v}"]`)], on = els.some(b => b.getAttribute("aria-pressed") !== "true");
+      els.forEach(b => { b.setAttribute("aria-pressed", on); b.dataset.v.split(",").forEach(id => on ? pick.sel.add(id) : pick.sel.delete(id)); }); pickCount(); break;
+    }
+    case "pick-go":
+      if (v === "wipe" && !pick.armed) { pick.armed = true; el.classList.add("armed"); el.textContent = "Wirklich alles löschen? Nochmal tippen"; break; }
+      adoptPick(v); break;
     case "weather": state.plan.weather = v; render(); savePlan(); break;
     case "occ": {
       const d = state.plan.days[v];
@@ -4047,12 +4254,13 @@ function settingsSheet(msg) {
         <button class="btn btn-ghost" data-act="csv-open">Liste importieren</button>
         <button class="btn btn-ghost" data-act="csv-export">Als Liste speichern</button>
       </div>
-      ${state.usingExamples && state.mode === "db" ? '<div class="set-row"><button class="btn btn-primary" data-act="adopt">Beispielschrank als Start übernehmen</button></div>' : ""}
+      ${state.usingExamples && state.mode === "db" ? '<div class="set-row"><button class="btn btn-primary" data-act="pick-open">Startschrank aus Liste auswählen</button></div>' : ""}
       <details class="set-more"${state.armedWipe ? " open" : ""}><summary>Beispielschrank, Einführung, alles löschen</summary>
       <div class="set-row">
         <button class="btn btn-soft" data-act="load-examples" data-v="damen">Beispielschrank Damen</button>
         <button class="btn btn-soft" data-act="load-examples" data-v="herren">Beispielschrank Herren</button>
         <button class="btn btn-soft" data-act="load-examples" data-v="alle">Beispielschrank Alle</button>
+        ${!state.usingExamples && state.mode === "db" ? '<button class="btn btn-soft" data-act="pick-open">Vorschlagsliste: ergänzen oder neu starten</button>' : ""}
         <button class="btn btn-soft" data-act="onb-show">Einführung ansehen</button>
         <button class="btn btn-danger${state.armedWipe ? " armed" : ""}" data-act="wipe">${state.armedWipe ? "Wirklich alles löschen? Nochmal tippen" : "Alles löschen"}</button>
       </div></details></div>
