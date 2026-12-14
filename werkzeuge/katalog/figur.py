@@ -97,7 +97,8 @@ for t, (top, rule) in RULES.items():
     W, H = gw*sx, gh*sy; x0 = CX - W/2
     # ganzes 480er-Bild so platzieren, dass der Inhalt (bx) an der richtigen Stelle sitzt
     full = [round(x0 - bx[0]*sx, 1), round(top - bx[1]*sy, 1), round(480*sx, 1), round(480*sy, 1)]
-    p = {"box": full, "c": [round(top + 0*sy, 1), round(top + gh*sy, 1)]}  # Ober-/Unterkante des Inhalts
+    mid = np.where(A[:, gw//2-3:gw//2+4].any(1))[0]  # Saum in der Mitte (ohne Ärmel)
+    p = {"box": full, "c": [round(top, 1), round(top + gh*sy, 1), round(top + (mid.max() if len(mid) else gh)*sy, 1), round(x0, 1), round(x0 + W, 1)]}  # Oberkante, Unterkante, Saum Mitte
     if rule in ("arm", "sharm"):
         cuffs = []
         for side in ("l", "r"):
