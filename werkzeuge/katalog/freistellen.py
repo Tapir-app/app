@@ -14,6 +14,7 @@ NAMES = {"01-t-shirt":"T-Shirt","02-hemd":"Hemd","03-bluse":"Bluse","05-jeans":"
          "58-muetze":"Mütze","59-cap":"Cap","60-hut":"Hut","61-handschuhe":"Handschuhe","62-strumpfhose":"Strumpfhose","63-krawatte":"Krawatte","64-haarschmuck":"Haarschmuck","65-regenschirm":"Regenschirm",
          "66-tasche":"Tasche","67-rucksack":"Rucksack","68-sporttasche":"Sporttasche","69-reisetasche":"Reisetasche",
          "70-koffer":"Koffer","71-armband":"Armband","72-kette":"Kette","73-ohrringe":"Ohrringe","74-ring":"Ring","75-uhr":"Uhr","76-brosche":"Brosche","77-fusskettchen":"Fußkettchen"}
+HOLES = {"64-haarschmuck", "66-tasche", "68-sporttasche", "69-reisetasche", "70-koffer", "75-uhr"}
 CUT = {"41-halbschuhe": 374}  # dunkler Kontaktschatten unter der Sohle: ab dieser Zeile (im 480er-Bild) weg
 SHADOW = {"41-halbschuhe": 199, "42-stiefel": 212}  # weicher Bodenschatten: strengere Schwelle
 def mask_white(L, t=228):
@@ -48,15 +49,36 @@ def biggest(m):
     k = np.asarray(Image.fromarray((k*255).astype(np.uint8)).filter(ImageFilter.MaxFilter(9))) > 0
     return m & k
 # Schmuck: feine Ketten und Löcher (Ring, Creolen) bleiben erhalten – kein Schrumpfen, kein Füllen, auch kleine Teile behalten
-JEWEL = {"44-sandalen", "71-armband", "72-kette", "73-ohrringe", "74-ring", "76-brosche", "77-fusskettchen"}
+JEWEL = {"44-sandalen", "71-armband", "72-kette", "73-ohrringe", "74-ring", "77-fusskettchen"}
 def mask_jewel(L):
     m = Image.fromarray(((L < 236)*255).astype(np.uint8)).filter(ImageFilter.MedianFilter(3))
+    # Glanzstellen schließen (sonst Löcher im Metall), große Öffnungen wie die Ringmitte bleiben
+    m = m.filter(ImageFilter.MaxFilter(15)).filter(ImageFilter.MinFilter(15))
     return np.asarray(m) > 0
+def open_holes(m, L):
+    # eingeschlossene weiße Flächen (Taschengriff, Scrunchie-Mitte) wieder durchsichtig machen
+    S = 256; sm = np.asarray(Image.fromarray(((~m | (L >= 243))*255).astype(np.uint8)).resize((S, S), Image.NEAREST)) > 0
+    sm[[0, -1], :] = False; sm[:, [0, -1]] = False
+    reached = np.zeros_like(sm); bg = np.asarray(Image.fromarray((~m*255).astype(np.uint8)).resize((S, S), Image.NEAREST)) > 0
+    lab = np.zeros(sm.shape, np.int32); n = 0; out = np.zeros_like(sm)
+    for y0 in range(S):
+        for x0 in range(S):
+            if sm[y0, x0] and not lab[y0, x0] and not bg[y0, x0]:
+                n += 1; st = [(y0, x0)]; lab[y0, x0] = n; pts = []
+                while st:
+                    y, x = st.pop(); pts.append((y, x))
+                    for yy, xx in ((y+1, x), (y-1, x), (y, x+1), (y, x-1)):
+                        if 0 <= yy < S and 0 <= xx < S and sm[yy, xx] and not lab[yy, xx] and not bg[yy, xx]: lab[yy, xx] = n; st.append((yy, xx))
+                if len(pts) >= 40:
+                    for y, x in pts: out[y, x] = True
+    big = np.asarray(Image.fromarray((out*255).astype(np.uint8)).resize(m.shape[::-1], Image.NEAREST)) > 0
+    return m & ~(big & (L >= 240))
 for f in sorted(glob.glob(os.path.join(src, "*.jpg"))):
     key = os.path.basename(f)[:-4]
     if key not in NAMES: continue
     L = np.asarray(Image.open(f).convert("L"))
     if key in JEWEL: m = mask_jewel(L)
+    elif key in HOLES: m = open_holes(biggest(mask_plane(L) if L[5,5] < 245 else mask_white(L)), L)
     else: m = biggest(mask_plane(L, -14 - (228 - SHADOW.get(key, 228))) if L[5,5] < 245 else mask_white(L, SHADOW.get(key, 228)))
     alpha = Image.fromarray((m*255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.0))
     med = float(np.median(L[m]))
