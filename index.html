@@ -274,7 +274,11 @@ a.btn { text-decoration: none; }
 .pfig { filter: var(--kat-fx); }
 .kat-in { position: absolute; inset: 0; isolation: isolate; background: var(--kc); background-image: var(--kp, none); background-size: var(--ks, auto); background-position: center top; -webkit-mask: var(--km) center / contain no-repeat; mask: var(--km) center / contain no-repeat; }
 .kat-in img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; border-radius: 0; filter: none; }
-.kat-in img.kat-hl { mix-blend-mode: screen; opacity: .07; }
+.kat-in img.kat-hl { mix-blend-mode: screen; opacity: var(--hlo, .07); }
+/* Lichter aus dem Gemini-Foto (Glanz, helle Kanten) als weißes Licht über der Farbe; Teile aus anderem Material (Brillengläser) ohne Umfärben darüber */
+.kat-in img.kat-li { mix-blend-mode: screen; opacity: .5; }
+.garment.kat > img.kat-ak, .pf-g > img.kat-ak { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; filter: brightness(.8); border-radius: 0; }
+.pfig .pf-g > img.kat-ak { object-fit: fill; }
 .look-item .thumb .garment.kat, .kar-bar .thumb .garment.kat { width: 86%; height: 86%; }
 .pfig { position: relative; aspect-ratio: 832 / 1248; width: 100%; }
 .pfig > img, .pfig .pf-g { position: absolute; display: block; }
@@ -1711,8 +1715,11 @@ async function katCanvas(it, u, w, h) {
     } catch {}
   }
   x.globalCompositeOperation = "multiply"; x.drawImage(im, 0, 0, w, h);
-  x.globalCompositeOperation = "screen"; x.globalAlpha = .07; x.drawImage(im, 0, 0, w, h);
+  x.globalCompositeOperation = "screen"; x.globalAlpha = +katLift(COLOR_HEX[it.color]); x.drawImage(im, 0, 0, w, h);
+  const b = `katalog/${KATALOG[it.type]}`;
+  try { x.globalAlpha = .5; x.drawImage(await loadImg(`${b}-licht.webp`), 0, 0, w, h); } catch {}
   x.globalAlpha = 1; x.globalCompositeOperation = "destination-in"; x.drawImage(im, 0, 0, w, h);
+  if (KAT_AKZENT.has(it.type)) try { x.globalCompositeOperation = "source-over"; x.filter = "brightness(.8)"; x.drawImage(await loadImg(`${b}-akzent.webp`), 0, 0, w, h); x.filter = "none"; } catch {}
   return c;
 }
 /* Outfit wie getragen (pfigHtml) auf eine Leinwand zeichnen: gleiche Ebenen, gleiche Maße */
@@ -1756,12 +1763,23 @@ const katIO = "IntersectionObserver" in window ? new IntersectionObserver(es => 
 if (katIO && "MutationObserver" in window) new MutationObserver(() => {
   document.querySelectorAll(".garment.kat:not([data-kat-ok]):not([data-kat-seen]), .pfig:not([data-kat-ok]):not([data-kat-seen])").forEach(el => { el.dataset.katSeen = "1"; katIO.observe(el); });
 }).observe(document.documentElement, { childList: true, subtree: true });
-function katStyle(it, u) { return `--kc:${COLOR_HEX[it.color] || "#9b9ea6"};--km:url(${u})${katPattern(it)}`; }
+/* Dunkle Farben: etwas vom Foto selbst aufhellen, damit Nähte und Falten sichtbar bleiben (bei Schwarz bis .15, ab mittlerer Helligkeit .07) */
+function katLift(hex) {
+  const v = (hex || "#9b9ea6").match(/\w\w/g).map(h => parseInt(h, 16) / 255), y = .2126 * v[0] + .7152 * v[1] + .0722 * v[2];
+  return (.07 + .08 * Math.max(0, (.35 - y) / .35)).toFixed(3);
+}
+function katStyle(it, u) { const c = COLOR_HEX[it.color] || "#9b9ea6"; return `--kc:${c};--hlo:${katLift(c)};--km:url(${u})${katPattern(it)}`; }
+const KAT_AKZENT = new Set(["Sonnenbrille"]);
+/* Ebenen eines umgefärbten Katalogbilds: Foto (multiply), Foto hell (screen), Lichter (screen); ggf. neutrales Akzentbild */
+function katLayers(it, u) {
+  const b = `katalog/${KATALOG[it.type]}`;
+  return `<span class="kat-in" style="${katStyle(it, u)}"><img src="${u}" alt="" decoding="async"><img class="kat-hl" src="${u}" alt="" decoding="async"><img class="kat-li" src="${b}-licht.webp" alt="" decoding="async" onerror="this.remove()"></span>${KAT_AKZENT.has(it.type) ? `<img class="kat-ak" src="${b}-akzent.webp" alt="" decoding="async" onerror="this.remove()">` : ""}`;
+}
 function katalogArt(it) {
   const f = KATALOG[it.type];
   if (!f) return "";
   const u = `katalog/${f}.webp`;
-  return `<span class="garment kat" aria-hidden="true"><span class="kat-in" style="${katStyle(it, u)}"><img src="${u}" alt="" decoding="async"><img class="kat-hl" src="${u}" alt="" decoding="async"></span></span>`;
+  return `<span class="garment kat" aria-hidden="true">${katLayers(it, u)}</span>`;
 }
 function garmentSvg(it, drawnOnly) {
   if (!drawnOnly) { const k = katalogArt(it); if (k) return k; }
@@ -2045,7 +2063,7 @@ function pfigHtml(list, cls) {
     const pants = pantsOn && wear.find(i => PF_PANTS.has(i.type));
     if (it === shoe && pants && PF_OPENSHOE.has(it.type)) clip = cut(PFIG.place[pants.type].c[1] - 6, "top"); // offener Schuh unter Hose: beginnt genau am Saum
     if (it.cat === "dress" && jk && PFIG.place[jk.type].c) clip = cut(PFIG.place[jk.type].c[2] - 30, "top"); // Kleid unter Jacke: Schnitt verdeckt unter dem Jackensaum
-    return `<span class="pf-g" data-id="${esc(it.id)}" style="left:${pct(x, W)};top:${pct(y, H)};width:${pct(w, W)};height:${pct(h, H)}${clip}"><span class="kat-in" style="${katStyle(it, u)}"><img src="${u}" alt="" decoding="async"><img class="kat-hl" src="${u}" alt="" decoding="async"></span></span>`;
+    return `<span class="pf-g" data-id="${esc(it.id)}" style="left:${pct(x, W)};top:${pct(y, H)};width:${pct(w, W)};height:${pct(h, H)}${clip}">${katLayers(it, u)}</span>`;
   };
   let hands = "";
   if (PF_PUPPE && outer) PFIG.place[outer.type].cuffs.forEach(([cx, cy], k) => {
