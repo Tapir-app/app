@@ -1814,10 +1814,12 @@ function figPose(html, pose, lx) {
 /* Foto-Holzfigur (0.38, Entwurf): KI-Foto einer Gliederpuppe (Damen/Herren), darauf die Katalogbilder wie bei einer Anziehpuppe.
    Maße aus werkzeuge/katalog/figur.py (Pixel der 832×1248-Figur). Bei langen Ärmeln: Figur ohne Arme, Hände am Ärmelende.
    Nur wenn alle Kleidungsteile ein Katalogbild haben, sonst bleibt die gezeichnete Figur. Schuhe, Accessoires, Taschen zeigt sie (noch) nicht. */
-const PFIG = {"fig":{"herren":{"w":832,"h":1248,"handl":[50,135,19.5],"handr":[50,135,29.5],"kopf":[360,82,112,180]},"damen":{"w":832,"h":1248,"handl":[44,118,14.5],"handr":[45,119,28.5],"kopf":[364,79,105,183]}},"place":{"Hemd":{"box":[186.2,231.4,457.6,457.6],"cuffs":[[272.5,668.0],[557.0,668.0]]},"Bluse":{"box":[191.7,231.6,445.6,445.6],"cuffs":[[266.0,667.1],[562.6,668.0]]},"Longsleeve":{"box":[195.3,237.8,438.4,438.4],"cuffs":[[267.0,668.0],[562.5,668.0]]},"Blazer":{"box":[170.5,225.8,489.0,489.0],"cuffs":[[278.0,668.0],[550.0,668.0]]},"Mantel":{"box":[93.8,223.3,641.0,641.0],"cuffs":[[278.8,668.0],[548.5,668.0]]},"Pullover":{"box":[196.3,238.7,437.5,437.5],"cuffs":[[279.2,668.0],[549.0,668.0]]},"Sweatshirt":{"box":[195.3,237.8,438.4,438.4],"cuffs":[[265.7,668.0],[562.5,668.0]]},"Strickjacke":{"box":[195.3,237.8,438.4,438.4],"cuffs":[[269.3,668.0],[559.3,668.0]]},"Hoodie":{"box":[124.1,98.2,580.7,580.7],"cuffs":[[265.0,668.0],[562.6,668.0]]},"Zip-Hoodie":{"box":[124.7,98.2,580.7,580.7],"cuffs":[[267.4,668.0],[562.6,668.0]]},"T-Shirt":{"box":[185.3,240.3,459.3,459.3]},"Funktionsshirt":{"box":[194.8,240.7,440.4,440.4]},"Polo":{"box":[188.1,228.4,453.8,453.8]},"Top":{"box":[217.5,257.4,395.0,395.0]},"Sport-BH":{"box":[299.3,260.1,231.4,231.4]},"Chino":{"box":[108.3,486.0,612.1,637.6]},"Jeans":{"box":[147.8,487.4,534.4,636.2]},"Stoffhose":{"box":[102.6,487.4,623.5,636.2]},"Rock":{"box":[215.0,488.5,399.1,399.1]}}};
+const PFIG = {"fig":{"herren":{"w":832,"h":1248,"handl":[50,135,19.5],"handr":[50,135,29.5],"kopf":[360,82,112,180]},"damen":{"w":832,"h":1248,"handl":[44,118,14.5],"handr":[45,119,28.5],"kopf":[364,79,105,183]}},"place":{"Hemd":{"box":[186.2,231.4,457.6,457.6],"cuffs":[[272.5,668.0],[557.0,668.0]]},"Bluse":{"box":[191.7,231.6,445.6,445.6],"cuffs":[[266.0,667.1],[562.6,668.0]]},"Longsleeve":{"box":[195.3,237.8,438.4,438.4],"cuffs":[[267.0,668.0],[562.5,668.0]]},"Blazer":{"box":[170.5,225.8,489.0,489.0],"cuffs":[[278.0,668.0],[550.0,668.0]]},"Mantel":{"box":[93.8,223.3,641.0,641.0],"cuffs":[[278.8,668.0],[548.5,668.0]]},"Pullover":{"box":[196.3,238.7,437.5,437.5],"cuffs":[[279.2,668.0],[549.0,668.0]]},"Sweatshirt":{"box":[195.3,237.8,438.4,438.4],"cuffs":[[265.7,668.0],[562.5,668.0]]},"Strickjacke":{"box":[195.3,237.8,438.4,438.4],"cuffs":[[269.3,668.0],[559.3,668.0]]},"Hoodie":{"box":[124.1,98.2,580.7,580.7],"cuffs":[[265.0,668.0],[562.6,668.0]]},"Zip-Hoodie":{"box":[124.7,98.2,580.7,580.7],"cuffs":[[267.4,668.0],[562.6,668.0]]},"T-Shirt":{"box":[185.3,240.3,459.3,459.3]},"Funktionsshirt":{"box":[194.8,240.7,440.4,440.4]},"Polo":{"box":[188.1,228.4,453.8,453.8]},"Top":{"box":[217.5,257.4,395.0,395.0]},"Sport-BH":{"box":[299.3,260.1,231.4,231.4]},"Chino":{"box":[140.3,486.0,548.3,637.6]},"Jeans":{"box":[147.8,487.4,534.4,636.2]},"Stoffhose":{"box":[147.2,487.4,534.4,636.2]},"Rock":{"box":[215.0,488.5,399.1,399.1]}}};
 const PF_LONG = new Set(["Hemd", "Bluse", "Longsleeve", "Blazer", "Mantel", "Pullover", "Sweatshirt", "Strickjacke", "Hoodie", "Zip-Hoodie"]);
 const PF_OPEN = new Set(["Strickjacke", "Zip-Hoodie"]); // offene Oberteile liegen über einem zweiten Oberteil
-const PF_HOOD = new Set(["Hoodie", "Zip-Hoodie"]); // Kapuze hängt hinter dem Kopf: Kopf liegt darüber
+const PF_HOOD = new Set(["Hoodie", "Zip-Hoodie"]); // Kapuze liegt flach im Nacken: Teil über der Schulter wird abgeschnitten
+const PF_PANTS = new Set(["Jeans", "Chino", "Stoffhose"]); // lange Hosen: Holzbeine darunter ausblenden
+const PF_HOOD_Y = 252;
 const PF_ORDER = { bottom: 1, top: 2, jacket: 3 };
 function pfigSex() {
   const c = closet(); if (c === "herren" || c === "damen") return c;
@@ -1836,19 +1838,20 @@ function pfigHtml(list, cls) {
   const pct = (v, t) => (v / t * 100).toFixed(2) + "%";
   const layer = it => {
     const [x, y, w, h] = PFIG.place[it.type].box, u = `katalog/${KATALOG[it.type]}.webp`;
-    return `<span class="pf-g" style="left:${pct(x, W)};top:${pct(y, H)};width:${pct(w, W)};height:${pct(h, H)}"><span class="kat-in" style="--kc:${COLOR_HEX[it.color]};--km:url(${u})"><img src="${u}" alt="" decoding="async"><img class="kat-hl" src="${u}" alt="" decoding="async"></span></span>`;
+    const clip = PF_HOOD.has(it.type) && PF_HOOD_Y > y ? `;clip-path:inset(${((PF_HOOD_Y - y) / h * 100).toFixed(2)}% 0 0 0)` : "";
+    return `<span class="pf-g" style="left:${pct(x, W)};top:${pct(y, H)};width:${pct(w, W)};height:${pct(h, H)}${clip}"><span class="kat-in" style="--kc:${COLOR_HEX[it.color]};--km:url(${u})"><img src="${u}" alt="" decoding="async"><img class="kat-hl" src="${u}" alt="" decoding="async"></span></span>`;
   };
   let hands = "";
   if (outer) PFIG.place[outer.type].cuffs.forEach(([cx, cy], k) => {
     const s = k ? "r" : "l", [hw, hh, wx] = F["hand" + s];
     hands += `<img class="pf-hand" src="katalog/figur-${sex}-hand-${s}.webp" alt="" style="left:${pct(cx - wx, W)};top:${pct(cy - 8, H)};width:${pct(hw, W)};height:${pct(hh, H)}">`;
   });
-  if (wear.some(i => PF_HOOD.has(i.type))) {
+  { // Kopf und Hals liegen immer oben: so verdeckt der Hals die Innenseite des Kragens
     const [kx, ky, kw, kh] = F.kopf;
     hands = `<img class="pf-hand" src="katalog/figur-${sex}-kopf.webp" alt="" style="left:${pct(kx, W)};top:${pct(ky, H)};width:${pct(kw, W)};height:${pct(kh, H)}">` + hands;
   }
   const names = list.filter(i => i.cat !== "jewelry").map(i => i.name).join(", ");
-  return `<div class="pfig${cls ? " " + cls : ""}" role="img" aria-label="Figur im Outfit: ${esc(names)}"><img class="pf-base" src="katalog/figur-${sex}${outer ? "-ohne-arme" : ""}.webp" alt="" decoding="async">${wear.map(layer).join("")}${hands}</div>`;
+  return `<div class="pfig${cls ? " " + cls : ""}" role="img" aria-label="Figur im Outfit: ${esc(names)}"><img class="pf-base" src="katalog/figur-${sex}${outer ? "-ohne-arme" : ""}${wear.some(i => PF_PANTS.has(i.type)) ? "-ohne-beine" : ""}.webp" alt="" decoding="async">${wear.map(layer).join("")}${hands}</div>`;
 }
 // Gezeichnete oder Foto-Figur, je nachdem, was das Outfit hergibt
 function figureAny(list, cls, poseNo) { list = list.filter(Boolean); return pfigCan(list) ? pfigHtml(list, cls) : figureSvg(list, cls, poseNo); }

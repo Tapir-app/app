@@ -4,7 +4,7 @@ import sys, os, json
 from PIL import Image, ImageFilter, ImageDraw
 import numpy as np
 src, dst = sys.argv[1], sys.argv[2]
-CX, ARM_L, ARM_R, HAND_Y, HEAD_Y = 415, 326, 506, 648, 262
+CX, ARM_L, ARM_R, HAND_Y, HEAD_Y, LEG_Y0, LEG_Y1 = 415, 326, 506, 648, 262, 500, 1100
 out = {}
 for key, fn in (("herren", "figur-herren-gerade.jpg"), ("damen", "figur-damen-gerade.jpg")):
     F = Image.open(os.path.join(src, fn)).convert("RGB"); L = np.asarray(F.convert("L")); h, w = L.shape
@@ -30,6 +30,10 @@ for key, fn in (("herren", "figur-herren-gerade.jpg"), ("damen", "figur-damen-ge
         im.save(os.path.join(dst, name), quality=84, method=4); return im
     save(fg, f"figur-{key}.webp")
     save(fg & ~arm & ~(shoulder & fg), f"figur-{key}-ohne-arme.webp")
+    # lange Hose: Beine ausblenden, damit zwischen den Hosenbeinen kein Holz durchscheint (Füße bleiben)
+    legs = np.zeros_like(fg); legs[LEG_Y0:LEG_Y1, ARM_L:ARM_R+1] = True
+    save(fg & ~legs, f"figur-{key}-ohne-beine.webp")
+    save(fg & ~arm & ~(shoulder & fg) & ~legs, f"figur-{key}-ohne-arme-ohne-beine.webp")
     info = {"w": w, "h": h}
     for side in ("l", "r"):
         m = hands.copy()
@@ -51,7 +55,7 @@ RULES = {"Hemd": (240, "arm"), "Bluse": (240, "arm"), "Longsleeve": (246, "arm")
          "Pullover": (246, "arm"), "Sweatshirt": (246, "arm"), "Strickjacke": (246, "arm"),
          "Hoodie": (270, "sharm"), "Zip-Hoodie": (270, "sharm"),
          "T-Shirt": (248, ("body", 200)), "Funktionsshirt": (248, ("body", 200)), "Polo": (236, ("body", 208)),
-         "Top": (264, ("body", 172)), "Sport-BH": (264, ("w", 214)), "Chino": (498, ("h", 615, .96)), "Jeans": (498, ("h", 615, .84)), "Stoffhose": (498, ("h", 615, .98)), "Rock": (496, ("h", 385, 1))}
+         "Top": (264, ("body", 172)), "Sport-BH": (264, ("w", 214)), "Chino": (498, ("h", 615, .86)), "Jeans": (498, ("h", 615, .84)), "Stoffhose": (498, ("h", 615, .84)), "Rock": (496, ("h", 385, 1))}
 FILES = {t: t.lower() for t in RULES}
 place = {}
 for t, (top, rule) in RULES.items():
