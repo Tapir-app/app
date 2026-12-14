@@ -255,6 +255,19 @@ a.btn { text-decoration: none; }
 .thumb svg.garment.wide { width: 86%; height: 86%; }
 .thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .thumb .pill { position: absolute; left: 8px; top: 8px; }
+.garment.kat { position: relative; display: block; width: 74%; height: 74%; filter: drop-shadow(0 6px 9px rgba(0, 0, 0, .10)); }
+.kat-in { position: absolute; inset: 0; isolation: isolate; background: var(--kc); -webkit-mask: var(--km) center / contain no-repeat; mask: var(--km) center / contain no-repeat; }
+.kat-in img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; border-radius: 0; filter: none; }
+.kat-in img.kat-hl { mix-blend-mode: screen; opacity: .07; }
+.look-item .thumb .garment.kat, .kar-bar .thumb .garment.kat { width: 86%; height: 86%; }
+.pfig { position: relative; aspect-ratio: 832 / 1248; width: 100%; }
+.pfig > img, .pfig .pf-g { position: absolute; display: block; }
+.pfig .pf-base { inset: 0; width: 100%; height: 100%; }
+.pfig .pf-g .kat-in { -webkit-mask-size: 100% 100%; mask-size: 100% 100%; }
+.pfig .pf-g .kat-in img { object-fit: fill; position: absolute; inset: 0; width: 100%; height: 100%; }
+.kar-fig .pfig { height: 100%; width: auto; margin: 0 auto; }
+.kar-cut .garment.kat { position: absolute; inset: 0; width: 100%; height: 100%; }
+
 .tile .name { font-weight: 600; font-size: 14px; line-height: 1.3; overflow-wrap: anywhere; padding-inline: 2px; }
 .tile .meta { font-size: 12.5px; color: var(--muted); margin-top: -6px; padding-inline: 2px; font-variant-numeric: tabular-nums; }
 .tile.is-dim .thumb > svg.garment, .tile.is-dim .thumb > img { opacity: .4; }
@@ -324,6 +337,49 @@ a.btn { text-decoration: none; }
 .look-item .thumb svg.garment { width: 74%; height: 74%; filter: none; }
 .look-item .thumb svg.garment.wide { width: 90%; height: 90%; }
 .look-item span { font-size: 13.5px; line-height: 1.25; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+/* Karussell (0.38, Entwurf): Jacken/Oberteile am Outfit durchblättern */
+.look-more { background: none; border: 0; padding: 2px 0 0; color: var(--inv-muted); font: inherit; font-size: 13px; font-weight: 500; text-align: left; }
+.kar { position: fixed; inset: 0; z-index: 60; background: var(--bg); color: var(--ink); display: flex; flex-direction: column; padding: max(12px, env(safe-area-inset-top)) 0 max(12px, env(safe-area-inset-bottom)); animation: karIn .28s ease; touch-action: none; }
+@keyframes karIn { from { opacity: 0; transform: translateY(14px); } }
+.kar-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 4px 18px 0; }
+.kar-top .eyebrow { color: var(--muted); }
+.kar-top h2 { font-family: var(--font-display); font-weight: 420; font-size: 28px; margin: 2px 0 0; line-height: 1.05; }
+.kar-top h2 em { font-style: italic; }
+.kar-x { flex: none; width: 40px; height: 40px; border-radius: 50%; border: 0; background: var(--surface-2); color: var(--ink); display: grid; place-items: center; }
+.kar-x svg { width: 18px; height: 18px; }
+.kar-tabs { display: flex; gap: 8px; padding: 12px 18px 0; }
+.kar-stage { position: relative; flex: 1; min-height: 0; margin: 12px 0 0; overflow: hidden; cursor: grab; user-select: none; -webkit-user-select: none; outline: none;
+  background: radial-gradient(120% 70% at 50% 46%, var(--surface) 0%, var(--surface) 38%, var(--surface-2) 100%); }
+.kar-stage.drag { cursor: grabbing; }
+.kar-floor { position: absolute; left: 50%; bottom: 5%; width: 46%; height: 18px; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(closest-side, rgba(0,0,0,.14), transparent); pointer-events: none; }
+.kar-slide { position: absolute; inset: 0; pointer-events: none; }
+.kar-fig, .kar-cut { position: absolute; left: 50%; top: 50%; will-change: transform, opacity; }
+.kar-fig { height: 88%; aspect-ratio: 100 / 194; }
+.kar-fig svg.figure { width: 100%; height: 100%; display: block; }
+.kar-cut { width: 28%; max-width: 160px; aspect-ratio: 1; pointer-events: auto; cursor: pointer; }
+.kar-cut svg.garment, .kar-cut img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 8px 10px rgba(0,0,0,.12)); }
+.kar-cut img { border-radius: 14px; }
+.kar-info { position: absolute; left: 18px; top: 16px; width: 36%; z-index: 2; pointer-events: none; transition: opacity .18s ease; }
+.kar-info .eyebrow { color: var(--muted); }
+.kar-info b { display: block; font-family: var(--font-display); font-weight: 420; font-size: 24px; line-height: 1.08; margin: 6px 0 6px; hyphens: auto; -webkit-hyphens: auto; overflow-wrap: break-word; }
+.kar-info span.m { display: block; font-size: 13px; color: var(--muted); line-height: 1.35; }
+.kar-info .pill { margin-top: 8px; }
+.kar-info.fade { opacity: 0; }
+.kar-hint { position: absolute; right: 14px; bottom: 12px; font-size: 11.5px; color: var(--muted); display: flex; align-items: center; gap: 6px; pointer-events: none; }
+.kar-hint svg { width: 16px; height: 16px; }
+.kar-dots { position: absolute; left: 18px; bottom: 16px; display: flex; gap: 5px; pointer-events: none; }
+.kar-dots i { width: 6px; height: 6px; border-radius: 3px; background: var(--line-strong); transition: width .2s ease, background .2s ease; }
+.kar-dots i.on { width: 18px; background: var(--ink); }
+.kar-bar { margin: 12px 14px 0; display: flex; align-items: center; gap: 12px; background: var(--surface); border-radius: var(--r); padding: 10px 10px 10px 12px; box-shadow: var(--shadow-float); }
+.kar-bar .thumb { width: 44px; height: 44px; flex: none; border-radius: 11px; background: var(--surface-2); position: relative; display: grid; place-items: center; overflow: hidden; }
+.kar-bar .thumb svg.garment { width: 78%; height: 78%; }
+.kar-bar .thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.kar-bar .txt { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.kar-bar .txt b { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kar-bar .txt span { font-size: 12.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kar-bar .btn { flex: none; min-height: 42px; padding: 9px 16px; background: var(--ink); color: var(--bg); }
+.kar-bar .btn[disabled] { background: var(--surface-2); color: var(--muted); opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .kar { animation: none; } }
 .look-item.warn .thumb { box-shadow: inset 0 0 0 2px var(--st-waesche); }
 .mini-fig { flex: none; width: 60px; align-self: flex-start; }
 /* sb-0.22: Figur bleibt stehen, nur die Kleidung daneben wischt zur Seite */
@@ -1062,7 +1118,7 @@ function noteChange() { meta.changes = (meta.changes || 0) + 1; saveMeta(); }
   saveMeta();
 })();
 const TRACKED = {
-  "worn-today": "Outfit als getragen markiert", "worn": "Teil getragen", "worn-wash": "Getragen + Wäsche",
+  "kar-open": "Karussell geöffnet", "kar-wear": "Im Karussell getauscht", "worn-today": "Outfit als getragen markiert", "worn": "Teil getragen", "worn-wash": "Getragen + Wäsche",
   "plan-ai": "Woche automatisch geplant", "reroll": "Outfit neu gemischt", "occ": "Anlass geändert", "weather": "Wetter geändert",
   "laundry-done": "Alles aus der Wäsche zurück", "cleaning-done": "Alles aus der Reinigung zurück", "set-status": "Status einzeln geändert",
   "s-new": "Inserat begonnen", "sell-item": "Inserat begonnen", "s-check": "Foto-Check", "s-collage": "Collage erstellt", "s-gen": "Inserattext erstellt",
@@ -1559,7 +1615,26 @@ function patternDef(it, base) {
   }
   return { id, def: `<defs><pattern id="${id}" patternUnits="userSpaceOnUse" width="${w}" height="${h}"${tf}><rect width="${w}" height="${h}" fill="${base}"/>${body}</pattern></defs>` };
 }
-function garmentSvg(it) {
+/* Katalogbilder (0.38, Entwurf): KI-Fotos in Hellgrau, freigestellt (katalog/*.webp, Werkzeug werkzeuge/katalog/freistellen.py).
+   Die App färbt sie per CSS um: Farbfläche in Form des Teils (mask), darüber das Graubild mit „multiply“, ein Hauch „screen“ für Details bei dunklen Farben.
+   Gemusterte Teile und Arten ohne Bild bleiben Zeichnungen. */
+const KATALOG = { "T-Shirt": "t-shirt", "Longsleeve": "longsleeve", "Hemd": "hemd", "Bluse": "bluse", "Jeans": "jeans", "Stoffhose": "stoffhose", "Rock": "rock", "Blazer": "blazer", "Mantel": "mantel",
+  "Pullover": "pullover", "Sweatshirt": "sweatshirt", "Strickjacke": "strickjacke", "Hoodie": "hoodie", "Zip-Hoodie": "zip-hoodie", "Polo": "polo",
+  "Funktionsshirt": "funktionsshirt", "Top": "top", "Sport-BH": "sport-bh", "Chino": "chino", "Sneaker": "sneaker",
+  "Jogginghose": "jogginghose", "Leggings": "leggings", "Radlerhose": "radlerhose", "Shorts": "shorts", "Skihose": "skihose",
+  "Sommerkleid": "sommerkleid", "Etuikleid": "etuikleid", "Abendkleid": "abendkleid", "Maxikleid": "maxikleid", "Strickkleid": "strickkleid",
+  "Blusenkleid": "blusenkleid", "Jumpsuit": "jumpsuit", "Jacke": "jacke", "Zip-Jacke": "zip-jacke", "Parka": "parka", "Lederjacke": "lederjacke", "Daunenjacke": "daunenjacke",
+  "Skijacke": "skijacke", "Regenjacke": "regenjacke", "Weste": "weste", "Halbschuhe": "halbschuhe", "Stiefel": "stiefel", "Stiefeletten": "stiefeletten",
+  "Sandalen": "sandalen", "Anzug": "anzug", "Hosenanzug": "hosenanzug", "Kostüm": "kostuem", "Smoking": "smoking", "Bikini": "bikini" };
+function katalogArt(it) {
+  const f = KATALOG[it.type], c = COLOR_HEX[it.color];
+  if (!f || !c || (PATTERNS[it.pattern] && PATTERN_CATS.has(it.cat))) return "";
+  if (it.type === "Pullover" && it.neck && it.neck !== "rund") return ""; // Rollkragen/V-Ausschnitt: Bild zeigt Rundhals
+  const u = `katalog/${f}.webp`;
+  return `<span class="garment kat" aria-hidden="true"><span class="kat-in" style="--kc:${c};--km:url(${u})"><img src="${u}" alt="" loading="lazy" decoding="async"><img class="kat-hl" src="${u}" alt="" loading="lazy" decoding="async"></span></span>`;
+}
+function garmentSvg(it, drawnOnly) {
+  if (!drawnOnly) { const k = katalogArt(it); if (k) return k; }
   const fill = COLOR_HEX[it.color] || "#9b9ea6", pt = patternDef(it, fill);
   const wide = it.cat === "shoes" && it.type !== "Sandalen" ? " wide" : "";
   const lx = "gl" + (++figSeq) + "-", used = new Set(), box = FIG_THUMB[it.type];
@@ -1776,6 +1851,64 @@ function figPose(html, pose, lx) {
     + (pose.r ? `<g transform="rotate(${pose.r} 73.6 21.8)"><g clip-path="url(#${lx}pr)">${html}</g></g>` : "")
     + (pose.l ? `<g transform="rotate(${pose.l} 26.4 21.8)"><g clip-path="url(#${lx}pl)">${html}</g></g>` : "");
 }
+/* Foto-Holzfigur (0.38, Entwurf): KI-Foto einer Gliederpuppe (Damen/Herren), darauf die Katalogbilder wie bei einer Anziehpuppe.
+   Maße aus werkzeuge/katalog/figur.py (Pixel der 832×1248-Figur). Bei langen Ärmeln: Figur ohne Arme, Hände am Ärmelende.
+   Nur wenn alle Kleidungsteile ein Katalogbild haben, sonst bleibt die gezeichnete Figur. Schuhe, Accessoires, Taschen zeigt sie (noch) nicht. */
+const PFIG = {"fig":{"herren":{"w":832,"h":1248,"handl":[50,135,19.5],"handr":[50,135,29.5],"kopf":[360,82,112,180]},"damen":{"w":832,"h":1248,"handl":[44,118,14.5],"handr":[45,119,28.5],"kopf":[364,79,105,183]}},"place":{"Hemd":{"box":[186.2,231.4,457.6,457.6],"cuffs":[[272.5,668.0],[557.0,668.0]]},"Bluse":{"box":[191.7,231.6,445.6,445.6],"cuffs":[[266.0,667.1],[562.6,668.0]]},"Longsleeve":{"box":[195.3,237.8,438.4,438.4],"cuffs":[[267.0,668.0],[562.5,668.0]]},"Blazer":{"box":[170.5,225.8,489.0,489.0],"cuffs":[[278.0,668.0],[550.0,668.0]],"v":[[374.2,240.1],[452.7,240.1],[451.7,256.4],[443.5,307.3],[417.0,441.8],[409.9,441.8],[380.4,307.3],[374.2,256.4]]},"Mantel":{"box":[93.8,223.3,641.0,641.0],"cuffs":[[278.8,668.0],[548.5,668.0]],"v":[[379.6,239.3],[451.7,239.3],[449.0,263.4],[435.7,303.4],[414.3,370.2],[407.6,370.2],[387.6,316.8],[378.2,263.4]]},"Pullover":{"box":[196.3,238.7,437.5,437.5],"cuffs":[[279.2,668.0],[549.0,668.0]]},"Sweatshirt":{"box":[195.3,237.8,438.4,438.4],"cuffs":[[265.7,668.0],[562.5,668.0]]},"Strickjacke":{"box":[195.3,237.8,438.4,438.4],"cuffs":[[269.3,668.0],[559.3,668.0]]},"Hoodie":{"box":[124.1,98.2,580.7,580.7],"cuffs":[[265.0,668.0],[562.6,668.0]]},"Zip-Hoodie":{"box":[124.7,98.2,580.7,580.7],"cuffs":[[267.4,668.0],[562.6,668.0]]},"T-Shirt":{"box":[185.3,240.3,459.3,459.3]},"Funktionsshirt":{"box":[194.8,240.7,440.4,440.4]},"Polo":{"box":[188.1,228.4,453.8,453.8]},"Top":{"box":[217.5,257.4,395.0,395.0]},"Sport-BH":{"box":[299.3,260.1,231.4,231.4]},"Chino":{"box":[140.3,486.0,548.3,637.6]},"Jeans":{"box":[147.8,487.4,534.4,636.2]},"Stoffhose":{"box":[147.2,487.4,534.4,636.2]},"Rock":{"box":[215.0,488.5,399.1,399.1]},"Sneaker":{"box":[292.9,1015.5,244.1,244.1]},"Halbschuhe":{"box":[292.9,1014.9,244.1,244.1]},"Sandalen":{"box":[292.4,982.3,244.7,244.7]},"Stiefel":{"box":[311.1,1010.4,207.3,207.3]},"Stiefeletten":{"box":[293.8,962.1,241.9,241.9]},"Skijacke":{"box":[155.4,158.6,519.1,519.1],"cuffs":[[260.3,668.0],[569.7,668.0]]},"Regenjacke":{"box":[162.4,173.4,504.1,504.1],"cuffs":[[272.7,668.0],[556.2,668.0]]},"Weste":{"box":[197.2,228.7,435.7,435.7]},"Anzug":{"box":[-38.6,218.9,907.2,907.2],"v":[[373.4,237.8],[452.8,237.8],[449.0,275.6],[433.9,351.2],[415.0,474.0],[407.4,474.0],[388.5,351.2],[375.3,275.6]]},"Hosenanzug":{"box":[-38.6,218.9,907.2,907.2],"v":[[375.3,237.8],[426.3,237.8],[456.6,294.5],[430.1,389.0],[416.9,440.0],[409.3,440.0],[388.5,332.3],[375.3,275.6]]},"Smoking":{"box":[5.9,218.9,816.5,907.2],"v":[[371.6,237.8],[455.0,237.8],[451.6,294.5],[431.2,407.9],[415.9,515.6],[410.7,515.6],[393.7,407.9],[375.0,294.5]]},"Kost\u00fcm":{"box":[101.6,223.6,626.9,626.9],"v":[[381.1,236.7],[443.8,236.7],[449.0,262.8],[435.9,328.1],[417.7,413.0],[412.4,413.0],[394.2,328.1],[382.4,262.8]]},"Bikini":{"box":[273.3,262.7,283.5,283.5]},"Jogginghose":{"box":[130.7,486.0,567.4,637.6]},"Skihose":{"box":[111.5,486.0,605.7,637.6]},"Leggings":{"box":[105.8,487.4,617.1,636.2]},"Radlerhose":{"box":[236.3,492.0,357.4,357.4]},"Shorts":{"box":[269.7,492.6,289.9,289.9]},"Sommerkleid":{"box":[108.2,237.8,612.4,612.4]},"Maxikleid":{"box":[-22.4,231.6,872.9,872.9]},"Etuikleid":{"box":[112.9,245.9,604.1,604.1]},"Abendkleid":{"box":[-25.0,231.5,878.1,878.1]},"Strickkleid":{"box":[104.6,234.4,619.4,619.4],"cuffs":[[276.9,668.0],[550.8,668.0]]},"Blusenkleid":{"box":[107.5,229.7,615.1,615.1],"cuffs":[[278.5,668.0],[550.0,668.0]]},"Jumpsuit":{"box":[-32.3,233.1,892.8,892.8]},"Jacke":{"box":[190.0,226.5,449.9,449.9],"cuffs":[[265.5,668.0],[564.0,668.0]]},"Zip-Jacke":{"box":[189.6,226.5,449.9,449.9],"cuffs":[[265.0,668.0],[563.1,668.0]]},"Daunenjacke":{"box":[188.0,223.5,453.0,453.0],"cuffs":[[271.1,668.0],[558.0,668.0]]},"Lederjacke":{"box":[190.0,226.5,449.9,449.9],"cuffs":[[264.6,667.1],[565.4,668.0]]},"Parka":{"box":[114.0,171.1,600.8,600.8],"cuffs":[[260.0,668.0],[566.8,668.0]]}}};
+const PF_LONG = new Set(["Hemd", "Bluse", "Longsleeve", "Blazer", "Mantel", "Pullover", "Sweatshirt", "Strickjacke", "Hoodie", "Zip-Hoodie", "Strickkleid", "Blusenkleid", "Jacke", "Zip-Jacke", "Parka", "Lederjacke", "Daunenjacke"]);
+const PF_OPEN = new Set(["Strickjacke", "Zip-Hoodie"]); // offene Oberteile liegen über einem zweiten Oberteil
+const PF_HOOD = new Set(["Hoodie", "Zip-Hoodie"]); // Kapuze liegt flach im Nacken: Teil über der Schulter wird abgeschnitten
+const PF_PANTS = new Set(["Jeans", "Chino", "Stoffhose", "Jogginghose", "Leggings", "Skihose", "Jumpsuit", "Anzug", "Hosenanzug", "Smoking"]); // lange Hosen: Holzbeine darunter ausblenden
+const PF_HOOD_Y = 252;
+const PF_ORDER = { shoes: 0, bottom: 1, top: 2, dress: 2, swim: 2, suit: 2.5, jacket: 3 };
+/* Dede 14.12.: Variante B = Kleidung wie getragen, aber ohne Holzpuppe (wie im Online-Shop). Zurück zur Puppe: PF_PUPPE = true */
+const PF_PUPPE = false, PF_Y0 = PF_PUPPE ? 0 : 90;
+function pfigSex() {
+  const c = closet(); if (c === "herren" || c === "damen") return c;
+  return ["mittel", "lang", "zopf", "dutt"].includes(avatar().hair) ? "damen" : "herren";
+}
+function pfigCan(list) {
+  const wear = list.filter(i => i && ["top", "bottom", "dress", "suit", "jacket", "swim"].includes(i.cat));
+  return wear.some(i => ["top", "bottom", "dress", "suit", "swim"].includes(i.cat)) && wear.every(i => PF_ORDER[i.cat] && PFIG.place[i.type] && katalogArt(i));
+}
+function pfShoe(list) { // Schuhe nur ohne Puppe und nur mit Katalogbild
+  // nur unter langen Hosen: bei Rock oder Kleid würden sie ohne Beine weit unten schweben
+  if (PF_PUPPE || !list.some(i => PF_PANTS.has(i.type))) return null;
+  return list.find(i => i.cat === "shoes" && PFIG.place[i.type] && katalogArt(i));
+}
+function pfLayer(i) { return PF_ORDER[i.cat] + (PF_OPEN.has(i.type) ? .5 : 0); }
+function pfigHtml(list, cls) {
+  const sex = pfigSex(), F = PFIG.fig[sex], W = F.w, H = F.h - PF_Y0;
+  // Weste ohne Ärmel: das Oberteil darunter bleibt ganz sichtbar
+  const jacket = list.find(i => i.cat === "jacket" && i.type !== "Weste" && PFIG.place[i.type]);
+  // Unter Blazer/Mantel sieht man das oberste Oberteil nur im V-Ausschnitt der Jacke
+  const suit = list.find(i => i.cat === "suit" && PFIG.place[i.type]); // Anzug/Kostüm bringt Hose bzw. Rock schon mit
+  const jk = jacket || suit, vj = jk && PFIG.place[jk.type].v;
+  const under = vj && list.filter(i => i.cat === "top" && PFIG.place[i.type]).sort((a, b) => pfLayer(b) - pfLayer(a))[0];
+  const shoe = pfShoe(list);
+  const wear = list.filter(i => i.cat !== "shoes" && PF_ORDER[i.cat] && PFIG.place[i.type] && (!((jacket || suit) && i.cat === "top") || i === under) && !(suit && i.cat === "bottom")).concat(shoe ? [shoe] : []).sort((a, b) => pfLayer(a) - pfLayer(b));
+  const outer = [...wear].reverse().find(i => PF_LONG.has(i.type));
+  const pct = (v, t) => (v / t * 100).toFixed(2) + "%";
+  const layer = it => {
+    const [x, y0, w, h] = PFIG.place[it.type].box, y = y0 - PF_Y0, u = `katalog/${KATALOG[it.type]}${it === jk && vj ? "-figur" : ""}.webp`;
+    let clip = PF_PUPPE && PF_HOOD.has(it.type) && PF_HOOD_Y > y0 ? `;clip-path:inset(${((PF_HOOD_Y - y) / h * 100).toFixed(2)}% 0 0 0)` : "";
+    if (it === under) clip = `;clip-path:polygon(${vj.map(([px, py]) => `${((px - x) / w * 100).toFixed(2)}% ${((py - y0) / h * 100).toFixed(2)}%`).join(",")})`;
+    return `<span class="pf-g" style="left:${pct(x, W)};top:${pct(y, H)};width:${pct(w, W)};height:${pct(h, H)}${clip}"><span class="kat-in" style="--kc:${COLOR_HEX[it.color]};--km:url(${u})"><img src="${u}" alt="" decoding="async"><img class="kat-hl" src="${u}" alt="" decoding="async"></span></span>`;
+  };
+  let hands = "";
+  if (PF_PUPPE && outer) PFIG.place[outer.type].cuffs.forEach(([cx, cy], k) => {
+    const s = k ? "r" : "l", [hw, hh, wx] = F["hand" + s];
+    hands += `<img class="pf-hand" src="katalog/figur-${sex}-hand-${s}.webp" alt="" style="left:${pct(cx - wx, W)};top:${pct(cy - 8, H)};width:${pct(hw, W)};height:${pct(hh, H)}">`;
+  });
+  if (PF_PUPPE) { // Kopf und Hals liegen immer oben: so verdeckt der Hals die Innenseite des Kragens
+    const [kx, ky, kw, kh] = F.kopf;
+    hands = `<img class="pf-hand" src="katalog/figur-${sex}-kopf.webp" alt="" style="left:${pct(kx, W)};top:${pct(ky, H)};width:${pct(kw, W)};height:${pct(kh, H)}">` + hands;
+  }
+  const names = list.filter(i => i.cat !== "jewelry").map(i => i.name).join(", ");
+  return `<div class="pfig${cls ? " " + cls : ""}" role="img" aria-label="Outfit: ${esc(names)}" style="aspect-ratio:${W}/${H}">${PF_PUPPE ? `<img class="pf-base" src="katalog/figur-${sex}${outer ? "-ohne-arme" : ""}${wear.some(i => PF_PANTS.has(i.type)) ? "-ohne-beine" : ""}.webp" alt="" decoding="async">` : ""}${wear.map(layer).join("")}${hands}</div>`;
+}
+// Gezeichnete oder Foto-Figur, je nachdem, was das Outfit hergibt
+function figureAny(list, cls, poseNo) { list = list.filter(Boolean); return pfigCan(list) ? pfigHtml(list, cls) : figureSvg(list, cls, poseNo); }
 function figureSvg(list, cls, poseNo) {
   list = list.filter(Boolean);
   const av = avatar(), skin = avOpt("skin", av.skin)[2], hairFill = avOpt("hairColor", av.hairColor)[2], k = avOpt("build", av.build)[2];
@@ -2157,7 +2290,7 @@ function viewSchrank() {
   const todayCard = `<section class="today" aria-label="Outfit für heute">
       <div class="today-top"><div><span class="eyebrow">Heute · ${dayName} · ${OCC[state.plan.days[tk]?.occ] || ""}</span><h2>${todayItems.length ? "Dein <em>Outfit</em>" : "Noch <em>nichts</em> geplant"}</h2></div><button class="link" data-act="tab" data-v="woche">Woche ›</button></div>
       ${wxStrip}
-      ${todayItems.length ? `${canFigure(todayItems) ? `<div class="look"><div class="look-fig">${figureSvg(todayItems)}</div><div class="look-list">${todayItems.map(it => `<button class="look-item${it.status !== "schrank" ? " warn" : ""}" data-act="open-item" data-v="${it.id}"><div class="thumb">${thumb(it)}</div><span>${esc(it.name)}</span></button>`).join("")}</div></div>`
+      ${todayItems.length ? `${canFigure(todayItems) ? `<div class="look"><div class="look-fig">${figureAny(todayItems)}</div><div class="look-list">${todayItems.map(it => `<button class="look-item${it.status !== "schrank" ? " warn" : ""}" data-act="open-item" data-v="${it.id}"><div class="thumb">${thumb(it)}</div><span>${esc(it.name)}</span></button>`).join("")}${karList("jacket").length >= 2 ? `<button class="look-more" data-act="kar-open" data-v="jacket">Jacken durchblättern ›</button>` : karList("top").length >= 2 ? `<button class="look-more" data-act="kar-open" data-v="top">Oberteile durchblättern ›</button>` : ""}</div></div>`
         : `<div class="outfit">${todayItems.map(it => `<button class="mini${it.status !== "schrank" ? " warn" : ""}" data-act="open-item" data-v="${it.id}"><div class="thumb">${thumb(it)}</div><span>${esc(it.name)}</span></button>`).join("")}</div>`}
       <div class="today-acts">${todayItems.every(wornAlready) ? '<button class="btn btn-inv" disabled>Getragen ✓</button>' : '<button class="btn btn-inv" data-act="worn-today">Heute getragen</button>'}<button class="btn btn-share" data-act="share-outfit" data-v="${tk}" aria-label="Outfit als Bild teilen" title="Als Bild teilen">${ICON_SHARE}</button></div>` : `<p class="note">Lass dir die Woche aus sauberen Teilen zusammenstellen.</p><button class="btn btn-inv btn-wide" data-act="tab" data-v="woche">Woche planen</button>`}
     </section>`;
@@ -2261,7 +2394,7 @@ function viewWoche() {
           ${minis ? `<button class="icon-btn share" data-act="share-outfit" data-v="${k}" aria-label="Outfit für ${name} als Bild teilen">${ICON_SHARE}</button>` : ""}
         </div>
       </div>
-      ${minis ? `<div class="outfit-row">${canFigure(items) ? `<div class="mini-fig">${figureSvg(items, "", di + 1)}</div>` : ""}<div class="outfit">${minis}</div></div>` : '<p class="note">Noch kein Outfit. Tippe ↻ oder plane die ganze Woche.</p>'}
+      ${minis ? `<div class="outfit-row">${canFigure(items) ? `<div class="mini-fig">${figureAny(items, "", di + 1)}</div>` : ""}<div class="outfit">${minis}</div></div>` : '<p class="note">Noch kein Outfit. Tippe ↻ oder plane die ganze Woche.</p>'}
       ${w && w.rain >= RAIN_UMB ? `<p class="rain-line umb">${ICON_UMB}Regenschirm mitnehmen</p>` : ""}
       ${d.note ? `<p class="note">${esc(d.note)}</p>` : ""}
       ${dirty.length ? `<p class="warn-line">${dirty.map(i => esc(i.name)).join(", ")}: ${dirty.length === 1 ? "ist" : "sind"} gerade nicht im Schrank.</p>` : ""}
@@ -3911,13 +4044,134 @@ async function drawThumb(x, it, X, Y, s) {
       x.save(); rr(x, X, Y, s, s, s * .22); x.clip(); x.drawImage(im, X + (s - w) / 2, Y + (s - h) / 2, w, h); x.restore(); return;
     } catch {}
   }
-  const g = await svgImage(garmentSvg(it), s, s);
+  const g = await svgImage(garmentSvg(it, true), s, s);
   if (g) x.drawImage(g, X + s * .1, Y + s * .1, s * .8, s * .8);
 }
 async function shareFonts() { try { await Promise.all([document.fonts.load('420 58px "Fraunces"'), document.fonts.load('italic 420 58px "Fraunces"'), document.fonts.load('600 26px "Geist"'), document.fonts.load('500 26px "Geist"')]); } catch {} }
 async function savePng(c, filename) {
   const blob = await new Promise(r => c.toBlob(b => r(b), "image/png"));
   try { await SB.downloads.save({ filename, data: blob }); } catch (err) { if (err?.code !== "declined") toast("Bild teilen hat nicht geklappt."); }
+}
+/* ---------- Karussell: Jacken oder Oberteile am heutigen Outfit durchblättern (0.38, Entwurf) ----------
+   Mitte: Figur im Outfit mit dem gewählten Teil. Rechts warten die nächsten Teile als Freisteller (Foto oder Zeichnung).
+   Ziehen, Pfeiltasten oder Antippen blättert; „Anziehen“ tauscht das Teil im heutigen Outfit. */
+let kar = null;
+var KAR_CATS = { jacket: ["Jacken", "Jacke", "Jacke"], top: ["Oberteile", "Oberteil", "Oberteil"] };
+function karList(cat) { return state.items.filter(i => i.cat === cat && i.status !== "eingelagert"); }
+function karBase(cat) {
+  const tk = todayKey(), today = (state.plan.days[tk]?.items || []).map(byId).filter(Boolean);
+  // Bei Oberteilen kommt die Jacke kurz aus, sonst sieht man das Oberteil nicht; beim Anziehen bleibt sie im Outfit
+  const keep = cat === "top" ? today.filter(i => i.cat === "jacket") : [];
+  let base = today.filter(i => i.cat !== cat && !keep.includes(i) && (cat !== "top" || i.cat !== "dress"));
+  const neutral = ["Schwarz", "Weiß", "Grau", "Navy", "Beige", "Denim"];
+  const pick = c => state.items.filter(i => i.cat === c && i.status === "schrank").sort((a, b) => neutral.includes(b.color) - neutral.includes(a.color))[0];
+  const dress = base.some(i => i.cat === "dress");
+  for (const c of cat === "jacket" ? ["top", "bottom", "shoes"] : ["bottom", "shoes"]) {
+    if (dress && (c === "top" || c === "bottom")) continue;
+    if (!base.some(i => i.cat === c)) { const p = pick(c); if (p) base.push(p); }
+  }
+  return { base, keep, cur: today.find(i => i.cat === cat) };
+}
+function karOpen(cat) {
+  const list = karList(cat); if (list.length < 2) { toast(`Für das Karussell brauchst du mindestens zwei ${KAR_CATS[cat][0]}.`); return; }
+  const { base, keep, cur } = karBase(cat);
+  const order = [...list].sort((a, b) => (b === cur) - (a === cur) || (b.status === "schrank") - (a.status === "schrank") || (b.wears || 0) - (a.wears || 0));
+  document.querySelector(".kar")?.remove();
+  const tk = todayKey(), dayName = DAYS.find(d => d[0] === tk)[1];
+  const el = document.createElement("div"); el.className = "kar"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", KAR_CATS[cat][0] + " durchblättern");
+  const tabs = Object.keys(KAR_CATS).filter(c => karList(c).length >= 2);
+  el.innerHTML = `<div class="kar-top"><div><span class="eyebrow">Heute · ${dayName}</span><h2>${KAR_CATS[cat][1]} <em>wählen</em></h2></div><button class="kar-x" data-act="kar-close" aria-label="Schließen">${ICON_X}</button></div>
+    ${tabs.length > 1 ? `<div class="kar-tabs">${tabs.map(c => `<button class="chip${c === cat ? " on" : ""}" data-act="kar-open" data-v="${c}" aria-pressed="${c === cat}">${KAR_CATS[c][0]} · ${karList(c).length}</button>`).join("")}</div>` : ""}
+    <div class="kar-stage" tabindex="0" aria-roledescription="Karussell">
+      <div class="kar-floor"></div>
+      <div class="kar-info" aria-live="polite"></div>
+      ${order.map((it, i) => `<div class="kar-slide" data-i="${i}"><div class="kar-fig">${canFigure([...base, it]) ? figureAny([...base, it]) : ""}</div><div class="kar-cut" data-i="${i}" aria-hidden="true">${thumb(it)}</div></div>`).join("")}
+      <div class="kar-dots">${order.map(() => "<i></i>").join("")}</div>
+      <div class="kar-hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7 3 12l5 5M16 7l5 5-5 5"/></svg>Ziehen zum Blättern</div>
+    </div>
+    <div class="kar-bar"><div class="thumb"></div><div class="txt"><b></b><span></span></div><button class="btn" data-act="kar-wear"></button></div>`;
+  document.body.append(el); document.documentElement.style.overflow = "hidden";
+  kar = { el, cat, order, base, keep, cur, pos: 0, shown: -1, anim: 0, stage: el.querySelector(".kar-stage"), slides: [...el.querySelectorAll(".kar-slide")] };
+  karLayout(); karBind(); kar.stage.focus({ preventScroll: true });
+}
+function karClose() { if (!kar) return; cancelAnimationFrame(kar.anim); window.removeEventListener("resize", kar.onResize); kar.el.remove(); kar = null; document.documentElement.style.overflow = ""; }
+function karLayout() {
+  const k = kar, W = k.stage.clientWidth, H = k.stage.clientHeight, n = k.order.length;
+  const fh = Math.min(H * .86, W * .56 * 1.94); // Figur höchstens halb so breit wie die Bühne, links bleibt Platz für den Namen
+  k.slides.forEach((s, i) => {
+    const d = i - k.pos, a = Math.abs(d), sg = Math.sign(d);
+    const fig = s.firstElementChild, cut = s.lastElementChild;
+    // Figur: gleitet zur Seite und blendet aus, sobald das nächste Teil in die Mitte kommt
+    fig.style.height = fh + "px";
+    fig.style.transform = `translate(calc(-50% + ${d * W * .55}px), calc(-50% + ${H * .04}px)) scale(${1 - Math.min(a, 1) * .08})`;
+    fig.style.opacity = d < 0 ? Math.max(0, 1 - a * 1.8) : Math.max(0, 1 - a / .4); // die neue Figur erscheint erst, wenn ihr Teil fast in der Mitte ist
+    fig.style.visibility = a > 1.2 ? "hidden" : "";
+    // Freisteller: rechts in einer Reihe, wächst zur Mitte hin und geht dort in die Figur über
+    const x = sg * W * (.37 * Math.min(a, 2.2) - .045 * Math.min(a, 2.2) ** 2) + (a > 2.2 ? sg * (a - 2.2) * W * .2 : 0);
+    const sc = 1 + .7 * Math.max(0, 1 - a);
+    let op = d > 0 ? Math.min(1, a / .4) : Math.min(1, a * 1.8);
+    if (d < 0) op *= Math.max(0, 1 + d * 1.25) * .35; // links steht der Name, frühere Teile nur angedeutet
+    if (a > 2.2) op *= Math.max(0, 1 - (a - 2.2) * 1.4);
+    cut.style.transform = `translate(calc(-50% + ${x}px), calc(-50% - ${fh * .12 * Math.max(0, 1 - a)}px)) scale(${sc})`;
+    cut.style.opacity = op; cut.style.visibility = op < .02 ? "hidden" : "";
+    cut.style.zIndex = d > 0 ? 1 : 0;
+  });
+  const idx = Math.max(0, Math.min(n - 1, Math.round(k.pos)));
+  if (idx !== k.shown) { k.shown = idx; karInfo(idx); }
+}
+function karInfo(i) {
+  const k = kar, it = k.order[i], info = k.el.querySelector(".kar-info"), bar = k.el.querySelector(".kar-bar"), btn = bar.querySelector(".btn");
+  const clean = it.status === "schrank", on = it === k.cur;
+  const meta1 = [it.type && it.type !== it.name ? it.type : "", it.color, it.brand].filter(Boolean).map(esc).join(" · ");
+  const meta2 = [(it.wears || 0) ? `${it.wears}× getragen` : "noch nie getragen", it.price > 0 ? euro(it.price / Math.max(1, it.wears || 0)) + " pro Tragen" : ""].filter(Boolean).join(" · ");
+  info.classList.add("fade");
+  clearTimeout(k.infoT);
+  k.infoT = setTimeout(() => {
+    info.innerHTML = `<span class="eyebrow">${i + 1} von ${k.order.length} ${KAR_CATS[k.cat][0]}</span><b>${esc(it.name)}</b><span class="m">${meta1}</span><span class="m">${meta2}</span>${clean ? "" : pill(it.status)}`;
+    info.classList.remove("fade");
+  }, 90);
+  bar.querySelector(".thumb").innerHTML = thumb(it);
+  bar.querySelector("b").textContent = it.name;
+  bar.querySelector(".txt span").textContent = [it.color, it.size ? "Gr. " + it.size : "", STATUS[it.status]?.label].filter(Boolean).join(" · ");
+  btn.disabled = !clean || on; btn.textContent = on ? "Trägst du heute" : clean ? "Anziehen" : STATUS[it.status]?.short || "Nicht da";
+  k.el.querySelectorAll(".kar-dots i").forEach((d, j) => d.classList.toggle("on", j === i));
+}
+function karGo(target, from) {
+  const k = kar; if (!k) return; cancelAnimationFrame(k.anim);
+  const n = k.order.length; target = Math.max(0, Math.min(n - 1, target));
+  const p0 = from ?? k.pos, t0 = performance.now(), dur = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 1 : 420 + 120 * Math.min(2, Math.abs(target - p0));
+  const step = t => { if (!kar) return; const u = Math.min(1, (t - t0) / dur), e = 1 - (1 - u) ** 3; k.pos = p0 + (target - p0) * e; karLayout(); if (u < 1) k.anim = requestAnimationFrame(step); };
+  k.anim = requestAnimationFrame(step);
+}
+function karBind() {
+  const k = kar, st = k.stage, n = k.order.length;
+  let x0 = 0, p0 = 0, lastX = 0, lastT = 0, v = 0, down = false, moved = false;
+  st.addEventListener("pointerdown", e => { if (e.button) return; down = true; moved = false; cancelAnimationFrame(k.anim); x0 = lastX = e.clientX; lastT = performance.now(); p0 = k.pos; v = 0; st.setPointerCapture(e.pointerId); st.classList.add("drag"); });
+  st.addEventListener("pointermove", e => {
+    if (!down) return; const W = st.clientWidth * .36, dx = e.clientX - x0; if (Math.abs(dx) > 6) moved = true;
+    let p = p0 - dx / W; if (p < 0) p = p / 3; if (p > n - 1) p = n - 1 + (p - n + 1) / 3; // Gummiband am Rand
+    const t = performance.now(); if (t > lastT) v = .8 * ((lastX - e.clientX) / W / (t - lastT)) + .2 * v; lastX = e.clientX; lastT = t;
+    k.pos = p; karLayout();
+  });
+  const up = e => {
+    if (!down) return; down = false; st.classList.remove("drag");
+    if (!moved) { const c = e.target.closest?.(".kar-cut"); if (c) karGo(Number(c.dataset.i)); else karGo(Math.round(k.pos)); return; }
+    karGo(Math.round(k.pos + Math.max(-1.5, Math.min(1.5, v * 220))));
+  };
+  st.addEventListener("pointerup", up); st.addEventListener("pointercancel", up);
+  k.el.addEventListener("keydown", e => {
+    if (e.key === "ArrowRight") { e.preventDefault(); karGo(Math.round(k.pos) + 1); }
+    else if (e.key === "ArrowLeft") { e.preventDefault(); karGo(Math.round(k.pos) - 1); }
+    else if (e.key === "Escape") karClose();
+  });
+  k.onResize = () => kar && karLayout(); window.addEventListener("resize", k.onResize);
+}
+async function karWear() {
+  const k = kar; if (!k) return; const it = k.order[k.shown]; if (!it || it.status !== "schrank") return;
+  const tk = todayKey(), day = state.plan.days[tk];
+  day.items = [...k.base, it, ...k.keep].map(i => i.id);
+  await savePlan(); karClose(); render();
+  toast(`${KAR_CATS[k.cat][2]} getauscht: heute ${it.name}.`);
 }
 async function shareOutfit(k) {
   const items = (state.plan.days[k]?.items || []).map(byId).filter(Boolean);
@@ -4361,6 +4615,9 @@ document.addEventListener("click", async e => {
     case "value-sell": closeSheet(); state.tab = "verkaufen"; render(); requestAnimationFrame(() => { const h = [...document.querySelectorAll("#view .h3")].find(x => /Lange nicht getragen/.test(x.textContent)); if (h) window.scrollTo({ top: Math.max(0, h.getBoundingClientRect().top + window.scrollY - 80) }); else window.scrollTo({ top: 0 }); }); break;
     case "review-plan": closeSheet(); state.tab = "woche"; render(); window.scrollTo({ top: 0 }); break;
     case "review-share": shareReview(); break;
+    case "kar-open": karOpen(el.dataset.v); break;
+    case "kar-close": karClose(); break;
+    case "kar-wear": karWear(); break;
     case "share-outfit": shareOutfit(el.dataset.v); break;
     case "csv-open": csvSheet(); sheet.scrollTop = 0; break;
     case "type-open": typeSheet(); sheet.scrollTop = 0; break;
