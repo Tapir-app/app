@@ -14,9 +14,9 @@ NAMES = {"01-t-shirt":"T-Shirt","02-hemd":"Hemd","03-bluse":"Bluse","05-jeans":"
          "58-muetze":"Mütze","59-cap":"Cap","60-hut":"Hut","61-handschuhe":"Handschuhe","62-strumpfhose":"Strumpfhose","63-krawatte":"Krawatte","64-haarschmuck":"Haarschmuck","65-regenschirm":"Regenschirm",
          "66-tasche":"Tasche","67-rucksack":"Rucksack","68-sporttasche":"Sporttasche","69-reisetasche":"Reisetasche",
          "70-koffer":"Koffer","71-armband":"Armband","72-kette":"Kette","73-ohrringe":"Ohrringe","74-ring":"Ring","75-uhr":"Uhr","76-brosche":"Brosche","77-fusskettchen":"Fußkettchen"}
-HOLES = {"64-haarschmuck", "66-tasche", "68-sporttasche", "69-reisetasche", "70-koffer", "75-uhr"}
+HOLES = {"64-haarschmuck", "66-tasche", "68-sporttasche", "69-reisetasche", "70-koffer"}
 CUT = {"41-halbschuhe": 374}  # dunkler Kontaktschatten unter der Sohle: ab dieser Zeile (im 480er-Bild) weg
-SHADOW = {"41-halbschuhe": 199, "42-stiefel": 212}  # weicher Bodenschatten: strengere Schwelle
+SHADOW = {"75-uhr": 241, "41-halbschuhe": 199, "42-stiefel": 212}  # weicher Bodenschatten: strengere Schwelle
 def mask_white(L, t=228):
     mk = Image.fromarray(((L < t)*255).astype(np.uint8)).filter(ImageFilter.MinFilter(5)).filter(ImageFilter.MaxFilter(5))
     ImageDraw.floodfill(mk, (0,0), 128)
@@ -49,9 +49,9 @@ def biggest(m):
     k = np.asarray(Image.fromarray((k*255).astype(np.uint8)).filter(ImageFilter.MaxFilter(9))) > 0
     return m & k
 # Schmuck: feine Ketten und Löcher (Ring, Creolen) bleiben erhalten – kein Schrumpfen, kein Füllen, auch kleine Teile behalten
-JEWEL = {"44-sandalen", "71-armband", "72-kette", "73-ohrringe", "74-ring", "77-fusskettchen"}
-def mask_jewel(L):
-    m = Image.fromarray(((L < 236)*255).astype(np.uint8)).filter(ImageFilter.MedianFilter(3))
+JEWEL = {"44-sandalen", "71-armband", "72-kette", "73-ohrringe", "74-ring", "76-brosche", "77-fusskettchen"}
+def mask_jewel(L, t=236):
+    m = Image.fromarray(((L < t)*255).astype(np.uint8)).filter(ImageFilter.MedianFilter(3))
     # Glanzstellen schließen (sonst Löcher im Metall), große Öffnungen wie die Ringmitte bleiben
     m = m.filter(ImageFilter.MaxFilter(15)).filter(ImageFilter.MinFilter(15))
     return np.asarray(m) > 0
@@ -77,8 +77,8 @@ for f in sorted(glob.glob(os.path.join(src, "*.jpg"))):
     key = os.path.basename(f)[:-4]
     if key not in NAMES: continue
     L = np.asarray(Image.open(f).convert("L"))
-    if key in JEWEL: m = mask_jewel(L)
-    elif key in HOLES: m = open_holes(biggest(mask_plane(L) if L[5,5] < 245 else mask_white(L)), L)
+    if key in JEWEL: m = mask_jewel(L, {"76-brosche": 247}.get(key, 236))
+    elif key in HOLES: m = open_holes(biggest(mask_plane(L) if L[5,5] < 245 else mask_white(L, SHADOW.get(key, 228))), L)
     else: m = biggest(mask_plane(L, -14 - (228 - SHADOW.get(key, 228))) if L[5,5] < 245 else mask_white(L, SHADOW.get(key, 228)))
     alpha = Image.fromarray((m*255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.0))
     med = float(np.median(L[m]))
