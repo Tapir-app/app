@@ -55,7 +55,7 @@ RULES = {"Hemd": (240, "arm"), "Bluse": (240, "arm"), "Longsleeve": (246, "arm")
          "Pullover": (246, "arm"), "Sweatshirt": (246, "arm"), "Strickjacke": (246, "arm"),
          "Hoodie": (270, "sharm"), "Zip-Hoodie": (270, "sharm"),
          "T-Shirt": (248, ("body", 200)), "Funktionsshirt": (248, ("body", 200)), "Polo": (236, ("body", 208)),
-         "Top": (264, ("body", 172)), "Sport-BH": (264, ("w", 214)), "Chino": (498, ("h", 615, .86)), "Jeans": (498, ("h", 615, .84)), "Stoffhose": (498, ("h", 615, .84)), "Rock": (496, ("h", 385, 1))}
+         "Top": (264, ("body", 172)), "Sport-BH": (264, ("w", 214)), "Chino": (498, ("h", 615, .86)), "Jeans": (498, ("h", 615, .84)), "Stoffhose": (498, ("h", 615, .84)), "Rock": (496, ("h", 385, 1)), "Sneaker": (1072, ("w", 236))}
 FILES = {t: t.lower() for t in RULES}
 # Jacken: V-Ausschnitt (Futter hinten) im 480er-Bild. An der Figur wird er durchsichtig, darin sieht man das Oberteil
 VHOLE = {"Blazer": [(200,14),(277,14),(276,30),(268,80),(242,212),(235,212),(206,80),(200,30)],
