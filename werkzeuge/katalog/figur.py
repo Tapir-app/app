@@ -52,7 +52,7 @@ for key, fn in (("herren", "figur-herren-gerade.jpg"), ("damen", "figur-damen-ge
 # Kleidung: Lage auf der Figur (Pixel der 832×1248-Figur)
 WRIST = 668
 RULES = {"Hemd": (240, "arm"), "Bluse": (240, "arm"), "Longsleeve": (246, "arm"), "Blazer": (234, "arm"), "Mantel": (234, "arm"),
-         "Pullover": (246, "arm"), "Sweatshirt": (246, "arm"), "Strickjacke": (246, "arm"),
+         "Pullover": (246, "arm"), "Rollkragenpullover": (246, "arm"), "Sweatshirt": (246, "arm"), "Strickjacke": (246, "arm"),
          "Hoodie": (270, "sharm"), "Zip-Hoodie": (270, "sharm"),
          "T-Shirt": (248, ("body", 200)), "Funktionsshirt": (248, ("body", 200)), "Polo": (236, ("body", 208)),
          "Top": (264, ("body", 172)), "Sport-BH": (264, ("w", 214)), "Chino": (498, ("h", 615, .86)), "Jeans": (498, ("h", 615, .84)), "Stoffhose": (498, ("h", 615, .84)), "Rock": (496, ("h", 385, 1)), "Sneaker": (0, ("foot", 236)), "Halbschuhe": (0, ("foot", 236)), "Sandalen": (0, ("foot", 236)),
