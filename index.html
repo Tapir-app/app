@@ -256,7 +256,7 @@ a.btn { text-decoration: none; }
 .thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .thumb .pill { position: absolute; left: 8px; top: 8px; }
 .garment.kat { position: relative; display: block; width: 74%; height: 74%; filter: drop-shadow(0 6px 9px rgba(0, 0, 0, .10)); }
-.kat-in { position: absolute; inset: 0; isolation: isolate; background: var(--kc); -webkit-mask: var(--km) center / contain no-repeat; mask: var(--km) center / contain no-repeat; }
+.kat-in { position: absolute; inset: 0; isolation: isolate; background: var(--kc); background-image: var(--kp, none); background-size: var(--ks, auto); background-position: center top; -webkit-mask: var(--km) center / contain no-repeat; mask: var(--km) center / contain no-repeat; }
 .kat-in img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; border-radius: 0; filter: none; }
 .kat-in img.kat-hl { mix-blend-mode: screen; opacity: .07; }
 .look-item .thumb .garment.kat, .kar-bar .thumb .garment.kat { width: 86%; height: 86%; }
@@ -1582,7 +1582,7 @@ function patternDef(it, base) {
 }
 /* Katalogbilder (0.38, Entwurf): KI-Fotos in Hellgrau, freigestellt (katalog/*.webp, Werkzeug werkzeuge/katalog/freistellen.py).
    Die App färbt sie per CSS um: Farbfläche in Form des Teils (mask), darüber das Graubild mit „multiply“, ein Hauch „screen“ für Details bei dunklen Farben.
-   Gemusterte Teile und Arten ohne Bild bleiben Zeichnungen. */
+   Muster liegen als Kachel (katPattern) über dem Foto. Nur Arten ohne Bild bleiben Zeichnungen. */
 const KATALOG = { "T-Shirt": "t-shirt", "Longsleeve": "longsleeve", "Hemd": "hemd", "Bluse": "bluse", "Jeans": "jeans", "Stoffhose": "stoffhose", "Rock": "rock", "Blazer": "blazer", "Mantel": "mantel",
   "Pullover": "pullover", "Sweatshirt": "sweatshirt", "Strickjacke": "strickjacke", "Hoodie": "hoodie", "Zip-Hoodie": "zip-hoodie", "Polo": "polo",
   "Funktionsshirt": "funktionsshirt", "Top": "top", "Sport-BH": "sport-bh", "Chino": "chino", "Sneaker": "sneaker",
@@ -1594,12 +1594,32 @@ const KATALOG = { "T-Shirt": "t-shirt", "Longsleeve": "longsleeve", "Hemd": "hem
   "Badeanzug": "badeanzug", "Badehose": "badehose", "Badeshorts": "badeshorts", "Sonnenbrille": "sonnenbrille", "Gürtel": "guertel", "Schal": "schal",
   "Mütze": "muetze", "Cap": "cap", "Hut": "hut", "Handschuhe": "handschuhe", "Strumpfhose": "strumpfhose", "Krawatte": "krawatte", "Haarschmuck": "haarschmuck", "Regenschirm": "regenschirm",
   "Tasche": "tasche", "Rucksack": "rucksack", "Sporttasche": "sporttasche", "Reisetasche": "reisetasche" };
+/* Muster als Kachel über dem umgefärbten Foto (gleiche Maske, Falten bleiben durch „multiply“ sichtbar) */
+function katPattern(it) {
+  const p = it.pattern;
+  if (!PATTERNS[p] || !PATTERN_CATS.has(it.cat)) return "";
+  const c2 = encodeURIComponent(COLOR_HEX[color2Of(it)] || "#ffffff");
+  let w = 12, h = 12, body = "", size = "11%";
+  if (p === "streifen") {
+    if (STRIPE_VERTICAL.has(it.type)) { w = 6.4; h = 10; body = `<rect width='2.6' height='10' fill='${c2}'/>`; size = "4.5%"; }
+    else { w = 10; h = 6.4; body = `<rect width='10' height='2.6' fill='${c2}'/>`; size = "7%"; }
+  } else if (p === "karo") { body = `<rect width='12' height='5' fill='${c2}' fill-opacity='.5'/><rect width='5' height='12' fill='${c2}' fill-opacity='.5'/><path d='M0 8.5H12M8.5 0V12' stroke='${c2}' stroke-opacity='.55' stroke-width='.6' fill='none'/>`; size = "12%"; }
+  else if (p === "punkte") { w = h = 9; body = `<circle cx='2.25' cy='2.25' r='1.55' fill='${c2}'/><circle cx='6.75' cy='6.75' r='1.55' fill='${c2}'/>`; size = "7%"; }
+  else {
+    w = h = 16; size = "13%";
+    const fl = (x, y) => [0, 72, 144, 216, 288].map(a => `<circle cx='${(x + 1.9 * Math.cos(a * Math.PI / 180)).toFixed(2)}' cy='${(y + 1.9 * Math.sin(a * Math.PI / 180)).toFixed(2)}' r='1.45' fill='${c2}'/>`).join("")
+      + `<circle cx='${x}' cy='${y}' r='1' fill='%23000' fill-opacity='.28'/>`;
+    body = fl(4, 4) + fl(12, 12);
+  }
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='${w}' height='${h}'>${body}</svg>`;
+  return `;--kp:url(&quot;data:image/svg+xml,${svg.replace(/</g, "%3C").replace(/>/g, "%3E").replace(/#/g, "%23")}&quot;);--ks:${size} auto`;
+}
+function katStyle(it, u) { return `--kc:${COLOR_HEX[it.color] || "#9b9ea6"};--km:url(${u})${katPattern(it)}`; }
 function katalogArt(it) {
-  const f = KATALOG[it.type], c = COLOR_HEX[it.color];
-  if (!f || !c || (PATTERNS[it.pattern] && PATTERN_CATS.has(it.cat))) return "";
-  if (it.type === "Pullover" && it.neck && it.neck !== "rund") return ""; // Rollkragen/V-Ausschnitt: Bild zeigt Rundhals
+  const f = KATALOG[it.type];
+  if (!f) return "";
   const u = `katalog/${f}.webp`;
-  return `<span class="garment kat" aria-hidden="true"><span class="kat-in" style="--kc:${c};--km:url(${u})"><img src="${u}" alt="" loading="lazy" decoding="async"><img class="kat-hl" src="${u}" alt="" loading="lazy" decoding="async"></span></span>`;
+  return `<span class="garment kat" aria-hidden="true"><span class="kat-in" style="${katStyle(it, u)}"><img src="${u}" alt="" loading="lazy" decoding="async"><img class="kat-hl" src="${u}" alt="" loading="lazy" decoding="async"></span></span>`;
 }
 function garmentSvg(it, drawnOnly) {
   if (!drawnOnly) { const k = katalogArt(it); if (k) return k; }
@@ -1861,7 +1881,7 @@ function pfigHtml(list, cls) {
     const [x, y0, w, h] = PFIG.place[it.type].box, y = y0 - PF_Y0, u = `katalog/${KATALOG[it.type]}${it === jk && vj ? "-figur" : ""}.webp`;
     let clip = PF_PUPPE && PF_HOOD.has(it.type) && PF_HOOD_Y > y0 ? `;clip-path:inset(${((PF_HOOD_Y - y) / h * 100).toFixed(2)}% 0 0 0)` : "";
     if (it === under) clip = `;clip-path:polygon(${vj.map(([px, py]) => `${((px - x) / w * 100).toFixed(2)}% ${((py - y0) / h * 100).toFixed(2)}%`).join(",")})`;
-    return `<span class="pf-g" style="left:${pct(x, W)};top:${pct(y, H)};width:${pct(w, W)};height:${pct(h, H)}${clip}"><span class="kat-in" style="--kc:${COLOR_HEX[it.color]};--km:url(${u})"><img src="${u}" alt="" decoding="async"><img class="kat-hl" src="${u}" alt="" decoding="async"></span></span>`;
+    return `<span class="pf-g" style="left:${pct(x, W)};top:${pct(y, H)};width:${pct(w, W)};height:${pct(h, H)}${clip}"><span class="kat-in" style="${katStyle(it, u)}"><img src="${u}" alt="" decoding="async"><img class="kat-hl" src="${u}" alt="" decoding="async"></span></span>`;
   };
   let hands = "";
   if (PF_PUPPE && outer) PFIG.place[outer.type].cuffs.forEach(([cx, cy], k) => {
