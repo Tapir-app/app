@@ -69,13 +69,13 @@
     --ink: #f1f1ec; --muted: #9c9c94; --faint: #66665f;
     --line: rgba(241, 241, 236, .08); --line-strong: rgba(241, 241, 236, .16);
     --accent: #bccb8a; --accent-ink: #151a08; --accent-soft: #262b18;
-    --inv-bg: #f1f1ec; --inv-fg: #141413; --inv-muted: rgba(20, 20, 19, .6); --inv-line: rgba(20, 20, 19, .12);
+    --inv-bg: #252a1b; --inv-fg: #f1f1ec; --inv-muted: rgba(241, 241, 236, .62); --inv-line: rgba(241, 241, 236, .14);
     --glass: rgba(28, 28, 27, .78); --scrim: rgba(0, 0, 0, .55); --danger: #ef8270;
     --st-schrank: #8cc79a; --st-waesche: #8bb8de; --st-reinigung: #c3a7e6; --st-verliehen: #e2b867;
     --st-schrank-soft: #1c2b20; --st-waesche-soft: #1a2633; --st-reinigung-soft: #282036; --st-verliehen-soft: #30261a;
     --st-eingelagert: #c9b79c; --st-eingelagert-soft: #2b2620;
     --st-koffer: #86c9c4; --st-koffer-soft: #182b2a;
-    --garment-stroke: rgba(255, 255, 255, .3); --inv-garment-stroke: rgba(0, 0, 0, .24);
+    --garment-stroke: rgba(255, 255, 255, .3); --inv-garment-stroke: rgba(255, 255, 255, .3);
     --fig-skin: #4b4b4f; --fig-frame: #d9d4ce;
     --shadow: 0 1px 2px rgba(0, 0, 0, .4); --shadow-float: 0 10px 40px rgba(0, 0, 0, .5);
     color-scheme: dark;
@@ -86,13 +86,13 @@
   --ink: #f1f1ec; --muted: #9c9c94; --faint: #66665f;
   --line: rgba(241, 241, 236, .08); --line-strong: rgba(241, 241, 236, .16);
   --accent: #bccb8a; --accent-ink: #151a08; --accent-soft: #262b18;
-  --inv-bg: #f1f1ec; --inv-fg: #141413; --inv-muted: rgba(20, 20, 19, .6); --inv-line: rgba(20, 20, 19, .12);
+  --inv-bg: #252a1b; --inv-fg: #f1f1ec; --inv-muted: rgba(241, 241, 236, .62); --inv-line: rgba(241, 241, 236, .14);
   --glass: rgba(28, 28, 27, .78); --scrim: rgba(0, 0, 0, .55); --danger: #ef8270;
   --st-schrank: #8cc79a; --st-waesche: #8bb8de; --st-reinigung: #c3a7e6; --st-verliehen: #e2b867;
   --st-schrank-soft: #1c2b20; --st-waesche-soft: #1a2633; --st-reinigung-soft: #282036; --st-verliehen-soft: #30261a;
     --st-eingelagert: #c9b79c; --st-eingelagert-soft: #2b2620;
     --st-koffer: #86c9c4; --st-koffer-soft: #182b2a;
-  --garment-stroke: rgba(255, 255, 255, .3); --inv-garment-stroke: rgba(0, 0, 0, .24);
+  --garment-stroke: rgba(255, 255, 255, .3); --inv-garment-stroke: rgba(255, 255, 255, .3);
   --fig-skin: #4b4b4f; --fig-frame: #d9d4ce;
   --shadow: 0 1px 2px rgba(0, 0, 0, .4); --shadow-float: 0 10px 40px rgba(0, 0, 0, .5);
   color-scheme: dark;
@@ -105,10 +105,16 @@
   :root[data-palette="zitrone"] { --bg: #fbf9ea; --surface: #fffffa; --surface-2: #f3f0d6; --surface-3: #ebe6c3; --accent: #6f5c0e; --accent-ink: #ffffff; --accent-soft: #f7f0b4; --inv-bg: #26241a; --inv-fg: #fbf9ea; --inv-muted: rgba(251, 249, 234, .64); --inv-line: rgba(251, 249, 234, .14); --glass: rgba(255, 255, 248, .8); }
 }
 @media (prefers-color-scheme: dark) {
-  :root[data-palette="bordeaux"] { --accent: #e7a6b4; --accent-ink: #2a0b12; --accent-soft: #34191f; }
-  :root[data-palette="babyblau"] { --accent: #a9cdf2; --accent-ink: #0c1b2b; --accent-soft: #172637; }
-  :root[data-palette="zitrone"] { --accent: #ece08a; --accent-ink: #1d1a06; --accent-soft: #2d2a14; }
+  :root[data-palette="bordeaux"] { --accent: #e7a6b4; --accent-ink: #2a0b12; --accent-soft: #34191f; --inv-bg: #3a1520; --inv-fg: #fbf1f2; --inv-muted: rgba(251, 241, 242, .66); --inv-line: rgba(251, 241, 242, .14); }
+  :root[data-palette="babyblau"] { --accent: #a9cdf2; --accent-ink: #0c1b2b; --accent-soft: #172637; --inv-bg: #16283d; --inv-fg: #f1f6fc; --inv-muted: rgba(241, 246, 252, .66); --inv-line: rgba(241, 246, 252, .14); }
+  :root[data-palette="zitrone"] { --accent: #ece08a; --accent-ink: #1d1a06; --accent-soft: #2d2a14; --inv-bg: #2c2913; --inv-fg: #fbf9ea; --inv-muted: rgba(251, 249, 234, .64); --inv-line: rgba(251, 249, 234, .14); }
 }
+.set-sec { font-family: var(--font-display); font-weight: 420; font-size: 22px; margin: 18px 0 -4px; padding-top: 16px; border-top: 1px solid var(--line); }
+.set-sec:first-of-type { border-top: 0; padding-top: 0; margin-top: 4px; }
+.set-more > summary { cursor: pointer; font-size: 13.5px; font-weight: 500; color: var(--muted); padding: 6px 0; list-style: none; }
+.set-more > summary::-webkit-details-marker { display: none; }
+.set-more > summary::before { content: "▸ "; }
+.set-more[open] > summary::before { content: "▾ "; }
 .palettes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 .pal { border: 0; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line-strong); border-radius: 16px; padding: 10px 4px 9px; display: flex; flex-direction: column; align-items: center; gap: 7px; font-size: 12px; font-weight: 600; color: var(--ink); }
 .pal[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--ink); }
@@ -168,6 +174,9 @@ svg { flex: none; }
 .btn svg { width: 17px; height: 17px; }
 .btn-primary { background: var(--ink); color: var(--bg); }
 .btn-accent { background: var(--accent); color: var(--accent-ink); }
+/* Dunkel: Akzent-Knopf gedämpft statt grell (rosa Fläche) */
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .btn-accent { background: var(--accent-soft); color: var(--accent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 35%, transparent); } }
+:root[data-theme="dark"] .btn-accent { background: var(--accent-soft); color: var(--accent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 35%, transparent); }
 .btn-ghost { background: var(--surface); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line-strong); }
 .btn-soft { background: var(--surface-2); color: var(--ink); }
 .btn-danger { background: transparent; color: var(--danger); min-height: 40px; font-weight: 500; font-size: 13.5px; }
@@ -330,7 +339,7 @@ a.btn { text-decoration: none; }
 .fig-body { fill: var(--fig-skin); }
 .today .fig-body, .day.is-today .fig-body { fill: rgb(150 150 150 / .45); fill: color-mix(in srgb, var(--inv-fg) 22%, var(--inv-bg)); }
 .look { display: flex; gap: 16px; align-items: center; }
-.look-fig { flex: none; width: 104px; }
+.look-fig { flex: none; width: 42%; max-width: 170px; }
 .look-list { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
 .look-item { display: flex; align-items: center; gap: 10px; background: none; border: 0; padding: 0; color: inherit; text-align: left; font: inherit; min-width: 0; }
 .look-item .thumb { width: 42px; flex: none; aspect-ratio: 1; border-radius: 11px; background: rgba(127, 127, 120, .16); }
@@ -379,6 +388,7 @@ a.btn { text-decoration: none; }
 .kar-bar .txt span { font-size: 12.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .kar-bar .btn { flex: none; min-height: 42px; padding: 9px 16px; background: var(--ink); color: var(--bg); }
 .kar-bar .btn[disabled] { background: var(--surface-2); color: var(--muted); opacity: 1; }
+.kar-bar .btn[disabled].is-on { background: var(--st-schrank-soft); color: var(--st-schrank); }
 @media (prefers-reduced-motion: reduce) { .kar { animation: none; } }
 .look-item.warn .thumb { box-shadow: inset 0 0 0 2px var(--st-waesche); }
 .mini-fig { flex: none; width: 60px; align-self: flex-start; }
@@ -713,6 +723,15 @@ img { max-width: 100%; }
 .cardlink b { display: block; font-size: 14.5px; font-weight: 600; }
 .cardlink span { font-size: 12.5px; color: var(--muted); }
 .cardlink svg { width: 18px; height: 18px; transform: rotate(-90deg); flex: none; color: var(--muted); }
+.shortcuts { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: -2px -20px; padding: 2px 20px; scroll-snap-type: x proximity; }
+.shortcuts::-webkit-scrollbar { display: none; }
+.shortcuts .cardlink { flex: none; width: auto; max-width: 210px; padding: 10px 14px; border-radius: 16px; scroll-snap-align: start; }
+.shortcuts .cardlink > div { min-width: 0; }
+.shortcuts .cardlink b { font-size: 13.5px; line-height: 1.2; white-space: nowrap; }
+.shortcuts .cardlink span { display: block; font-size: 12px; line-height: 1.3; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.shortcuts .cardlink svg { display: none; }
+.shortcuts .cardlink.is-new { background: var(--accent-soft); }
+.shortcuts .cardlink.is-new b::after { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); margin-left: 6px; vertical-align: 2px; }
 .link-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .link-row.n1 { grid-template-columns: minmax(0, 1fr); }
 .link-row.n3 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
@@ -2310,16 +2329,16 @@ function viewSchrank() {
   const gymLink = filtered || gymIds.length || !hasSport() ? "" : `<button class="cardlink" data-act="gym"><div><b>Sporttasche</b><span>fürs Training</span></div></button>`;
   return `<div class="stack" style="gap:22px">
     ${filtered ? "" : todayCard}
-    ${filtered ? "" : reviewCard()}
-    <div class="stats" role="group" aria-label="Filter nach Zustand">${stat("all", all.length, all.length === 1 ? "Teil" : "Teile")}${stat("schrank", clean, "Sauber")}${stat("waesche", laundry, "Wäsche")}${stat("forgotten", forgotten, "Lange her")}</div>
     ${quickbar}
     ${tripbar}
     ${gymbar}
     ${filtered ? "" : (() => { const cards = [
+      reviewCard(),
       kfN ? "" : `<button class="cardlink" data-act="trip"><div><b>Koffer packen</b><span>für die Reise</span></div></button>`,
       gymLink,
       `<button class="cardlink" data-act="stats" title="${esc(statsTeaser())}"><div><b>Schrankwert</b><span>${schrankwertShort()}</span></div></button>`].filter(Boolean);
-      return `<div class="link-row n${cards.length}">${cards.join("")}</div>`; })()}
+      return `<div class="shortcuts" role="group" aria-label="Mehr">${cards.join("")}</div>`; })()}
+    <div class="stats" role="group" aria-label="Filter nach Zustand">${stat("all", all.length, all.length === 1 ? "Teil" : "Teile")}${stat("schrank", clean, "Sauber")}${stat("waesche", laundry, "Wäsche")}${stat("forgotten", forgotten, "Lange her")}</div>
     ${state.fromTree ? crumb : `<div class="toolbar">
       <div class="chips" role="group" aria-label="Kategorie">${viewBtn}${catChips}${basicChip}</div>
       ${tree ? "" : typeChips}
@@ -2427,10 +2446,10 @@ function viewWaesche() {
   return `<div class="stack" style="gap:20px">
     <div><h2 class="section-h">Wäsche &amp; <em>Co.</em></h2><p class="sub">Was hier liegt, plant die Woche nicht ein.</p></div>
     <div class="carelabel"><div><div class="big">${w.length}</div><p class="sub">${w.length === 1 ? "Teil" : "Teile"} im Wäschekorb · ${r.length} in der Reinigung · ${l.length} verliehen${kf.length ? ` · ${kf.length} im Koffer` : ""}${st.length ? ` · ${st.length} eingelagert` : ""}</p></div><div class="sym">${STATUS_ICON.waesche}</div></div>
-    ${w.length ? `<button class="btn btn-primary btn-wide" data-act="laundry-done">Alles aus der Wäsche zurück (${w.length})</button>` : ""}
     ${r.length > 1 ? `<button class="btn btn-ghost btn-wide" data-act="cleaning-done">Alles aus der Reinigung abgeholt (${r.length})</button>` : ""}
     ${washPlanHtml(w)}
     ${sec("Wäschekorb", w, back, "Wäschekorb ist leer.")}
+    ${w.length > 1 ? `<button class="btn btn-ghost btn-wide" data-act="laundry-done" style="margin-top:-10px">Alles gewaschen, zurück in den Schrank (${w.length})</button>` : ""}
     ${sec("Reinigung", r, it => `<button class="btn btn-ghost" data-act="set-status" data-v="${it.id}" data-s="schrank">Abgeholt</button>`, "Nichts in der Reinigung.")}
     ${sec("Verliehen", l, it => `${isOverdue(it) ? `<button class="btn btn-ghost" data-act="lend-remind" data-v="${it.id}">Erinnern</button>` : ""}<button class="btn btn-ghost" data-act="set-status" data-v="${it.id}" data-s="schrank">Zurück</button>`, "Nichts verliehen.")}
     ${kf.length ? `<div style="display:flex;flex-direction:column;gap:8px"><h3 class="h3">Im Koffer <span class="n">${kf.length}${meta.trip?.dest ? " · " + esc(meta.trip.dest) : ""}${kfBag ? " · " + esc(kfBag.name) : ""}</span></h3><button class="btn btn-primary btn-wide" data-act="unpack">Auspacken</button><div class="list">${kf.map(it => row(it, `<button class="btn btn-ghost" data-act="set-status" data-v="${it.id}" data-s="schrank">Zurück</button>`)).join("")}</div></div>` : ""}
@@ -3823,11 +3842,13 @@ function settingsSheet(msg) {
     ${standalone ? "" : `<div class="set-group"><span class="eyebrow">Als App installieren</span>
       ${installEvt ? '<button class="btn btn-primary btn-wide" data-act="install">App installieren</button>' : ""}
       <p class="hint"><b>iPhone:</b> In Safari unten auf Teilen tippen, dann „Zum Home-Bildschirm“.<br><b>Android:</b> In Chrome oben rechts das Menü öffnen, dann „App installieren“.</p></div>`}
+    <h3 class="set-sec">Aussehen</h3>
     <div class="set-group"><span class="eyebrow">Farbe der App</span>
       <div class="palettes">${Object.entries(PALETTES).map(([k, v]) => `<button class="pal" data-act="palette" data-v="${k}" aria-pressed="${curPalette() === k}"><i style="background:linear-gradient(135deg, ${v.soft} 0 50%, ${v.accent} 50% 100%)"></i>${v.label}</button>`).join("")}</div></div>
     <div class="set-group"><span class="eyebrow">Deine Figur</span>
       <div class="av-head"><div class="av-mini">${figureSvg(avPreview())}</div><p class="hint">Die Figur zeigt dein Outfit. Holzton, Haare, Bart, Brille und Statur kannst du anpassen.</p></div>
       <button class="btn btn-ghost btn-wide" data-act="avatar">Figur anpassen</button></div>
+    <h3 class="set-sec">Alltag</h3>
     <div class="set-group"><span class="eyebrow">Wetter</span>
       <p class="hint">${meta.city ? `Die Woche wird nach dem Wetter in <b>${esc(meta.city.name)}</b> geplant.` : "Trag deinen Ort ein, dann plant die App die Woche nach der echten Vorhersage."}</p>
       <button class="btn btn-ghost btn-wide" data-act="wx-city">${meta.city ? "Ort ändern" : "Ort eintragen"}</button>
@@ -3835,7 +3856,8 @@ function settingsSheet(msg) {
     <div class="set-group"><span class="eyebrow">Erinnerungen</span>
       <p class="hint">${(() => { const n = meta.remind ? Object.values(remState()).filter(s => s.on).length : 0; return n ? `${n} Erinnerung${n > 1 ? "en" : ""} ausgewählt. Sie laufen über deinen Kalender.` : "Lass dich morgens fragen, was du anziehst, oder sonntags die Woche planen. Das läuft über deinen Kalender, ganz ohne Konto."; })()}</p>
       <button class="btn btn-ghost btn-wide" data-act="remind">Erinnerungen einrichten</button></div>
-    <div class="set-group"><span class="eyebrow">Deine Daten</span>
+    <h3 class="set-sec">Deine Daten</h3>
+    <div class="set-group"><span class="eyebrow">Sichern und umziehen</span>
       <p class="hint">Alles bleibt nur auf diesem Gerät. Nichts wird hochgeladen. Die Sicherung ist eine Datei mit allen Teilen, Fotos, Inseraten, dem Wochenplan und deinen Einstellungen. Damit ziehst du auf ein neues Handy um, und auch die spätere richtige App kann sie übernehmen.</p>
       <p class="hint"><b>Letzte Sicherung:</b> ${meta.lastBackupAt ? (daysSince(meta.lastBackupAt) === 0 ? "heute" : daysSince(meta.lastBackupAt) === 1 ? "gestern" : `vor ${daysSince(meta.lastBackupAt)} Tagen`) : "noch nie"}</p>
       <div class="set-row">
@@ -3848,13 +3870,14 @@ function settingsSheet(msg) {
         <button class="btn btn-ghost" data-act="csv-export">Als Liste speichern</button>
       </div>
       ${state.usingExamples && state.mode === "db" ? '<div class="set-row"><button class="btn btn-primary" data-act="adopt">Beispielschrank als Start übernehmen</button></div>' : ""}
+      <details class="set-more"${state.armedWipe ? " open" : ""}><summary>Beispielschrank, Einführung, alles löschen</summary>
       <div class="set-row">
         <button class="btn btn-soft" data-act="load-examples" data-v="damen">Beispielschrank Damen</button>
         <button class="btn btn-soft" data-act="load-examples" data-v="herren">Beispielschrank Herren</button>
         <button class="btn btn-soft" data-act="load-examples" data-v="alle">Beispielschrank Alle</button>
         <button class="btn btn-soft" data-act="onb-show">Einführung ansehen</button>
         <button class="btn btn-danger${state.armedWipe ? " armed" : ""}" data-act="wipe">${state.armedWipe ? "Wirklich alles löschen? Nochmal tippen" : "Alles löschen"}</button>
-      </div></div>
+      </div></details></div>
     ${kiOk() ? `<div class="set-group"><span class="eyebrow">Foto-Erkennung</span>
       <p class="hint">${NATIVE ? "Ist in der App enthalten. Beim Foto schlägt die App Art und Farbe vor, direkt auf dem Gerät und auch ohne Internet." : meta.kiLocal ? `Ist auf diesem Handy geladen (ca. ${KI_MB} MB). Beim Foto schlägt die App Art und Farbe vor, direkt auf dem Gerät und auch ohne Internet.` : `Beim Foto schlägt die App Art und Farbe vor, direkt auf dem Gerät. Dafür lädt sie beim ersten Mal einmalig ca. ${KI_MB} MB, am besten im WLAN.`} Deine Fotos verlassen das Handy dabei nie. Die Erkennung nutzt ein offenes Mode-Modell (Marqo-FashionSigLIP).</p>
       ${meta.kiLocal && !NATIVE ? `<button class="btn btn-ghost" data-act="ki-remove">Erkennung entfernen, Speicher frei machen</button>` : ""}</div>` : ""}
@@ -3862,6 +3885,7 @@ function settingsSheet(msg) {
       <p class="hint">Ohne Schlüssel arbeitet die App mit festen Regeln. Mit einem eigenen Claude-API-Schlüssel von console.anthropic.com erkennt sie Fotos, plant die Woche und schreibt Inserate. Jede Anfrage kostet dich ein paar Cent. Der Schlüssel bleibt auf diesem Gerät. Gib ihn nicht an Freunde weiter.</p>
       <input class="key-input" type="password" id="aiKeyInput" autocomplete="off" placeholder="sk-ant-…" value="${esc(key)}">
       <div class="set-row"><button class="btn btn-ghost" data-act="save-key">Schlüssel speichern</button>${key ? '<button class="btn btn-danger" data-act="clear-key">Schlüssel entfernen</button>' : ""}</div></div>` : ""}
+    <h3 class="set-sec">Über Tragfroh</h3>
     <div class="set-group"><span class="eyebrow">Feedback</span>
       <p class="hint">Was gefällt dir, was nervt, was fehlt? Jede Rückmeldung hilft.</p>
       <div class="set-row"><button class="btn btn-ghost" data-act="feedback">Feedback geben</button><button class="btn btn-ghost" data-act="invite">Freunde einladen</button></div></div>
@@ -4020,7 +4044,7 @@ function reviewCard() {
   const k = reviewKey();
   if (!k || meta.reviewSeen === k || state.items.length < 3) return "";
   const r = weekReview();
-  return `<button class="cardlink" data-act="review"><div><b>Dein Wochenrückblick</b><span>${r.worn.length ? `${r.worn.length} ${r.worn.length === 1 ? "Teil" : "Teile"} getragen${r.fav ? " · Liebling: " + esc(r.fav.name) : ""}` : "Was du diese Woche getragen hast"}</span></div>${ICON_CHEV}</button>`;
+  return `<button class="cardlink is-new" data-act="review"><div><b>Wochenrückblick</b><span>${r.worn.length ? `${r.worn.length} ${r.worn.length === 1 ? "Teil" : "Teile"} getragen${r.fav ? " · Liebling: " + esc(r.fav.name) : ""}` : "Was du diese Woche getragen hast"}</span></div>${ICON_CHEV}</button>`;
 }
 
 /* ---------- Bilder zum Teilen: SVG (Figur, Skizzen) mit festen hellen Farben auf ein Canvas bringen ---------- */
@@ -4136,7 +4160,7 @@ function karInfo(i) {
   bar.querySelector(".thumb").innerHTML = thumb(it);
   bar.querySelector("b").textContent = it.name;
   bar.querySelector(".txt span").textContent = [it.color, it.size ? "Gr. " + it.size : "", STATUS[it.status]?.label].filter(Boolean).join(" · ");
-  btn.disabled = !clean || on; btn.textContent = on ? "Trägst du heute" : clean ? "Anziehen" : STATUS[it.status]?.short || "Nicht da";
+  btn.disabled = !clean || on; btn.classList.toggle("is-on", !!on); btn.textContent = on ? "✓ Trägst du heute" : clean ? "Anziehen" : STATUS[it.status]?.short || "Nicht da";
   k.el.querySelectorAll(".kar-dots i").forEach((d, j) => d.classList.toggle("on", j === i));
 }
 function karGo(target, from) {
