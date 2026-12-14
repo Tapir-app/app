@@ -122,6 +122,15 @@ function makeSample() {
 /* ---------- give the viewer a file ---------- */
 const downloads = {
   async save({ filename, data }) {
+    // In der iPhone-/Android-App: Datei kurz ablegen und über das Teilen-Menü des Systems weitergeben
+    const P = window.Capacitor?.isNativePlatform?.() && window.Capacitor.Plugins;
+    if (P && P.Filesystem && P.Share) {
+      const b64 = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(",")[1]); r.onerror = rej; r.readAsDataURL(data); });
+      const { uri } = await P.Filesystem.writeFile({ path: filename, data: b64, directory: "CACHE" });
+      try { await P.Share.share({ title: filename, files: [uri] }); }
+      catch (e) { if (/cancel/i.test(String(e?.message || e))) throw { code: "declined" }; throw e; }
+      return;
+    }
     const file = new File([data], filename, { type: data.type || "application/octet-stream" });
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
       try { await navigator.share({ files: [file] }); return; }

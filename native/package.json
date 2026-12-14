@@ -1,0 +1,20 @@
+{
+  "name": "tragfroh-native",
+  "private": true,
+  "version": "0.37.0",
+  "description": "Tragfroh als iPhone- und Android-App (Capacitor-H\u00fclle um die Web-App)",
+  "scripts": {
+    "web": "node web.mjs",
+    "ios": "node web.mjs && npx cap sync ios && npx cap open ios"
+  },
+  "dependencies": {
+    "@capacitor/core": "^9.0.0",
+    "@capacitor/filesystem": "^9.0.0",
+    "@capacitor/ios": "^9.0.0",
+    "@capacitor/local-notifications": "^9.0.0",
+    "@capacitor/share": "^9.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.0.0"
+  }
+}

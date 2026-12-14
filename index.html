@@ -995,6 +995,41 @@ const state = {
 };
 let db = null, assets = null, sample = null, sampleImages = false, itemsCol = null, planRef = null;
 
+/* ---------- iPhone-/Android-App (Capacitor-Hülle, Ordner native/): echte Mitteilungen statt Kalenderdatei ---------- */
+const NATIVE = !!window.Capacitor?.isNativePlatform?.();
+const NP = NATIVE ? window.Capacitor.Plugins : {};
+const isApp = () => NATIVE || window.matchMedia("(display-mode: standalone)").matches || !!navigator.standalone;
+async function notifyAllowed() {
+  const LN = NP.LocalNotifications; if (!LN) return false;
+  let p = await LN.checkPermissions();
+  if (p.display === "prompt" || p.display === "prompt-with-rationale") p = await LN.requestPermissions();
+  return p.display === "granted";
+}
+// Wiederkehrende Erinnerungen: IDs 1000er = morning, 2000er = week, 3000er = wash (+ Wochentag 1–7, Sonntag = 1)
+async function remindNative(sel) {
+  const LN = NP.LocalNotifications;
+  if (!(await notifyAllowed())) throw { code: "denied" };
+  const old = (await LN.getPending()).notifications.filter(x => x.id < 5000);
+  if (old.length) await LN.cancel({ notifications: old.map(x => ({ id: x.id })) });
+  const codes = ["SU", "MO", "TU", "WE", "TH", "FR", "SA"], list = [];
+  Object.entries(sel).forEach(([k, s], i) => {
+    if (!s.on || !REMINDERS[k]) return;
+    const d = REMINDERS[k], [hour, minute] = s.time.split(":").map(Number);
+    for (const c of REM_DAYS.find(x => x[0] === s.days)[2].split(",")) {
+      const weekday = codes.indexOf(c) + 1;
+      list.push({ id: (i + 1) * 1000 + weekday, title: d.title.replace(/^Tragfroh: /, ""), body: d.text.replace(" in Tragfroh", ""), schedule: { on: { weekday, hour, minute }, allowWhileIdle: true } });
+    }
+  });
+  if (list.length) await LN.schedule({ notifications: list });
+  return list.length;
+}
+async function lendNative(it, day, title) {
+  if (!(await notifyAllowed())) throw { code: "denied" };
+  let h = 0; for (const ch of it.id) h = (h * 31 + ch.charCodeAt(0)) % 900000;
+  const at = new Date(day + "T09:00:00"); if (at < new Date()) at.setTime(Date.now() + 60000);
+  await NP.LocalNotifications.schedule({ notifications: [{ id: 5000 + h, title, body: "Erinnerung aus Tragfroh", schedule: { at, allowWhileIdle: true } }] });
+}
+
 /* ---------- contact (Dede trägt hier ein, wohin Feedback und Warteliste gehen) ---------- */
 const CONTACT = {
   email: "hallo@tragfroh.de", // Feedback und Warteliste gehen zusätzlich per E-Mail hierhin
@@ -2066,7 +2101,7 @@ function reminder() {
   const snoozed = meta.backupSnooze && now < Date.parse(meta.backupSnooze);
   const old = !meta.lastBackupAt || daysSince(meta.lastBackupAt) >= 7;
   if (state.items.length >= 3 && (meta.changes || 0) >= 5 && old && !snoozed) return "backup";
-  const app = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+  const app = isApp();
   if (!app && state.items.length >= 3 && (!meta.installHint || (meta.installHint !== "done" && now > Date.parse(meta.installHint)))) return "install";
   if (!meta.fbSent && (meta.days >= 3 || meta.opens >= 6) && (!meta.fbAsked || daysSince(meta.fbAsked) >= 10)) return "feedback";
   return null;
@@ -2669,7 +2704,7 @@ function itemSheet(id, fromTag) {
     <div class="field"><span class="lbl">Wo ist es gerade?</span><div class="status-grid">${opts}</div></div>
     ${it.status === "verliehen" ? `<div class="field"><span class="lbl">Verliehen</span>
       <div class="lend-grid"><input type="text" id="lendTo" maxlength="30" placeholder="An wen?" value="${esc(it.lentTo || "")}" aria-label="An wen verliehen"><input type="date" id="lendUntil" value="${esc(it.lentUntil || "")}" aria-label="Zurück bis"></div>
-      <div class="set-row"><button class="btn btn-ghost btn-sm" data-act="lend-ics" data-v="${it.id}">Rückgabe in Kalender</button><button class="btn btn-ghost btn-sm" data-act="lend-remind" data-v="${it.id}">Freundlich erinnern</button></div></div>` : ""}
+      <div class="set-row"><button class="btn btn-ghost btn-sm" data-act="lend-ics" data-v="${it.id}">${NATIVE ? "An Rückgabe erinnern" : "Rückgabe in Kalender"}</button><button class="btn btn-ghost btn-sm" data-act="lend-remind" data-v="${it.id}">Freundlich erinnern</button></div></div>` : ""}
     ${washEvery(it) ? `<div class="field"><span class="lbl">Waschen nach ca.</span>
       <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><div class="stepper"><button data-act="wash-every" data-v="${it.id}" data-d="-1" aria-label="Weniger">−</button><b>${washEvery(it)}</b><button data-act="wash-every" data-v="${it.id}" data-d="1" aria-label="Mehr">+</button></div><span class="hint">× Tragen · seit der letzten Wäsche ${it.sinceWash || 0}× getragen</span></div></div>` : ""}
     <details class="fb-more"${!(it.type || it.basic || it.unisex) || state.openDetails === it.id ? " open" : ""}><summary>Art, Muster, Stoff, Pflegeetikett und Stil ${it.type || it.basic || it.unisex || it.pattern || it.material?.length || it.care ? "ändern" : "ergänzen"}</summary>
@@ -3646,7 +3681,7 @@ let installEvt = null;
 window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvt = e; });
 function settingsSheet(msg) {
   const key = SB.aiKey(), showAi = !!key || !!meta.dev;
-  const standalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+  const standalone = isApp();
   openSheet(`<h2>Einstellungen</h2>
     ${msg ? `<div class="banner"><p>${esc(msg)}</p></div>` : ""}
     ${standalone ? "" : `<div class="set-group"><span class="eyebrow">Als App installieren</span>
@@ -3685,8 +3720,8 @@ function settingsSheet(msg) {
         <button class="btn btn-danger${state.armedWipe ? " armed" : ""}" data-act="wipe">${state.armedWipe ? "Wirklich alles löschen? Nochmal tippen" : "Alles löschen"}</button>
       </div></div>
     ${kiOk() ? `<div class="set-group"><span class="eyebrow">Foto-Erkennung</span>
-      <p class="hint">${meta.kiLocal ? `Ist auf diesem Handy geladen (ca. ${KI_MB} MB). Beim Foto schlägt die App Art und Farbe vor, direkt auf dem Gerät und auch ohne Internet.` : `Beim Foto schlägt die App Art und Farbe vor, direkt auf dem Gerät. Dafür lädt sie beim ersten Mal einmalig ca. ${KI_MB} MB, am besten im WLAN.`} Deine Fotos verlassen das Handy dabei nie. Die Erkennung nutzt ein offenes Mode-Modell (Marqo-FashionSigLIP).</p>
-      ${meta.kiLocal ? `<button class="btn btn-ghost" data-act="ki-remove">Erkennung entfernen, Speicher frei machen</button>` : ""}</div>` : ""}
+      <p class="hint">${NATIVE ? "Ist in der App enthalten. Beim Foto schlägt die App Art und Farbe vor, direkt auf dem Gerät und auch ohne Internet." : meta.kiLocal ? `Ist auf diesem Handy geladen (ca. ${KI_MB} MB). Beim Foto schlägt die App Art und Farbe vor, direkt auf dem Gerät und auch ohne Internet.` : `Beim Foto schlägt die App Art und Farbe vor, direkt auf dem Gerät. Dafür lädt sie beim ersten Mal einmalig ca. ${KI_MB} MB, am besten im WLAN.`} Deine Fotos verlassen das Handy dabei nie. Die Erkennung nutzt ein offenes Mode-Modell (Marqo-FashionSigLIP).</p>
+      ${meta.kiLocal && !NATIVE ? `<button class="btn btn-ghost" data-act="ki-remove">Erkennung entfernen, Speicher frei machen</button>` : ""}</div>` : ""}
     ${showAi ? `<div class="set-group" id="aiGroup"><span class="eyebrow">KI (optional, nur für dich)</span>
       <p class="hint">Ohne Schlüssel arbeitet die App mit festen Regeln. Mit einem eigenen Claude-API-Schlüssel von console.anthropic.com erkennt sie Fotos, plant die Woche und schreibt Inserate. Jede Anfrage kostet dich ein paar Cent. Der Schlüssel bleibt auf diesem Gerät. Gib ihn nicht an Freunde weiter.</p>
       <input class="key-input" type="password" id="aiKeyInput" autocomplete="off" placeholder="sk-ant-…" value="${esc(key)}">
@@ -3694,7 +3729,7 @@ function settingsSheet(msg) {
     <div class="set-group"><span class="eyebrow">Feedback</span>
       <p class="hint">Was gefällt dir, was nervt, was fehlt? Jede Rückmeldung hilft.</p>
       <div class="set-row"><button class="btn btn-ghost" data-act="feedback">Feedback geben</button><button class="btn btn-ghost" data-act="invite">Freunde einladen</button></div></div>
-    ${waitlistBlock()}
+    ${NATIVE ? "" : waitlistBlock()}
     <div class="set-group"><span class="eyebrow">Rechtliches</span>
       <div class="set-row"><a class="btn btn-ghost" href="impressum.html">Impressum</a><a class="btn btn-ghost" href="datenschutz.html">Datenschutz</a></div></div>
     <p class="hint" id="verLine">Tragfroh · Test-Version ${APP_VERSION}${meta.dev ? " · Entwickler" : ""}</p>`, () => { state.armedWipe = false; });
@@ -3788,10 +3823,13 @@ function remindSheet() {
       + (s.on ? `<div class="rem-set"><input type="time" class="rem-time" data-k="${k}" value="${s.time}" aria-label="Uhrzeit: ${esc(d.label)}"><select class="rem-days" data-k="${k}" aria-label="Tage: ${esc(d.label)}">${REM_DAYS.map(x => `<option value="${x[0]}"${x[0] === s.days ? " selected" : ""}>${x[1]}</option>`).join("")}</select></div>` : "")
       + "</div>"; }).join("");
   openSheet(`<h2>Er<em>innerungen</em></h2>
-    <p class="hint">Ohne Server kann die App dich nicht von selbst anstupsen. Deshalb legt sie wiederkehrende Einträge in deinem Kalender an, mit Alarm. Dein Handy erinnert dich dann pünktlich, auch wenn die App zu ist. Nichts wird hochgeladen.</p>
+    ${NATIVE ? `<p class="hint">Tragfroh erinnert dich mit einer Mitteilung, auch wenn die App zu ist. Alles läuft auf deinem Handy, nichts wird hochgeladen.</p>
+    <div class="rem-list">${rows}</div>
+    <button class="btn btn-primary btn-wide" data-act="rem-save">${anyOn ? "Erinnerungen einstellen" : "Erinnerungen ausschalten"}</button>
+    <p class="hint">Änderst du etwas, tipp danach nochmal auf den Knopf. Die alten Erinnerungen werden dabei ersetzt.</p>` : `<p class="hint">Ohne Server kann die App dich nicht von selbst anstupsen. Deshalb legt sie wiederkehrende Einträge in deinem Kalender an, mit Alarm. Dein Handy erinnert dich dann pünktlich, auch wenn die App zu ist. Nichts wird hochgeladen.</p>
     <div class="rem-list">${rows}</div>
     <button class="btn btn-primary btn-wide" data-act="rem-save"${anyOn ? "" : " disabled"}>Kalendereinträge anlegen</button>
-    <p class="hint">Du bekommst eine Datei. Tippst du sie an, fragt dein Kalender, ob er die Einträge übernehmen soll. Ändern oder löschen kannst du sie später nur im Kalender selbst. Legst du die Datei ein zweites Mal an, können Einträge doppelt erscheinen. Dann lösch die alten im Kalender.</p>
+    <p class="hint">Du bekommst eine Datei. Tippst du sie an, fragt dein Kalender, ob er die Einträge übernehmen soll. Ändern oder löschen kannst du sie später nur im Kalender selbst. Legst du die Datei ein zweites Mal an, können Einträge doppelt erscheinen. Dann lösch die alten im Kalender.</p>`}
     <div class="set-row"><button class="btn btn-ghost" data-act="close-sheet">Fertig</button></div>`);
   sheet.querySelectorAll(".rem-time").forEach(i => ["input", "change"].forEach(ev => i.addEventListener(ev, () => { if (/^\d\d:\d\d$/.test(i.value)) remSet(i.dataset.k, { time: i.value }); })));
   sheet.querySelectorAll(".rem-days").forEach(i => i.addEventListener("change", () => remSet(i.dataset.k, { days: i.value })));
@@ -4245,7 +4283,12 @@ document.addEventListener("click", async e => {
     case "remind": remindSheet(); sheet.scrollTop = 0; break;
     case "rem-tog": { const k = el.dataset.v; if (!REMINDERS[k]) break; remSet(k, { on: !remState()[k].on }); remindSheet(); break; }
     case "rem-save": {
-      const st = remState(); if (!Object.values(st).some(x => x.on)) break;
+      const st = remState(); if (!NATIVE && !Object.values(st).some(x => x.on)) break;
+      if (NATIVE) {
+        try { const n = await remindNative(st); meta.remind = st; saveMeta(); count("remind-ics"); toast(n === 1 ? "Erinnerung ist eingestellt." : "Erinnerungen sind eingestellt."); }
+        catch (err) { toast(err?.code === "denied" ? "Mitteilungen sind aus. Erlaube sie in den iPhone-Einstellungen unter Tragfroh." : "Erinnerungen einstellen hat nicht geklappt."); }
+        break;
+      }
       try { await SB.downloads.save({ filename: "tragfroh-erinnerungen.ics", data: new Blob([remindIcs(st)], { type: "text/calendar" }) }); meta.remind = st; saveMeta(); count("remind-ics"); toast("Datei erstellt. Öffne sie, dann übernimmt dein Kalender die Erinnerungen."); }
       catch (err) { if (err?.code !== "declined") toast("Erinnerungen anlegen hat nicht geklappt."); }
       break;
@@ -4382,6 +4425,11 @@ async function lendIcs(id) {
   const title = clean(`${it.name} ${it.lentTo ? "von " + it.lentTo + " " : ""}zurückholen`);
   const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Tragfroh//DE", "BEGIN:VEVENT", `UID:${it.id}-${d1}@giyo`, `DTSTAMP:${stamp}`, `DTSTART;VALUE=DATE:${d1}`, `DTEND;VALUE=DATE:${d2}`, `SUMMARY:${title}`,
     "BEGIN:VALARM", "TRIGGER:PT9H", "ACTION:DISPLAY", `DESCRIPTION:${title}`, "END:VALARM", "END:VEVENT", "END:VCALENDAR"].join("\r\n");
+  if (NATIVE) {
+    try { await lendNative(it, day, title.replace(/\\/g, "")); toast(`Ich erinnere dich am ${new Date(day + "T12:00:00").toLocaleDateString("de-DE", { day: "numeric", month: "long" })} um 9 Uhr.`); }
+    catch (e) { toast(e?.code === "denied" ? "Mitteilungen sind aus. Erlaube sie in den iPhone-Einstellungen unter Tragfroh." : "Erinnerung hat nicht geklappt."); }
+    return;
+  }
   try { await SB.downloads.save({ filename: "rueckgabe.ics", data: new Blob([ics], { type: "text/calendar" }) }); toast("Termin erstellt. Öffne ihn, um ihn in den Kalender zu übernehmen."); }
   catch (e) { if (e?.code !== "declined") toast("Kalender-Termin hat nicht geklappt."); }
 }
@@ -4544,8 +4592,8 @@ function feedbackSheet() {
 function deviceKind() {
   const ua = navigator.userAgent || "";
   const kind = /iPhone|iPad|iPod/.test(ua) ? "iPhone/iPad" : /Android/.test(ua) ? "Android" : "Computer";
-  const app = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone;
-  return `${kind}, ${app ? "als App installiert" : "im Browser"}`;
+  const app = isApp();
+  return `${kind}, ${NATIVE ? "Store-App" : app ? "als App installiert" : "im Browser"}`;
 }
 function usageSummary() {
   const own = state.usingExamples ? [] : state.items;
@@ -4582,7 +4630,7 @@ function drawFeedback() {
     <button class="btn btn-primary btn-wide" data-act="fb-send">Feedback senden</button>
     ${CONTACT.email ? `<p class="hint">Beim Senden öffnet sich deine Mail-App mit fertigem Text. Lieber per WhatsApp?</p><button class="btn btn-ghost btn-wide" data-act="fb-share">Über WhatsApp &amp; Co. teilen</button>` : `<p class="hint">Beim Senden öffnet sich das Teilen-Menü deines Handys. Wähl WhatsApp, Mail oder was du sonst nutzt.</p>`}
     ${CONTACT.feedbackForm ? `<a class="btn btn-ghost btn-wide" href="${esc(CONTACT.feedbackForm)}" target="_blank" rel="noopener">Ausführlicher Fragebogen</a>` : ""}
-    ${waitlistBlock()}`);
+    ${NATIVE ? "" : waitlistBlock()}`);
   const ta = document.getElementById("fbText");
   ta.addEventListener("input", () => { fb.text = ta.value; });
   document.getElementById("fbStats").addEventListener("change", e => { fb.stats = e.target.checked; });

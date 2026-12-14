@@ -1,0 +1,16 @@
+{
+  "appId": "de.tragfroh.app",
+  "appName": "Tragfroh",
+  "webDir": "www",
+  "backgroundColor": "#f4f4f1",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#f4f4f1",
+    "limitsNavigationsToAppBoundDomains": false
+  },
+  "plugins": {
+    "LocalNotifications": {
+      "iconColor": "#56622f"
+    }
+  }
+}
