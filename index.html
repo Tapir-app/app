@@ -723,7 +723,7 @@ img { max-width: 100%; }
 .cardlink b { display: block; font-size: 14.5px; font-weight: 600; }
 .cardlink span { font-size: 12.5px; color: var(--muted); }
 .cardlink svg { width: 18px; height: 18px; transform: rotate(-90deg); flex: none; color: var(--muted); }
-.shortcuts { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: -2px -20px; padding: 2px 20px; scroll-snap-type: x proximity; }
+.shortcuts { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: -2px -20px; padding: 2px 20px; scroll-snap-type: x proximity; scroll-padding-inline: 20px; }
 .shortcuts::-webkit-scrollbar { display: none; }
 .shortcuts .cardlink { flex: none; width: auto; max-width: 210px; padding: 10px 14px; border-radius: 16px; scroll-snap-align: start; }
 .shortcuts .cardlink > div { min-width: 0; }
@@ -985,7 +985,7 @@ const EXAMPLES = [
   { id: "ex02", fit: "regular", type: "Pullover", neck: "rund", basic: true, brand: "Arket", material: [{ m: "Wolle", p: 100, a: true }], care: { wash: "hand", bleach: "no", dry: "no", iron: "1", pro: "P" }, name: "Navy Strickpullover", cat: "top", color: "Navy", occasions: ["buero", "freizeit"], status: "schrank", wears: 9, lastWorn: daysAgo(3), rewears: 5 },
   { id: "ex03", type: "T-Shirt", neck: "rund", basic: true, name: "Graues T-Shirt", cat: "top", color: "Grau", occasions: ["freizeit", "sport", "schule"], status: "waesche", wears: 22, lastWorn: daysAgo(1) },
   { id: "ex04", type: "Hemd", neck: "kragen", name: "Gestreiftes Hemd", cat: "top", color: "Weiß", pattern: "streifen", color2: "Blau", occasions: ["buero"], status: "schrank", wears: 7, lastWorn: daysAgo(9) },
-  { id: "ex05", fit: "slim", type: "Jeans", basic: true, brand: "Levi's", size: "W32/L32", material: [{ m: "Baumwolle", p: 98, a: true }, { m: "Elastan", p: 2 }], care: { wash: "30", bleach: "no", dry: "no", iron: "2" }, origin: "Türkei", name: "Dunkle Jeans", cat: "bottom", color: "Denim", occasions: ["freizeit", "schule"], status: "waesche", wears: 31, lastWorn: daysAgo(2), price: 89, rewears: 18 },
+  { id: "ex05", fit: "slim", type: "Jeans", basic: true, brand: "Levi's", size: "W32/L32", material: [{ m: "Baumwolle", p: 98, a: true }, { m: "Elastan", p: 2 }], care: { wash: "30", bleach: "no", dry: "no", iron: "2" }, origin: "Türkei", name: "Dunkle Jeans", cat: "bottom", color: "Navy", occasions: ["freizeit", "schule"], status: "waesche", wears: 31, lastWorn: daysAgo(2), price: 89, rewears: 18 },
   { id: "ex06", fit: "regular", type: "Chino", basic: true, name: "Beige Chino", cat: "bottom", color: "Beige", occasions: ["buero", "freizeit"], status: "schrank", wears: 11, lastWorn: daysAgo(5) },
   { id: "ex07", fit: "slim", type: "Stoffhose", name: "Schwarze Anzughose", cat: "bottom", color: "Schwarz", occasions: ["buero", "abend"], status: "schrank", wears: 8, lastWorn: daysAgo(12) },
   { id: "ex08", type: "Shorts", name: "Laufshorts", cat: "bottom", color: "Schwarz", occasions: ["sport"], status: "schrank", wears: 18, lastWorn: daysAgo(4) },
@@ -1016,7 +1016,7 @@ const EXAMPLES_W = [
   { id: "ew05", type: "Bluse", neck: "kragen", name: "Hellblaue Bluse", cat: "top", color: "Hellblau", occasions: ["buero"], status: "schrank", wears: 6, lastWorn: daysAgo(11) },
   { id: "ew06", type: "Pullover", neck: "rolli", name: "Schwarzer Rollkragenpullover", cat: "top", color: "Schwarz", material: [{ m: "Wolle", p: 70, a: true }, { m: "Polyamid", p: 30 }], occasions: ["buero", "abend", "freizeit"], status: "schrank", wears: 10, lastWorn: daysAgo(4) },
   { id: "ew07", unisex: true, type: "Hoodie", neck: "kapuze", brand: "H&M", name: "Rosa Hoodie", cat: "top", color: "Rosa", occasions: ["freizeit"], status: "schrank", wears: 1, lastWorn: daysAgo(63), price: 35 },
-  { id: "ew08", fit: "straight", type: "Jeans", basic: true, brand: "Levi's", size: "W28/L32", material: [{ m: "Baumwolle", p: 98, a: true }, { m: "Elastan", p: 2 }], care: { wash: "30", bleach: "no", dry: "no", iron: "2" }, origin: "Türkei", name: "Dunkle Jeans", cat: "bottom", color: "Denim", occasions: ["freizeit", "buero"], status: "waesche", wears: 31, lastWorn: daysAgo(2), price: 99, rewears: 18 },
+  { id: "ew08", fit: "straight", type: "Jeans", basic: true, brand: "Levi's", size: "W28/L32", material: [{ m: "Baumwolle", p: 98, a: true }, { m: "Elastan", p: 2 }], care: { wash: "30", bleach: "no", dry: "no", iron: "2" }, origin: "Türkei", name: "Dunkle Jeans", cat: "bottom", color: "Navy", occasions: ["freizeit", "buero"], status: "waesche", wears: 31, lastWorn: daysAgo(2), price: 99, rewears: 18 },
   { id: "ew09", fit: "wide", type: "Stoffhose", name: "Schwarze Stoffhose", cat: "bottom", color: "Schwarz", occasions: ["buero", "abend"], status: "schrank", wears: 14, lastWorn: daysAgo(5) },
   { id: "ew10", type: "Rock", name: "Beiger Midirock", cat: "bottom", color: "Beige", occasions: ["buero", "freizeit"], status: "schrank", wears: 7, lastWorn: daysAgo(8) },
   { id: "ew11", type: "Abendkleid", neck: "v", name: "Bordeaux Kleid", cat: "dress", color: "Bordeaux", occasions: ["abend"], status: "schrank", wears: 2, lastWorn: daysAgo(74), price: 120 },
@@ -2764,7 +2764,8 @@ function openSheet(html, onClose) {
   sheet.innerHTML = `<div class="sheet-top"><div class="grab"></div><button type="button" class="sheet-x" data-act="close-sheet" aria-label="Schließen">${ICON_X}</button></div>` + html; scrim.hidden = false; sheetOnClose = onClose || null;
   sheet.style.transform = ""; sheet.classList.remove("dragging", "settle");
   if (reopen) { sheet.scrollTop = top; restoreField(field); }
-  else sheet.querySelector(".sheet-x")?.focus({ preventScroll: true });
+  else sheet.scrollTop = 0;
+  if (!reopen) sheet.querySelector(".sheet-x")?.focus({ preventScroll: true });
 }
 function closeSheet() {
   scrim.hidden = true; sheet.innerHTML = ""; sheet.style.transform = ""; sheet.classList.remove("dragging", "settle"); state.armedDelete = null; if (sheetOnClose) sheetOnClose(); sheetOnClose = null;
@@ -3851,6 +3852,8 @@ fillWeekLocal();
 render();
 // Foto-Erkennung einmal täglich still prüfen, ein paar Sekunden nach dem Start
 setTimeout(() => { kiDailyCheck().catch(() => {}); }, 5000);
+// iPhone-/Android-App: Startbild erst ausblenden, wenn die Seite gezeichnet ist (kein leerer Bildschirm)
+if (NATIVE) requestAnimationFrame(() => setTimeout(() => NP.SplashScreen?.hide({ fadeOutDuration: 200 }).catch?.(() => {}), 60));
 
 let installEvt = null;
 window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvt = e; });
@@ -3865,9 +3868,9 @@ function settingsSheet(msg) {
     <h3 class="set-sec">Aussehen</h3>
     <div class="set-group"><span class="eyebrow">Farbe der App</span>
       <div class="palettes">${Object.entries(PALETTES).map(([k, v]) => `<button class="pal" data-act="palette" data-v="${k}" aria-pressed="${curPalette() === k}"><i style="background:linear-gradient(135deg, ${v.soft} 0 50%, ${v.accent} 50% 100%)"></i>${v.label}</button>`).join("")}</div></div>
-    <div class="set-group"><span class="eyebrow">Deine Figur</span>
+    ${PF_PUPPE ? "" : "<!--"}<div class="set-group"><span class="eyebrow">Deine Figur</span>
       <div class="av-head"><div class="av-mini">${figureSvg(avPreview())}</div><p class="hint">Die Figur zeigt dein Outfit. Holzton, Haare, Bart, Brille und Statur kannst du anpassen.</p></div>
-      <button class="btn btn-ghost btn-wide" data-act="avatar">Figur anpassen</button></div>
+      <button class="btn btn-ghost btn-wide" data-act="avatar">Figur anpassen</button></div>${PF_PUPPE ? "" : "-->"}
     <h3 class="set-sec">Alltag</h3>
     <div class="set-group"><span class="eyebrow">Wetter</span>
       <p class="hint">${meta.city ? `Die Woche wird nach dem Wetter in <b>${esc(meta.city.name)}</b> geplant.` : "Trag deinen Ort ein, dann plant die App die Woche nach der echten Vorhersage."}</p>
@@ -5228,8 +5231,8 @@ function showOnboarding() {
       { art: `<div class="onb-grid">${R.grid.map(([id, st]) => t(id, st)).join("")}</div>`,
         eb: "Überblick", h: "Dein Schrank <em>auf einen Blick</em>",
         p: "Trag deine Kleidung ein, mit Foto oder ohne. Du siehst sofort, was sauber im Schrank hängt und was gerade in der Wäsche ist." },
-      { art: `<div class="today"><div class="today-top"><div><span class="eyebrow">Morgen · ${DAYS[new Date().getDay()][1]} · ${[0, 6].includes((new Date().getDay() + 1) % 7) ? "Alltag" : "Büro"}</span><h2>Dein <em>Outfit</em></h2></div></div>
-        <div class="wx"><span>☁︎</span><span><b>8 °C</b> · Regen 60 %, also lieber der Mantel</span></div>
+      { art: `<div class="today"><div class="today-top"><div><span class="eyebrow">Heute · ${DAYS[new Date().getDay()][1]} · ${[0, 6].includes(new Date().getDay()) ? "Alltag" : "Büro"}</span><h2>Dein <em>Outfit</em></h2></div></div>
+        <div class="wx"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.1 9.5 4.25 4.25 0 0 0 7 18Z"/></svg><span><b>8 °C</b> · Regen 60 %, also lieber der Mantel</span></div>
         <div class="outfit">${R.outfit.map(id => `<div class="mini"><div class="thumb">${garmentSvg(ex(id))}</div><span>${esc(ex(id).name)}</span></div>`).join("")}</div>
         <div class="btn btn-inv btn-wide" aria-hidden="true">Heute getragen</div></div>`,
         eb: "Jeden Morgen", h: "Ein Outfit, <em>ohne Grübeln</em>",
