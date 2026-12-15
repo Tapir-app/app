@@ -1020,7 +1020,7 @@ const OCC_KEYS = Object.keys(OCC);
 const WEATHER = { kalt: "Kalt", mild: "Mild", warm: "Warm" };
 const COLORS = [
   ["Schwarz", "#1e1f24"], ["Weiß", "#f6f6f3"], ["Grau", "#9b9ea6"], ["Navy", "#253563"], ["Blau", "#4f7cc9"], ["Hellblau", "#a9c6e6"],
-  ["Denim", "#5876a3"], ["Beige", "#d8c6a5"], ["Braun", "#7a5236"], ["Grün", "#4e7a56"], ["Oliv", "#6e7147"],
+  ["Denim", "#5876a3"], ["Beige", "#d8c6a5"], ["Creme", "#ece3d1"], ["Camel", "#b38a5c"], ["Braun", "#7a5236"], ["Schoko", "#4b3127"], ["Anthrazit", "#3f4248"], ["Grün", "#4e7a56"], ["Oliv", "#6e7147"],
   ["Rot", "#b5322f"], ["Bordeaux", "#6e1f2e"], ["Rosa", "#e3a3b4"], ["Gelb", "#e2c04a"], ["Gold", "#d2ae55"], ["Silber", "#c4c8ce"]
 ];
 const COLOR_HEX = Object.fromEntries(COLORS);
@@ -1059,13 +1059,13 @@ function isoWeek(date) {
 const EXAMPLES = [
   { id: "ex01", type: "Hemd", neck: "kragen", basic: true, brand: "COS", size: "M", material: [{ m: "Baumwolle", p: 100, a: true }], care: { wash: "40", mode: "schon", bleach: "no", dry: "1", iron: "2" }, origin: "Portugal", name: "Weißes Hemd", cat: "top", color: "Weiß", occasions: ["buero", "abend"], status: "schrank", wears: 14, lastWorn: daysAgo(6), price: 49 },
   { id: "ex02", fit: "regular", type: "Pullover", neck: "rund", basic: true, brand: "Arket", material: [{ m: "Wolle", p: 100, a: true }], care: { wash: "hand", bleach: "no", dry: "no", iron: "1", pro: "P" }, name: "Navy Strickpullover", cat: "top", color: "Navy", occasions: ["buero", "freizeit"], status: "schrank", wears: 9, lastWorn: daysAgo(3), rewears: 5 },
-  { id: "ex03", type: "T-Shirt", neck: "rund", basic: true, name: "Graues T-Shirt", cat: "top", color: "Grau", occasions: ["freizeit", "sport", "schule"], status: "waesche", wears: 22, lastWorn: daysAgo(1) },
+  { id: "ex03", type: "T-Shirt", neck: "rund", basic: true, name: "Cremefarbenes T-Shirt", cat: "top", color: "Creme", occasions: ["freizeit", "sport", "schule"], status: "waesche", wears: 22, lastWorn: daysAgo(1) },
   { id: "ex04", type: "Hemd", neck: "kragen", name: "Weißes Oxford-Hemd", cat: "top", color: "Weiß", color2: "Blau", occasions: ["buero"], status: "schrank", wears: 7, lastWorn: daysAgo(9) },
   { id: "ex05", fit: "slim", type: "Jeans", basic: true, brand: "Levi's", size: "W32/L32", material: [{ m: "Baumwolle", p: 98, a: true }, { m: "Elastan", p: 2 }], care: { wash: "30", bleach: "no", dry: "no", iron: "2" }, origin: "Türkei", name: "Dunkle Jeans", cat: "bottom", color: "Navy", occasions: ["freizeit", "schule"], status: "waesche", wears: 31, lastWorn: daysAgo(2), price: 89, rewears: 18 },
   { id: "ex06", fit: "regular", type: "Chino", basic: true, name: "Beige Chino", cat: "bottom", color: "Beige", occasions: ["buero", "freizeit"], status: "schrank", wears: 11, lastWorn: daysAgo(5) },
   { id: "ex07", fit: "slim", type: "Stoffhose", name: "Schwarze Anzughose", cat: "bottom", color: "Schwarz", occasions: ["buero", "abend"], status: "schrank", wears: 8, lastWorn: daysAgo(12) },
   { id: "ex08", type: "Shorts", name: "Laufshorts", cat: "bottom", color: "Schwarz", occasions: ["sport"], status: "schrank", wears: 18, lastWorn: daysAgo(4) },
-  { id: "ex09", type: "Mantel", name: "Grauer Wollmantel", cat: "jacket", color: "Grau", material: [{ m: "Wolle", p: 80, a: true }, { m: "Polyamid", p: 20 }], occasions: ["buero", "abend", "freizeit"], status: "schrank", wears: 12, lastWorn: daysAgo(5), price: 189 },
+  { id: "ex09", type: "Mantel", name: "Camel Wollmantel", cat: "jacket", color: "Camel", material: [{ m: "Wolle", p: 80, a: true }, { m: "Polyamid", p: 20 }], occasions: ["buero", "abend", "freizeit"], status: "schrank", wears: 12, lastWorn: daysAgo(5), price: 189 },
   { id: "ex23", type: "Hemd", neck: "kragen", name: "Hellblaues Hemd", cat: "top", color: "Hellblau", occasions: ["buero", "abend"], status: "schrank", wears: 6, lastWorn: daysAgo(10) },
   { id: "ex24", type: "Pullover", neck: "rolli", name: "Schwarzer Rollkragenpullover", cat: "top", color: "Schwarz", material: [{ m: "Wolle", p: 100, a: true }], occasions: ["buero", "abend", "freizeit"], status: "schrank", wears: 8, lastWorn: daysAgo(7) },
   { id: "ex10", type: "Blazer", brand: "Massimo Dutti", name: "Navy Blazer", cat: "jacket", color: "Navy", occasions: ["buero", "abend"], status: "reinigung", wears: 10, lastWorn: daysAgo(8) },
@@ -1093,25 +1093,25 @@ const EXAMPLES = [
   { id: "ex32", type: "Hemd", neck: "kragen", basic: true, brand: "COS", size: "M", material: [{ m: "Baumwolle", p: 100, a: true }], care: { wash: "40", mode: "schon", bleach: "no", dry: "1", iron: "2" }, origin: "Portugal", name: "Weißes Hemd", cat: "top", color: "Weiß", occasions: ["buero", "abend"], status: "schrank", wears: 11, lastWorn: daysAgo(9), price: 49 },
   { id: "ex33", type: "Hemd", neck: "kragen", name: "Beiges Leinenhemd", cat: "top", color: "Beige", color2: "Weiß", occasions: ["freizeit", "schule"], status: "schrank", wears: 10, lastWorn: daysAgo(7) },
   { id: "ex34", type: "Hemd", neck: "kragen", name: "Schwarzes Hemd", cat: "top", color: "Schwarz", occasions: ["abend", "buero"], status: "schrank", wears: 4, lastWorn: daysAgo(25) },
-  { id: "ex35", type: "Pullover", neck: "rund", name: "Grauer Kaschmirpullover", cat: "top", color: "Grau", material: [{ m: "Kaschmir", p: 100, a: true }], occasions: ["buero", "freizeit", "abend"], status: "schrank", wears: 7, lastWorn: daysAgo(6), price: 149 },
-  { id: "ex36", type: "Pullover", neck: "rund", name: "Olivgrüner Pullover", cat: "top", color: "Oliv", occasions: ["buero", "freizeit"], status: "schrank", wears: 5, lastWorn: daysAgo(16) },
+  { id: "ex35", type: "Pullover", neck: "rund", name: "Schokobrauner Strickpullover", cat: "top", color: "Schoko", material: [{ m: "Kaschmir", p: 100, a: true }], occasions: ["buero", "freizeit", "abend"], status: "schrank", wears: 7, lastWorn: daysAgo(6), price: 149 },
+  { id: "ex36", type: "Pullover", neck: "rund", name: "Bordeaux Pullover", cat: "top", color: "Bordeaux", occasions: ["buero", "freizeit"], status: "schrank", wears: 5, lastWorn: daysAgo(16) },
   { id: "ex37", unisex: true, type: "Sweatshirt", neck: "rund", name: "Graues Sweatshirt", cat: "top", color: "Grau", occasions: ["freizeit", "schule"], status: "schrank", wears: 14, lastWorn: daysAgo(3) },
   { id: "ex38", unisex: true, type: "Hoodie", neck: "kapuze", name: "Schwarzer Hoodie", cat: "top", color: "Schwarz", occasions: ["freizeit", "sport"], status: "schrank", wears: 20, lastWorn: daysAgo(2) },
   { id: "ex39", unisex: true, type: "Zip-Hoodie", neck: "kapuze", name: "Grauer Zip-Hoodie", cat: "top", color: "Grau", occasions: ["freizeit", "sport"], status: "schrank", wears: 8, lastWorn: daysAgo(10) },
-  { id: "ex40", type: "Strickjacke", name: "Navy Strickjacke", cat: "top", color: "Navy", occasions: ["buero", "freizeit"], status: "schrank", wears: 6, lastWorn: daysAgo(12) },
+  { id: "ex40", type: "Strickjacke", name: "Cremefarbene Strickjacke", cat: "top", color: "Creme", occasions: ["buero", "freizeit"], status: "schrank", wears: 6, lastWorn: daysAgo(12) },
   { id: "ex41", type: "Longsleeve", neck: "rund", name: "Weißes Longsleeve", cat: "top", color: "Weiß", occasions: ["freizeit", "schule"], status: "schrank", wears: 9, lastWorn: daysAgo(14) },
   { id: "ex42", unisex: true, type: "Funktionsshirt", neck: "rund", name: "Schwarzes Laufshirt", cat: "top", color: "Schwarz", occasions: ["sport"], status: "schrank", wears: 16, lastWorn: daysAgo(4) },
   { id: "ex43", fit: "slim", type: "Jeans", name: "Schwarze Jeans", cat: "bottom", color: "Schwarz", occasions: ["freizeit", "abend", "schule"], status: "schrank", wears: 22, lastWorn: daysAgo(3) },
   { id: "ex44", fit: "regular", type: "Jeans", name: "Helle Jeans", cat: "bottom", color: "Hellblau", occasions: ["freizeit", "schule"], status: "schrank", wears: 13, lastWorn: daysAgo(9) },
   { id: "ex45", fit: "slim", type: "Chino", name: "Navy Chino", cat: "bottom", color: "Navy", occasions: ["buero", "freizeit"], status: "schrank", wears: 10, lastWorn: daysAgo(6) },
   { id: "ex46", fit: "regular", type: "Chino", name: "Olivgrüne Chino", cat: "bottom", color: "Oliv", occasions: ["freizeit", "buero"], status: "schrank", wears: 7, lastWorn: daysAgo(15) },
-  { id: "ex47", fit: "slim", type: "Stoffhose", name: "Graue Stoffhose", cat: "bottom", color: "Grau", occasions: ["buero", "abend"], status: "schrank", wears: 9, lastWorn: daysAgo(8) },
+  { id: "ex47", fit: "slim", type: "Stoffhose", name: "Weite anthrazitfarbene Stoffhose", cat: "bottom", color: "Anthrazit", occasions: ["buero", "abend"], status: "schrank", wears: 9, lastWorn: daysAgo(8) },
   { id: "ex48", unisex: true, type: "Jogginghose", name: "Graue Jogginghose", cat: "bottom", color: "Grau", occasions: ["freizeit", "sport"], status: "schrank", wears: 18, lastWorn: daysAgo(1) },
   { id: "ex49", type: "Shorts", name: "Beige Shorts", cat: "bottom", color: "Beige", occasions: ["freizeit"], status: "eingelagert", wears: 11, lastWorn: daysAgo(95) },
   { id: "ex50", type: "Anzug", fit: "slim", name: "Navy Anzug", cat: "suit", color: "Navy", material: [{ m: "Wolle", p: 100, a: true }], occasions: ["buero", "abend"], status: "schrank", wears: 6, lastWorn: daysAgo(22) },
   { id: "ex51", type: "Smoking", name: "Schwarzer Smoking", cat: "suit", color: "Schwarz", occasions: ["abend"], status: "schrank", wears: 1, lastWorn: daysAgo(200), price: 349 },
   { id: "ex52", type: "Blazer", name: "Grauer Blazer", cat: "jacket", color: "Grau", occasions: ["buero", "abend"], status: "schrank", wears: 8, lastWorn: daysAgo(10) },
-  { id: "ex53", type: "Lederjacke", name: "Braune Lederjacke", cat: "jacket", color: "Braun", material: [{ m: "Leder", p: 100, a: true }], occasions: ["freizeit", "abend"], status: "schrank", wears: 14, lastWorn: daysAgo(6) },
+  { id: "ex53", type: "Lederjacke", name: "Schokobraune Lederjacke", cat: "jacket", color: "Schoko", material: [{ m: "Leder", p: 100, a: true }], occasions: ["freizeit", "abend"], status: "schrank", wears: 14, lastWorn: daysAgo(6) },
   { id: "ex54", type: "Daunenjacke", name: "Schwarze Daunenjacke", cat: "jacket", color: "Schwarz", occasions: ["freizeit", "buero", "schule"], status: "schrank", wears: 17, lastWorn: daysAgo(2) },
   { id: "ex55", unisex: true, type: "Regenjacke", name: "Navy Regenjacke", cat: "jacket", color: "Navy", occasions: ["freizeit", "sport", "schule"], status: "schrank", wears: 7, lastWorn: daysAgo(18) },
   { id: "ex56", type: "Parka", name: "Navy Parka", cat: "jacket", color: "Navy", occasions: ["freizeit", "buero"], status: "schrank", wears: 9, lastWorn: daysAgo(4) },
@@ -1153,12 +1153,12 @@ const EXAMPLES_W = [
   { id: "ew10", type: "Rock", name: "Beiger Midirock", cat: "bottom", color: "Beige", occasions: ["buero", "freizeit"], status: "schrank", wears: 7, lastWorn: daysAgo(8) },
   { id: "ew11", type: "Abendkleid", neck: "v", name: "Bordeaux Kleid", cat: "dress", color: "Bordeaux", occasions: ["abend"], status: "schrank", wears: 2, lastWorn: daysAgo(74), price: 120 },
   { id: "ew12", type: "Strickkleid", neck: "rund", name: "Graues Strickkleid", cat: "dress", color: "Grau", occasions: ["buero", "freizeit"], status: "schrank", wears: 5, lastWorn: daysAgo(14) },
-  { id: "ew13", type: "Blazer", brand: "Massimo Dutti", name: "Navy Blazer", cat: "jacket", color: "Navy", occasions: ["buero", "abend"], status: "reinigung", wears: 10, lastWorn: daysAgo(8) },
-  { id: "ew14", type: "Mantel", name: "Beiger Wollmantel", cat: "jacket", color: "Beige", material: [{ m: "Wolle", p: 80, a: true }, { m: "Polyamid", p: 20 }], occasions: ["buero", "freizeit", "abend"], status: "schrank", wears: 20, lastWorn: daysAgo(1), price: 179 },
+  { id: "ew13", type: "Blazer", brand: "Massimo Dutti", name: "Schwarzer taillierter Blazer", cat: "jacket", color: "Schwarz", occasions: ["buero", "abend"], status: "reinigung", wears: 10, lastWorn: daysAgo(8) },
+  { id: "ew14", type: "Mantel", name: "Camel Wollmantel", cat: "jacket", color: "Camel", material: [{ m: "Wolle", p: 80, a: true }, { m: "Polyamid", p: 20 }], occasions: ["buero", "freizeit", "abend"], status: "schrank", wears: 20, lastWorn: daysAgo(1), price: 179 },
   { id: "ew15", type: "Lederjacke", name: "Schwarze Lederjacke", cat: "jacket", color: "Schwarz", occasions: ["freizeit", "abend"], status: "verliehen", wears: 15, lastWorn: daysAgo(30), lentTo: "Lea", lentUntil: daysAgo(2) },
   { id: "ew16", unisex: true, type: "Sneaker", basic: true, brand: "Veja", name: "Weiße Sneaker", cat: "shoes", color: "Weiß", occasions: ["freizeit", "buero"], status: "schrank", wears: 40, lastWorn: daysAgo(1), price: 99 },
   { id: "ew17", type: "Stiefeletten", name: "Schwarze Stiefeletten", cat: "shoes", color: "Schwarz", occasions: ["buero", "freizeit", "abend"], status: "schrank", wears: 22, lastWorn: daysAgo(3) },
-  { id: "ew18", type: "Pumps", name: "Beige Pumps", cat: "shoes", color: "Beige", occasions: ["buero", "abend"], status: "schrank", wears: 5, lastWorn: daysAgo(20) },
+  { id: "ew18", type: "Pumps", name: "Braune Kitten-Heel-Pumps", cat: "shoes", color: "Schoko", occasions: ["buero", "abend"], status: "schrank", wears: 5, lastWorn: daysAgo(20) },
   { id: "ew19", unisex: true, type: "Sportschuhe", brand: "Asics", name: "Weiße Laufschuhe", cat: "shoes", color: "Weiß", occasions: ["sport"], status: "schrank", wears: 25, lastWorn: daysAgo(4) },
   { id: "ew20", type: "Leggings", name: "Schwarze Leggings", cat: "bottom", color: "Schwarz", occasions: ["sport"], status: "schrank", wears: 18, lastWorn: daysAgo(4) },
   { id: "ew21", unisex: true, type: "Schal", name: "Beiger Wollschal", cat: "acc", color: "Beige", color2: "Bordeaux", material: [{ m: "Wolle", p: 100, a: true }], occasions: ["buero", "freizeit", "abend"], status: "schrank", wears: 6, lastWorn: daysAgo(15) },
@@ -1176,9 +1176,9 @@ const EXAMPLES_W = [
   { id: "ew32", type: "Bluse", neck: "kragen", name: "Cremefarbene Seidenbluse", cat: "top", color: "Beige", material: [{ m: "Seide", p: 100, a: true }], occasions: ["buero", "abend"], status: "schrank", wears: 5, lastWorn: daysAgo(13), price: 89 },
   { id: "ew33", type: "Bluse", neck: "v", name: "Schwarze Bluse", cat: "top", color: "Schwarz", occasions: ["buero", "abend"], status: "schrank", wears: 11, lastWorn: daysAgo(7) },
   { id: "ew34", type: "Bluse", neck: "kragen", name: "Weiße Bluse", cat: "top", color: "Weiß", color2: "Navy", occasions: ["buero", "freizeit"], status: "schrank", wears: 6, lastWorn: daysAgo(19) },
-  { id: "ew35", type: "Pullover", neck: "rund", name: "Grauer Kaschmirpullover", cat: "top", color: "Grau", material: [{ m: "Kaschmir", p: 100, a: true }], occasions: ["buero", "freizeit", "abend"], status: "schrank", wears: 9, lastWorn: daysAgo(5), price: 129 },
+  { id: "ew35", type: "Pullover", neck: "rund", name: "Schokobrauner Kaschmirpullover", cat: "top", color: "Schoko", material: [{ m: "Kaschmir", p: 100, a: true }], occasions: ["buero", "freizeit", "abend"], status: "schrank", wears: 9, lastWorn: daysAgo(5), price: 129 },
   { id: "ew36", type: "Pullover", neck: "rund", name: "Bordeaux Pullover", cat: "top", color: "Bordeaux", occasions: ["buero", "freizeit"], status: "schrank", wears: 7, lastWorn: daysAgo(10) },
-  { id: "ew37", type: "Strickjacke", name: "Beige Strickjacke", cat: "top", color: "Beige", occasions: ["buero", "freizeit"], status: "schrank", wears: 13, lastWorn: daysAgo(4) },
+  { id: "ew37", type: "Strickjacke", name: "Cremefarbener Cardigan", cat: "top", color: "Creme", occasions: ["buero", "freizeit"], status: "schrank", wears: 13, lastWorn: daysAgo(4) },
   { id: "ew38", type: "Longsleeve", neck: "rund", basic: true, name: "Schwarzes Longsleeve", cat: "top", color: "Schwarz", occasions: ["buero", "freizeit"], status: "schrank", wears: 15, lastWorn: daysAgo(3) },
   { id: "ew39", unisex: true, type: "Sweatshirt", neck: "rund", name: "Graues Sweatshirt", cat: "top", color: "Grau", occasions: ["freizeit"], status: "schrank", wears: 12, lastWorn: daysAgo(6) },
   { id: "ew40", fit: "oversize", type: "Hemd", neck: "kragen", name: "Weißes Oversize-Hemd", cat: "top", color: "Weiß", color2: "Blau", occasions: ["buero", "freizeit"], status: "schrank", wears: 8, lastWorn: daysAgo(11) },
@@ -1189,11 +1189,11 @@ const EXAMPLES_W = [
   { id: "ew45", type: "Bluse", neck: "v", name: "Schwarze Satinbluse", cat: "top", color: "Schwarz", occasions: ["buero", "abend"], status: "schrank", wears: 4, lastWorn: daysAgo(23) },
   { id: "ew46", fit: "relaxed", type: "Jeans", name: "Helle Jeans", cat: "bottom", color: "Hellblau", occasions: ["freizeit"], status: "schrank", wears: 17, lastWorn: daysAgo(7) },
   { id: "ew47", fit: "skinny", type: "Jeans", name: "Schwarze Jeans", cat: "bottom", color: "Schwarz", occasions: ["freizeit", "buero", "abend"], status: "schrank", wears: 23, lastWorn: daysAgo(3) },
-  { id: "ew48", fit: "wide", type: "Stoffhose", name: "Beige Stoffhose", cat: "bottom", color: "Beige", occasions: ["buero", "freizeit"], status: "schrank", wears: 9, lastWorn: daysAgo(9) },
+  { id: "ew48", fit: "wide", type: "Stoffhose", name: "Weite cremefarbene Hose", cat: "bottom", color: "Creme", occasions: ["buero", "freizeit"], status: "schrank", wears: 9, lastWorn: daysAgo(9) },
   { id: "ew49", fit: "straight", type: "Stoffhose", name: "Graue Anzughose", cat: "bottom", color: "Grau", occasions: ["buero"], status: "schrank", wears: 8, lastWorn: daysAgo(6) },
   { id: "ew50", type: "Rock", name: "Schwarzer Lederrock", cat: "bottom", color: "Schwarz", material: [{ m: "Leder", p: 100, a: true }], occasions: ["abend", "freizeit", "buero"], status: "schrank", wears: 7, lastWorn: daysAgo(12) },
   { id: "ew51", type: "Rock", name: "Navy Plisseerock", cat: "bottom", color: "Navy", occasions: ["buero", "freizeit"], status: "schrank", wears: 6, lastWorn: daysAgo(15) },
-  { id: "ew52", type: "Chino", name: "Olivgrüne Chino", cat: "bottom", color: "Oliv", occasions: ["freizeit"], status: "schrank", wears: 5, lastWorn: daysAgo(21) },
+  { id: "ew52", type: "Jeans", name: "Weiße Wide-Leg-Jeans", cat: "bottom", color: "Weiß", occasions: ["freizeit"], status: "schrank", wears: 5, lastWorn: daysAgo(21) },
   { id: "ew53", unisex: true, type: "Jogginghose", name: "Graue Jogginghose", cat: "bottom", color: "Grau", occasions: ["freizeit", "sport"], status: "schrank", wears: 20, lastWorn: daysAgo(2) },
   { id: "ew54", type: "Shorts", name: "Jeansshorts", cat: "bottom", color: "Hellblau", occasions: ["freizeit"], status: "eingelagert", wears: 12, lastWorn: daysAgo(100) },
   { id: "ew55", type: "Radlerhose", name: "Schwarze Radlerhose", cat: "bottom", color: "Schwarz", occasions: ["sport"], status: "schrank", wears: 9, lastWorn: daysAgo(11) },
@@ -1207,7 +1207,7 @@ const EXAMPLES_W = [
   { id: "ew63", type: "Daunenjacke", name: "Schwarze Daunenjacke", cat: "jacket", color: "Schwarz", occasions: ["freizeit", "buero"], status: "schrank", wears: 16, lastWorn: daysAgo(2) },
   { id: "ew64", unisex: true, type: "Jacke", name: "Jeansjacke", cat: "jacket", color: "Denim", occasions: ["freizeit"], status: "schrank", wears: 10, lastWorn: daysAgo(30) },
   { id: "ew65", type: "Mantel", name: "Schwarzer Mantel", cat: "jacket", color: "Schwarz", material: [{ m: "Wolle", p: 70, a: true }, { m: "Polyamid", p: 30 }], occasions: ["buero", "abend"], status: "schrank", wears: 12, lastWorn: daysAgo(4) },
-  { id: "ew66", type: "Stiefel", name: "Braune Stiefel", cat: "shoes", color: "Braun", occasions: ["freizeit", "buero"], status: "schrank", wears: 18, lastWorn: daysAgo(2) },
+  { id: "ew66", type: "Stiefel", name: "Bordeaux Stiefel", cat: "shoes", color: "Bordeaux", occasions: ["freizeit", "buero"], status: "schrank", wears: 18, lastWorn: daysAgo(2) },
   { id: "ew67", type: "Sandalen", name: "Braune Sandalen", cat: "shoes", color: "Braun", occasions: ["freizeit"], status: "eingelagert", wears: 14, lastWorn: daysAgo(95) },
   { id: "ew68", unisex: true, type: "Sneaker", name: "Schwarze Sneaker", cat: "shoes", color: "Schwarz", occasions: ["freizeit", "buero"], status: "schrank", wears: 13, lastWorn: daysAgo(6) },
   { id: "ew69", type: "Loafer", name: "Schwarze Loafer", cat: "shoes", color: "Schwarz", occasions: ["buero", "freizeit"], status: "schrank", wears: 16, lastWorn: daysAgo(5) },
@@ -2287,13 +2287,13 @@ function pfigHtml(list, cls) {
 const BK = {
   herren: { top: { "T-Shirt": "H02", "Hemd": "H03", "Zip-Hoodie": "H04", "Longsleeve": "H05", "Polo": "H06", "Pullover": "H07", "Rollkragenpullover": "H08", "Sweatshirt": "H09", "Hoodie": "H10", "Strickjacke": "H11", "Overshirt": "H12", "Funktionsshirt": "H13", "Tanktop": "H14" },
     bottom: { "Jeans": "H02", "Chino": "H03", "Stoffhose": "H15", "Jogginghose": "H16", "Shorts": "H17", "Cargohose": "H18" },
-    shoes: { "Sneaker": "H02", "Halbschuhe": "H03", "Loafer": "H19", "Chelsea Boots": "H20", "Stiefel": "H21", "Sportschuhe": "H22", "Sandalen": "H23" },
-    jacket: { "Blazer": "H24", "Mantel": "H25", "Trenchcoat": "H26", "Parka": "H27", "Daunenjacke": "H30", "Steppjacke": "H31", "Bomberjacke": "H32", "Fleecejacke": "H33", "Jacke": "H28", "Lederjacke": "H29", "Regenjacke": "H34", "Weste": "H36", "Jeansjacke": "H35" } },
-  damen: { top: { "T-Shirt": "D01", "Longsleeve": "D02", "Bluse": "D03", "Top": "D04", "Body": "D06", "Pullover": "D07", "Rollkragenpullover": "D08", "Sweatshirt": "D09", "Hoodie": "D10", "Strickjacke": "D11" },
-    bottom: { "Jeans": "D01", "Chino": "D13", "Stoffhose": "D14", "Schlaghose": "D15", "Culotte": "D16", "Lederhose": "D17", "Leggings": "D18", "Jogginghose": "D19", "Shorts": "D20", "Rock": "D21", "Minirock": "D22", "Bleistiftrock": "D23" },
-    dress: { "Sommerkleid": "D24", "Etuikleid": "D24", "Strickkleid": "D24", "Blusenkleid": "D24", "Minikleid": "D25", "Wickelkleid": "D26", "Trägerkleid": "D27", "Jumpsuit": "D28" },
-    shoes: { "Sneaker": "D29", "Pumps": "D30", "Ballerinas": "D31", "Loafer": "D32", "Stiefeletten": "D33", "Stiefel": "D34", "Sandalen": "D35", "Pantoletten": "D36", "Gummistiefel": "D51" },
-    jacket: { "Blazer": "D37", "Mantel": "D38", "Trenchcoat": "D39", "Lederjacke": "D40", "Jeansjacke": "D41", "Daunenjacke": "D42", "Steppjacke": "D43", "Bomberjacke": "D44", "Parka": "D45", "Weste": "D46", "Jacke": "D44" } }
+    shoes: { "Pantoletten": "H23", "Gummistiefel": "H21", "Wanderschuhe": "H21", "Sneaker": "H02", "Halbschuhe": "H03", "Loafer": "H19", "Chelsea Boots": "H20", "Stiefel": "H21", "Sportschuhe": "H22", "Sandalen": "H23" },
+    jacket: { "Zip-Jacke": "H28", "Skijacke": "H30", "Blazer": "H24", "Mantel": "H25", "Trenchcoat": "H26", "Parka": "H27", "Daunenjacke": "H30", "Steppjacke": "H31", "Bomberjacke": "H32", "Fleecejacke": "H33", "Jacke": "H28", "Lederjacke": "H29", "Regenjacke": "H34", "Weste": "H36", "Jeansjacke": "H35" } },
+  damen: { top: { "Hemd": "D03", "Overshirt": "D03", "Funktionsshirt": "D01", "Polo": "D01", "Zip-Hoodie": "D10", "Sport-BH": "D05", "T-Shirt": "D01", "Longsleeve": "D02", "Bluse": "D03", "Top": "D04", "Body": "D06", "Pullover": "D07", "Rollkragenpullover": "D08", "Sweatshirt": "D09", "Hoodie": "D10", "Strickjacke": "D11" },
+    bottom: { "Jeans": "D01", "Chino": "D13", "Stoffhose": "D14", "Schlaghose": "D15", "Culotte": "D16", "Lederhose": "D17", "Leggings": "D18", "Jogginghose": "D19", "Shorts": "D20", "Radlerhose": "D20", "Rock": "D21", "Minirock": "D22", "Bleistiftrock": "D23" },
+    dress: { "Abendkleid": "D26", "Maxikleid": "D26", "Sommerkleid": "D24", "Etuikleid": "D24", "Strickkleid": "D24", "Blusenkleid": "D24", "Minikleid": "D25", "Wickelkleid": "D26", "Trägerkleid": "D27", "Jumpsuit": "D28" },
+    shoes: { "Sportschuhe": "D29", "Chelsea Boots": "D33", "Halbschuhe": "D32", "Wanderschuhe": "D33", "Sneaker": "D29", "Pumps": "D30", "Ballerinas": "D31", "Loafer": "D32", "Stiefeletten": "D33", "Stiefel": "D34", "Sandalen": "D35", "Pantoletten": "D36", "Gummistiefel": "D51" },
+    jacket: { "Zip-Jacke": "D44", "Skijacke": "D42", "Regenjacke": "D45", "Fleecejacke": "D43", "Blazer": "D37", "Mantel": "D38", "Trenchcoat": "D39", "Lederjacke": "D40", "Jeansjacke": "D41", "Daunenjacke": "D42", "Steppjacke": "D43", "Bomberjacke": "D44", "Parka": "D45", "Weste": "D46", "Jacke": "D44" } }
 };
 // Strumpfhose (magenta in den Bildern): unten aus dem Kleidbild (Knie bis Fuß), oben aus dem Minirockbild (Oberschenkel)
 const BK_TIGHTS = ["D49", "D48"];
@@ -2308,9 +2308,9 @@ function bkPick(list) {
   const ok = i => !i.pattern && COLOR_HEX[i.color];
   const tl = list.find(i => i && i.type === "Strumpfhose");
   const suits = wear.filter(i => i.cat === "suit"), SU = BK_SUIT[sex][suits[0]?.type];
-  if (shoes.length > 1 || jks.length + suits.length > 1 || suits.length && (!SU || bots.length)) return null;
-  const s = shoes[0] || null, j = jks[0] || suits[0] || null;
-  if (SU) { M.jacket = { ...M.jacket, [j.type]: SU[0] }; bots.push({ ...j, type: "_suit" }); M.bottom = { ...M.bottom, _suit: SU[1] }; }
+  if (shoes.length > 1 || jks.length > 1 || suits.length > 1 || suits.length && (!SU || bots.length)) return null;
+  const s = shoes[0] || null, j = jks[0] || suits[0] || null; // Anzug + Mantel: Mantel obenauf, vom Anzug sieht man die Hose
+  if (SU) { if (!jks.length) M.jacket = { ...M.jacket, [j.type]: SU[0] }; bots.push({ ...suits[0], type: "_suit" }); M.bottom = { ...M.bottom, _suit: SU[1] }; }
   if ((s && !M.shoes[s.type]) || (j && !M.jacket?.[j.type])) return null;
   let t, b = null, ti, bi;
   if (dres.length === 1 && !tops.length && !bots.length && M.dress?.[dres[0].type]) { // Kleid oder Jumpsuit: ein Bild für oben und unten
@@ -3850,7 +3850,7 @@ function sketchSrc(it) {
   return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
 }
 function fallbackPicks(d) {
-  const neutral = ["Schwarz", "Weiß", "Grau", "Navy", "Beige", "Denim"];
+  const neutral = ["Schwarz", "Weiß", "Grau", "Navy", "Beige", "Denim", "Creme", "Camel", "Schoko", "Anthrazit"];
   const want = d.cat === "bottom" ? ["top", "shoes", "jacket"] : d.cat === "shoes" ? ["top", "bottom", "jacket"] : d.cat === "dress" ? ["jacket", "shoes", "acc"] : d.cat === "suit" ? ["top", "shoes", "acc"] : d.cat === "jacket" ? ["top", "bottom", "shoes"] : ["bottom", "shoes", "jacket"];
   const out = [];
   for (const c of want) {
@@ -4902,7 +4902,7 @@ function karBase(cat) {
   // Bei Oberteilen kommt die Jacke kurz aus, sonst sieht man das Oberteil nicht; beim Anziehen bleibt sie im Outfit
   const keep = (karDraft ? ["top", "bottom", "dress"] : ["top"]).includes(cat) ? today.filter(i => i.cat === "jacket") : [];
   let base = today.filter(i => i.cat !== cat && !keep.includes(i) && (!["top", "bottom"].includes(cat) || i.cat !== "dress") && (cat !== "dress" || !["top", "bottom"].includes(i.cat)));
-  const neutral = ["Schwarz", "Weiß", "Grau", "Navy", "Beige", "Denim"];
+  const neutral = ["Schwarz", "Weiß", "Grau", "Navy", "Beige", "Denim", "Creme", "Camel", "Schoko", "Anthrazit"];
   const pick = c => state.items.filter(i => i.cat === c && i.status === "schrank").sort((a, b) => neutral.includes(b.color) - neutral.includes(a.color))[0];
   const dress = base.some(i => i.cat === "dress") || cat === "dress";
   for (const c of (karDraft ? ["top", "bottom", "shoes"] : cat === "jacket" ? ["top", "bottom", "shoes"] : ["bottom", "shoes"]).filter(c => c !== cat)) {
@@ -5166,7 +5166,7 @@ const nrm = s => String(s ?? "").toLowerCase().trim().replace(/ä/g, "ae").repla
 const CSV_HEAD = ["Name", "Kategorie", "Art", "Farbe", "Marke", "Größe", "Preis", "Anlass"];
 const CSV_COLS = { name: ["name", "bezeichnung", "teil", "artikel", "titel", "kleidungsstueck", "item"], cat: ["kategorie", "category", "gruppe"], type: ["art", "typ", "type", "sorte"], color: ["farbe", "color", "colour"], brand: ["marke", "brand", "hersteller", "label"], size: ["groesse", "size", "gr"], price: ["preis", "price", "kaufpreis", "neupreis", "eur", "euro"], occ: ["anlass", "anlaesse", "occasion", "occasions"] };
 const CAT_WORDS = { top: ["oberteil", "oberteile", "top", "tops", "shirt", "shirts", "tshirt", "hemd", "bluse", "pullover", "pulli"], bottom: ["hose", "hosen", "rock", "roecke", "unterteil", "jeans", "shorts", "hoserock", "hosenundroecke", "bottom"], dress: ["kleid", "kleider", "dress", "jumpsuit"], suit: ["anzug", "anzuege", "kostuem", "anzugkostuem", "suit"], jacket: ["jacke", "jacken", "mantel", "maentel", "jacket", "blazer"], shoes: ["schuhe", "schuh", "shoes", "sneaker"], swim: ["bademode", "badesachen", "swim", "bikini"], acc: ["accessoire", "accessoires", "zubehoer", "acc", "accessory"], bag: ["tasche", "taschen", "gepaeck", "taschegepaeck", "bag", "koffer", "rucksack"], jewelry: ["schmuck", "jewelry", "jewellery"] };
-const COLOR_WORDS = { dunkelblau: "Navy", marine: "Navy", marineblau: "Navy", khaki: "Oliv", creme: "Beige", cremeweiss: "Beige", ecru: "Beige", sand: "Beige", pink: "Rosa", weinrot: "Bordeaux", dunkelrot: "Bordeaux", jeans: "Denim", jeansblau: "Denim", anthrazit: "Grau", hellgrau: "Grau", dunkelgrau: "Grau", black: "Schwarz", white: "Weiß", grey: "Grau", gray: "Grau", blue: "Blau", green: "Grün", red: "Rot", brown: "Braun", yellow: "Gelb" };
+const COLOR_WORDS = { dunkelblau: "Navy", marine: "Navy", marineblau: "Navy", khaki: "Oliv", creme: "Creme", cremeweiss: "Creme", ecru: "Creme", camel: "Camel", cognac: "Camel", schokobraun: "Schoko", espresso: "Schoko", dunkelbraun: "Schoko", sand: "Beige", pink: "Rosa", weinrot: "Bordeaux", dunkelrot: "Bordeaux", jeans: "Denim", jeansblau: "Denim", anthrazit: "Anthrazit", hellgrau: "Grau", dunkelgrau: "Grau", black: "Schwarz", white: "Weiß", grey: "Grau", gray: "Grau", blue: "Blau", green: "Grün", red: "Rot", brown: "Braun", yellow: "Gelb" };
 const TYPE_ALIAS = [["kapuzenpulli", "Hoodie"], ["kapuzenpullover", "Hoodie"], ["strickpulli", "Pullover"], ["pulli", "Pullover"], ["sweater", "Pullover"], ["tshirt", "T-Shirt"], ["trenchcoat", "Trenchcoat"], ["trench", "Trenchcoat"], ["bomber", "Bomberjacke"], ["fleece", "Fleecejacke"], ["steppjacke", "Steppjacke"], ["loafer", "Loafer"], ["penny", "Loafer"], ["ballerina", "Ballerinas"], ["chelsea", "Chelsea Boots"], ["pantolette", "Pantoletten"], ["slides", "Pantoletten"], ["culotte", "Culotte"], ["lederhose", "Lederhose"], ["schlaghose", "Schlaghose"], ["bootcut", "Schlaghose"], ["minirock", "Minirock"], ["bleistiftrock", "Bleistiftrock"], ["minikleid", "Minikleid"], ["wickelkleid", "Wickelkleid"], ["traegerkleid", "Trägerkleid"], ["slipdress", "Trägerkleid"], ["overshirt", "Overshirt"], ["hemdjacke", "Overshirt"], ["coat", "Mantel"], ["sneakers", "Sneaker"], ["turnschuh", "Sneaker"], ["laufschuh", "Sportschuhe"], ["jeanshose", "Jeans"], ["regenschirm", "Regenschirm"], ["schirm", "Regenschirm"], ["knirps", "Regenschirm"]];
 const OCC_WORDS = { buero: ["buero", "arbeit", "job", "office", "business", "beruf"], freizeit: ["freizeit", "alltag", "casual"], schule: ["schule", "uni", "studium"], sport: ["sport", "training", "gym", "fitness"], abend: ["abend", "party", "ausgehen", "festlich", "feier"] };
 function parseCsv(text) {
