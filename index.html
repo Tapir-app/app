@@ -877,6 +877,31 @@ details.fb-more summary { font-size: 13px; color: var(--muted); cursor: pointer;
 @media (max-height: 700px) { .onb-pick-art .thumb { aspect-ratio: 16 / 9; } .onb-txt h2 { font-size: 29px; } .onb-txt p { font-size: 14.5px; } .onb-slide { gap: 14px; } .onb-row { padding: 9px 12px; } }
 @media (min-width: 600px) { .onb-slide, .onb-foot { padding-left: calc(50% - 220px); padding-right: calc(50% - 220px); } .onb-art > * { max-width: 440px; } }
 @media (prefers-reduced-motion: reduce) { .onb { animation: none; } }
+/* Tapir: Stufen und Abzeichen */
+.tp-stage { background: #f1ede4; border-radius: 22px; padding: 10px 18px 4px; margin-bottom: 14px; }
+.tp-stage .tapir { display: block; width: 100%; max-width: 300px; height: auto; margin: 0 auto; }
+.tp-stage.is-party .tapir { animation: tpHop .9s ease-out 2; }
+@keyframes tpHop { 0%, 100% { transform: translateY(0); } 35% { transform: translateY(-14px) rotate(-3deg); } 60% { transform: translateY(0); } 75% { transform: translateY(-4px); } }
+@media (prefers-reduced-motion: reduce) { .tp-stage.is-party .tapir { animation: none; } }
+.tp-eye { display: block; margin-bottom: 4px; }
+.tp-prog { display: flex; flex-direction: column; gap: 6px; margin: 4px 0 16px; }
+.tp-bar { height: 10px; border-radius: 99px; background: var(--accent-soft); overflow: hidden; }
+.tp-bar i { display: block; height: 100%; min-width: 10px; border-radius: inherit; background: var(--accent); }
+.tp-steps { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; margin-bottom: 20px; }
+.tp-step { display: flex; flex-direction: column; align-items: center; gap: 2px; background: #f1ede4; border-radius: 12px; padding: 6px 2px 5px; min-width: 0; }
+.tp-step .tapir { width: 100%; height: auto; }
+.tp-step span { font-size: 10px; line-height: 1.15; color: #6b655c; text-align: center; overflow-wrap: anywhere; hyphens: auto; max-width: 100%; }
+.tp-step.is-off .tapir { filter: brightness(0) opacity(.16); }
+.tp-step.is-cur { box-shadow: inset 0 0 0 2px var(--accent); }
+.tp-step.is-cur span { color: #2b2725; font-weight: 600; }
+.badges { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.badge { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 3px; padding: 12px 6px; border-radius: 16px; background: var(--surface); box-shadow: var(--shadow); min-width: 0; }
+.badge .medal { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; font-family: var(--font-display); font-size: 17px; font-weight: 500; color: var(--muted); border: 2px dashed var(--line, rgba(0,0,0,.18)); margin-bottom: 4px; }
+.badge.is-on .medal { color: #3b2a07; background: radial-gradient(circle at 35% 30%, #f6dc8c, #d8a93b 70%); border: 2px solid #b5842a; box-shadow: 0 2px 6px rgba(181,132,42,.35); }
+.badge b { font-size: 12.5px; line-height: 1.2; font-weight: 600; }
+.badge span:not(.medal) { font-size: 11px; line-height: 1.3; color: var(--muted); }
+.badge:not(.is-on) b { color: var(--muted); }
+@media (max-width: 359px) { .badges { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 </style>
 </head>
 <body>
@@ -1324,7 +1349,7 @@ const TRACKED = {
   "laundry-done": "Alles aus der Wäsche zurück", "cleaning-done": "Alles aus der Reinigung zurück", "set-status": "Status einzeln geändert",
   "s-new": "Inserat begonnen", "sell-item": "Inserat begonnen", "s-check": "Foto-Check", "s-collage": "Collage erstellt", "s-gen": "Inserattext erstellt",
   "copy-tag": "NFC-Link kopiert", "backup": "Sicherung gespeichert", "open-add": "Neues Teil geöffnet", "q-ai": "Schnellerfassung mit KI",
-  "invite": "Freunde eingeladen", "stats": "Schrank in Zahlen angesehen", "stats-share": "Zahlen als Bild geteilt",
+  "invite": "Freunde eingeladen", "tapir": "Tapir angesehen", "stats": "Schrank in Zahlen angesehen", "stats-share": "Zahlen als Bild geteilt",
   "lend-remind": "An Rückgabe erinnert", "lend-ics": "Rückgabe in Kalender", "wx-pick": "Ort fürs Wetter gewählt", "wash-every": "Waschrhythmus angepasst", "wash-all": "Doch alle gewaschen",
   "av-set": "Figur angepasst", "cat-fold": "Kategorie ein-/ausgeklappt", "cat-move": "Kategorien umsortiert", "tab:woche": "Woche angesehen", "tab:waesche": "Wäsche angesehen", "tab:verkaufen": "Verkaufen angesehen", "fstatus": "Filter genutzt",
   "review": "Wochenrückblick angesehen", "review-share": "Wochenrückblick als Bild geteilt", "share-outfit": "Outfit als Bild geteilt", "share-earn": "Verdienst als Bild geteilt",
@@ -1453,6 +1478,7 @@ const euro = n => n.toLocaleString("de-DE", { style: "currency", currency: "EUR"
 const wornAlready = it => !!it && it.lastWorn === todayIso();
 function wearPatch(it, mode) {
   const p = { wears: (it.wears || 0) + 1, lastWorn: todayIso() };
+  if (meta.trag && it.lastWorn && daysSince(it.lastWorn) > 30) meta.trag.wieder = true; // Abzeichen „Wiederentdeckt“
   const every = washEvery(it);
   if (!every) return p;
   const since = (it.sinceWash || 0) + 1;
@@ -2833,6 +2859,7 @@ function viewSchrank() {
       reviewCard(),
       kfN ? "" : `<button class="cardlink" data-act="trip"><div><b>Koffer</b><span>Reise</span></div></button>`,
       gymLink,
+      tapirCard(),
       `<button class="cardlink" data-act="stats" title="${esc(statsTeaser())}"><div><b>Wert</b><span>${schrankwertShort()}</span></div></button>`].filter(Boolean);
       return `<div class="shortcuts" role="group" aria-label="Mehr">${cards.join("")}</div>`; })()}
     <div class="stats" role="group" aria-label="Filter nach Zustand">${stat("all", all.length, all.length === 1 ? "Teil" : "Teile")}${stat("schrank", clean, "Sauber")}${stat("waesche", laundry, "Wäsche")}${stat("forgotten", forgotten, "Lange her")}</div>
@@ -4193,6 +4220,7 @@ document.addEventListener("click", async e => {
     case "reroll": fillWeekLocal(v); render(); savePlan(); break;
     case "plan-ai": planWithAI(); break;
     case "worn-today": wornToday(); break;
+    case "tapir": count("tapir"); tapirSheet(); break;
     case "laundry-done": bulkBack("waesche"); break;
     case "cleaning-done": bulkBack("reinigung"); break;
     case "d-kiload": if (addDraft?.file) kiAdd(addDraft.file); break;
@@ -4285,6 +4313,7 @@ document.addEventListener("click", async e => {
         for (const [id, o] of before) if (byId(id)) await patchItem(id, o);
         if (bag && byId(bag.id)) await patchItem(bag.id, { lastWorn: bagWas });
         const L = meta.wearLog?.[todayIso()]; if (L) meta.wearLog[todayIso()] = L.filter(x => !ids.includes(x));
+        if (meta.trag && !meta.wearLog?.[todayIso()]?.length) meta.trag.days = meta.trag.days.filter(x => x !== todayIso());
         meta.gym = gymWas; saveMeta(); render(); toast("Rückgängig gemacht.");
       } });
       break;
@@ -4471,7 +4500,7 @@ function settingsSheet(msg) {
   });
   document.getElementById("restoreInput").addEventListener("change", async ev => {
     const f = ev.target.files?.[0]; if (!f) return;
-    try { const st = await SB.importAll(f); if (st) { for (const k of ["palette", "city", "view", "lastOcc", "trip", "avatar", "catOrder", "catFold", "remind"]) if (st[k] != null) meta[k] = st[k]; meta.wxCache = null; applyPalette(); } state.usingExamples = !SB.hasData(); meta.lastBackupAt = new Date().toISOString(); meta.changes = 0; saveMeta(); count("restore"); closeSheet(); toast("Sicherung geladen."); }
+    try { const st = await SB.importAll(f); if (st) { for (const k of ["palette", "city", "view", "lastOcc", "trip", "avatar", "catOrder", "catFold", "remind", "trag"]) if (st[k] != null) meta[k] = st[k]; meta.wxCache = null; applyPalette(); } state.usingExamples = !SB.hasData(); meta.lastBackupAt = new Date().toISOString(); meta.changes = 0; saveMeta(); count("restore"); closeSheet(); toast("Sicherung geladen."); }
     catch { toast("Diese Datei ist keine Tragfroh-Sicherung."); }
   });
 }
@@ -4566,11 +4595,142 @@ function logWear(ids) {
   if (!ids.length) return;
   const d = todayIso(), L = meta.wearLog || (meta.wearLog = {});
   L[d] = [...new Set([...(L[d] || []), ...ids])]; trimLog(L); saveMeta();
+  tragAfterWear();
 }
 function logWash(n) {
   if (!n) return;
   const d = todayIso(), L = meta.washLog || (meta.washLog = {});
   L[d] = Math.max(0, (L[d] || 0) + n); trimLog(L); saveMeta();
+}
+
+/* ---------- Tragfroh-Tapir: Stufen und Abzeichen fürs Tragen (nur auf dem Gerät, ohne Geldwert) ---------- */
+// Stufe = Tage, an denen man „Heute getragen“ getippt hat. Der Tapir wächst mit: Baby gestreift (wie echte Tapir-Babys),
+// ab Stufe 2 schwarz-weiß wie ein Schabrackentapir, dazu je Stufe ein Kleidungsstück.
+function tapirSvg(lv, cls = "") {
+  const baby = lv <= 1, ink = baby ? "#8a5a3b" : "#2b2725", lite = baby ? "#f3dfc4" : "#f4f1ea", acc = "var(--accent)";
+  const s = [0.74, 0.74, 0.82, 0.88, 0.94, 1, 1][Math.min(lv, 6)];
+  const leg = (x, c) => `<rect x="${x}" y="88" width="15" height="34" rx="7" fill="${c}"/><rect x="${x - 1}" y="116" width="17" height="7" rx="3.5" fill="#1b1816" opacity=".55"/>`;
+  const body = "M40 64 C40 40 64 34 96 36 C126 38 146 44 150 60 C154 80 142 100 112 102 C84 104 52 102 44 92 C38 84 40 72 40 64Z";
+  const head = "M138 50 C146 36 168 34 178 46 C184 52 186 60 192 66 C197 71 196 79 190 79 C184 79 182 74 176 76 C168 80 154 82 146 76 C138 70 134 60 138 50Z";
+  const deco = baby
+    ? `<g clip-path="url(#tpB${cls})" fill="none" stroke="${lite}" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="22 7"><path d="M44 52 C70 44 110 42 146 52"/><path d="M42 66 C72 58 112 58 150 66"/><path d="M44 80 C74 74 112 74 148 80"/><path d="M52 93 C80 90 110 90 136 93"/></g>`
+    : `<path clip-path="url(#tpB${cls})" d="M20 20 L124 20 C116 34 112 48 114 62 C116 78 120 92 126 110 L20 110 Z" fill="${lite}"/>`;
+  const scarf = `<path d="M134 52 C140 66 150 74 160 76 L156 86 C142 82 132 72 127 58Z" fill="${acc}"/><path d="M140 70 l-6 26 l9 1 l4 -24z" fill="${acc}"/><path d="M137 92 l-2 9 M141 92 l0 9" stroke="${acc}" stroke-width="2.4" stroke-linecap="round"/>`;
+  const beanie = `<path d="M150 42 C152 26 172 24 178 38 Z" fill="${acc}"/><rect x="147" y="38" width="34" height="7" rx="3.5" fill="${acc}" filter="brightness(.8)"/><circle cx="164" cy="23" r="5" fill="${lite}"/>`;
+  const shades = `<path d="M150 50 L162 52" stroke="#1b1816" stroke-width="2.2" stroke-linecap="round"/><path d="M161 49 h15 c1.5 0 2.4 1 2.2 2.4 c-.8 5 -3.6 8 -8.2 8 c-4.6 0 -8.6 -3 -9.4 -8 c-.2 -1.4 .5 -2.4 2 -2.4z" fill="#1b1816"/><path d="M165 52 l5 0" stroke="#fff" stroke-width="1.4" stroke-linecap="round" opacity=".7"/>`;
+  const bag = `<path d="M70 44 C76 62 88 76 100 80" stroke="#6b4a2e" stroke-width="3" fill="none"/><rect x="92" y="74" width="24" height="18" rx="4" fill="#8b5e3c"/><rect x="92" y="74" width="24" height="7" rx="3" fill="#6b4a2e"/>`;
+  const spark = `<g fill="#d8a93b"><path d="M30 26 l2.5 6 l6 2.5 l-6 2.5 l-2.5 6 l-2.5 -6 l-6 -2.5 l6 -2.5z"/><path d="M196 24 l1.8 4.2 l4.2 1.8 l-4.2 1.8 l-1.8 4.2 l-1.8 -4.2 l-4.2 -1.8 l4.2 -1.8z"/><path d="M116 12 l1.5 3.5 l3.5 1.5 l-3.5 1.5 l-1.5 3.5 l-1.5 -3.5 l-3.5 -1.5 l3.5 -1.5z"/></g>`;
+  const crown = `<path d="M150 36 l4 -16 l7 9 l6 -12 l6 12 l7 -9 l3 16 z" fill="#d8a93b" stroke="#b5842a" stroke-width="1.4" stroke-linejoin="round"/><circle cx="167" cy="31" r="2.6" fill="${acc}"/>`;
+  const wear = lv >= 2 ? scarf : "";
+  const top = [lv >= 3 && lv < 5 ? beanie : "", lv >= 6 ? crown : "", lv === 5 ? shades : ""].join("");
+  const eye = lv === 5 ? "" : `<circle cx="168" cy="55" r="3.6" fill="#1b1816"/><circle cx="169.3" cy="53.8" r="1.2" fill="#fff"/>`;
+  return `<svg class="tapir ${cls}" viewBox="0 0 210 130" role="img" aria-label="Tapir, Stufe ${lv}"><defs><clipPath id="tpB${cls}"><path d="${body}"/></clipPath></defs>
+    ${lv >= 5 ? spark : ""}<ellipse cx="108" cy="124" rx="${70 * s}" ry="4" fill="#000" opacity=".08"/>
+    <g transform="translate(105 124) scale(${s}) translate(-105 -124)">
+      ${leg(50, ink)}${leg(70, ink)}
+      <path d="M41 62 c-8 -2 -12 4 -10 10" stroke="${ink}" stroke-width="5" stroke-linecap="round" fill="none"/>
+      <path d="${body}" fill="${ink}"/>${deco}<path d="${body}" fill="none" stroke="${ink}" stroke-width="2.5"/>
+      ${leg(112, ink)}${leg(130, ink)}
+      ${lv >= 4 ? bag : ""}${wear}
+      <g${baby ? ' transform="translate(140 60) scale(1.12) translate(-140 -60)"' : ""}><path d="${head}" fill="${ink}"/>
+      <ellipse cx="150" cy="40" rx="7" ry="10" transform="rotate(-20 150 40)" fill="${ink}" stroke="${lite}" stroke-width="2.5"/>
+      <ellipse cx="174" cy="66" rx="5" ry="3" fill="#e79a9a" opacity=".55"/>
+      ${eye}${top}</g>
+    </g></svg>`;
+}
+const TRAG_STUFEN = [[1, 0, "Tapir-Baby"], [2, 7, "Neugierig"], [3, 20, "Stammgast"], [4, 50, "Stilprofi"], [5, 100, "Star"], [6, 200, "Legende"]];
+const TRAG_TXT = ["", "Frisch dabei und noch gestreift, wie echte Tapir-Babys. Tipp auf „Heute getragen“, dann wächst er.", "Hat sich den ersten Schal aus deinem Schrank geschnappt.", "Kommt jeden Tag vorbei, jetzt mit Mütze.", "Weiß genau, was im Schrank steckt. Mit Umhängetasche.", "Trägt, was da ist, und sieht dabei richtig gut aus.", "Mehr tragen, weniger kaufen: ganz oben angekommen."];
+const tragLevel = n => TRAG_STUFEN.filter(s => n >= s[1]).pop();
+// Abzeichen: einmal verdient, bleiben sie (auch wenn das Teil später gelöscht wird)
+const BADGES = [
+  { id: "erstes", m: "1", t: "Erstes Outfit", d: "Zum ersten Mal „Heute getragen“ getippt", ok: s => s.days >= 1 },
+  { id: "serie3", m: "3", t: "Drei am Stück", d: "3 Tage hintereinander eingetragen", ok: s => s.streak >= 3 },
+  { id: "serie7", m: "7", t: "Ganze Woche", d: "7 Tage hintereinander eingetragen", ok: s => s.streak >= 7 },
+  { id: "lieb10", m: "10×", t: "Lieblingsteil", d: "Ein Teil 10-mal getragen", ok: s => s.maxWears >= 10 },
+  { id: "lieb30", m: "30×", t: "30-Mal-Regel", d: "Ein Teil 30-mal getragen, ganz im Sinne von #30wears", ok: s => s.maxWears >= 30 },
+  { id: "wieder", m: "↺", t: "Wiederentdeckt", d: "Ein Teil nach über 30 Tagen wieder angezogen", ok: s => s.wieder },
+  { id: "haelfte", m: "½", t: "Halber Schrank", d: "In 30 Tagen die Hälfte deiner Kleidung getragen (ab 10 Teilen)", ok: s => s.half },
+  { id: "geteilt", m: "⇄", t: "Geteilt", d: "Ein Teil an jemanden verliehen", ok: s => s.lent },
+  { id: "verkauft", m: "€", t: "Weitergegeben", d: "Ein Teil verkauft statt weggeworfen", ok: s => s.sold },
+  { id: "monat1", m: "1M", t: "Ein Monat dabei", d: "Seit einem Monat mit Tragfroh unterwegs", ok: s => s.months >= 1 && s.active >= 4 },
+  { id: "monat3", m: "3M", t: "Drei Monate dabei", d: "Seit drei Monaten mit Tragfroh unterwegs", ok: s => s.months >= 3 && s.active >= 10 },
+  { id: "jahr1", m: "1J", t: "Ein Jahr dabei", d: "Seit einem Jahr mit Tragfroh unterwegs", ok: s => s.months >= 12 && s.active >= 30 }
+];
+// Läuft erst mit dem eigenen Schrank. Beim ersten Mal zählen schon eingetragene Tage mit (ohne Feier).
+function tragData() {
+  if (state.usingExamples || state.mode !== "db") return null;
+  if (!meta.trag) {
+    const set = new Set();
+    for (const [d, ids] of Object.entries(meta.wearLog || {})) if (ids.some(id => byId(id))) set.add(d);
+    for (const it of state.items) if (it.lastWorn) set.add(it.lastWorn);
+    meta.trag = { days: [...set].sort(), badges: {}, lvlSeen: 0, seen: [], wieder: false };
+    tragEval(true);
+  }
+  return meta.trag;
+}
+function tragStats(T) {
+  let streak = 0, run = 0, prev = null;
+  for (const d of T.days) { run = prev && Math.round((Date.parse(d) - Date.parse(prev)) / 86400000) === 1 ? run + 1 : 1; streak = Math.max(streak, run); prev = d; }
+  const own = state.items, from = iso(new Date(Date.now() - 29 * 86400000)), worn = new Set();
+  for (const [d, ids] of Object.entries(meta.wearLog || {})) if (d >= from) ids.forEach(id => worn.add(id));
+  for (const it of own) if (it.lastWorn && it.lastWorn >= from) worn.add(it.id);
+  const clothes = own.filter(i => REVIEW_CATS.includes(i.cat) && i.status !== "eingelagert");
+  const f = meta.firstOpen ? new Date(meta.firstOpen) : new Date(), n = new Date();
+  return {
+    days: T.days.length, streak, wieder: !!T.wieder,
+    maxWears: own.reduce((a, i) => Math.max(a, i.wears || 0), 0),
+    half: clothes.length >= 10 && clothes.filter(i => worn.has(i.id)).length * 2 >= clothes.length,
+    lent: own.some(i => i.status === "verliehen"), sold: state.listings.some(l => l.status === "verkauft"),
+    months: (n.getFullYear() - f.getFullYear()) * 12 + n.getMonth() - f.getMonth() - (n.getDate() < f.getDate() ? 1 : 0), active: meta.days || 0
+  };
+}
+function tragEval(silent) {
+  const T = meta.trag; if (!T) return { lvUp: 0, fresh: [] };
+  const s = tragStats(T), fresh = [];
+  for (const b of BADGES) if (!T.badges[b.id] && b.ok(s)) { T.badges[b.id] = todayIso(); fresh.push(b); }
+  const lv = tragLevel(s.days)[0], lvUp = lv > T.lvlSeen ? lv : 0;
+  if (silent) { T.lvlSeen = lv; T.seen = Object.keys(T.badges); }
+  saveMeta();
+  return { lvUp: silent ? 0 : lvUp, fresh: silent ? [] : fresh };
+}
+// Nach „Heute getragen“: Tag zählen, neue Stufe feiern, neue Abzeichen kurz melden (nach dem Tragen-Hinweis)
+function tragAfterWear() {
+  const T = tragData(); if (!T) return;
+  const d = todayIso(); if (!T.days.includes(d)) { T.days.push(d); T.days.sort(); }
+  const r = tragEval(false);
+  if (r.lvUp) { T.lvlSeen = r.lvUp; saveMeta(); setTimeout(() => { if (scrim.hidden) tapirSheet(true); else toast(`Dein Tapir ist gewachsen: Stufe ${r.lvUp}!`, { label: "Ansehen", fn: () => tapirSheet(true) }); }, 2600); }
+  else if (r.fresh.length) setTimeout(() => toast(`Neues Abzeichen: ${r.fresh.map(b => b.t).join(", ")}`, { label: "Ansehen", fn: () => tapirSheet() }), 3600);
+}
+function tapirCard() {
+  if (!tapirCard.done && meta.trag && !state.usingExamples) { tapirCard.done = true; tragEval(false); } // z. B. „Ein Monat dabei“ ohne neues Tragen
+  const T = tragData(), lv = T ? tragLevel(T.days.length)[0] : 1, fresh = T && (Object.keys(T.badges).some(k => !T.seen.includes(k)) || tragLevel(T.days.length)[0] > T.lvlSeen);
+  return `<button class="cardlink${fresh ? " is-new" : ""}" data-act="tapir"><div><b>Tapir</b><span>Stufe ${lv}</span></div></button>`;
+}
+function tapirSheet(party) {
+  const T = tragData();
+  if (!T) {
+    openSheet(`<div class="tp-stage">${tapirSvg(1, "tps")}</div>
+      <h2>Dein <em>Tapir</em></h2>
+      <p class="sub">Er wächst mit jedem Tag, an dem du „Heute getragen“ tippst, und sammelt Abzeichen fürs Tragen, Verleihen und Weitergeben. Er startet, sobald du deinen eigenen Schrank hast.</p>
+      <button class="btn btn-primary btn-wide" data-act="pick-open">Startschrank auswählen</button>`);
+    return;
+  }
+  const r = tragEval(false), n = T.days.length, [lv, , name] = tragLevel(n), next = TRAG_STUFEN[lv];
+  if (r.lvUp) { party = true; T.lvlSeen = lv; }
+  T.seen = Object.keys(T.badges); saveMeta();
+  const pct = next ? Math.round((n - TRAG_STUFEN[lv - 1][1]) / (next[1] - TRAG_STUFEN[lv - 1][1]) * 100) : 100;
+  const since = meta.firstOpen ? new Date(meta.firstOpen).toLocaleDateString("de-DE", { month: "long", year: "numeric" }) : "";
+  const steps = TRAG_STUFEN.map(([l, min, nm]) => `<div class="tp-step${l > lv ? " is-off" : ""}${l === lv ? " is-cur" : ""}">${tapirSvg(l, "tpm" + l)}<span>${l > lv ? `${min} Tage` : esc(nm)}</span></div>`).join("");
+  const badges = BADGES.map(b => { const on = T.badges[b.id]; return `<div class="badge${on ? " is-on" : ""}"><span class="medal">${b.m}</span><b>${esc(b.t)}</b><span>${esc(b.d)}${on ? ` · ${dShort(on)}` : ""}</span></div>`; }).join("");
+  openSheet(`<div class="tp-stage${party ? " is-party" : ""}">${tapirSvg(lv, "tps")}</div>
+    <span class="eyebrow tp-eye">Stufe ${lv} von ${TRAG_STUFEN.length}</span>
+    <h2>${party ? "Dein Tapir ist <em>gewachsen</em>!" : `Dein Tapir: <em>${esc(name)}</em>`}</h2>
+    <p class="sub">${party ? `Stufe ${lv}: ${esc(name)}. ` : ""}${TRAG_TXT[lv]}</p>
+    <div class="tp-prog"><div class="tp-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="width:${pct}%"></i></div>
+      <p class="hint"><b>${n} ${n === 1 ? "Tag" : "Tage"}</b> getragen${next ? ` · noch ${next[1] - n} bis Stufe ${next[0]}` : " · höchste Stufe erreicht"}${since ? ` · dabei seit ${since}` : ""}</p></div>
+    <div class="tp-steps">${steps}</div>
+    <div class="set-group"><span class="eyebrow">Abzeichen · ${Object.keys(T.badges).length} von ${BADGES.length}</span><div class="badges">${badges}</div></div>
+    <p class="hint">Nur zum Spaß: Stufen und Abzeichen haben keinen Geldwert. Alles bleibt auf deinem Handy und kommt mit in die Sicherung.</p>`);
 }
 
 /* ---------- Wochenrückblick: sonntags und montags auf der Startseite, sonst über „Schrank in Zahlen“ ---------- */
@@ -5267,7 +5427,7 @@ document.addEventListener("click", async e => {
     case "install": if (installEvt) { installEvt.prompt(); installEvt = null; closeSheet(); } break;
     case "backup": {
       try {
-        const b = await SB.exportAll({ palette: meta.palette || null, city: meta.city || null, view: meta.view || null, lastOcc: meta.lastOcc || null, trip: meta.trip || null, avatar: meta.avatar || null, catOrder: meta.catOrder || null, catFold: meta.catFold || null, remind: meta.remind || null, appVersion: APP_VERSION }); await SB.downloads.save({ filename: `tragfroh-sicherung-${todayIso()}.json`, data: b });
+        const b = await SB.exportAll({ palette: meta.palette || null, city: meta.city || null, view: meta.view || null, lastOcc: meta.lastOcc || null, trip: meta.trip || null, avatar: meta.avatar || null, catOrder: meta.catOrder || null, catFold: meta.catFold || null, remind: meta.remind || null, trag: meta.trag || null, appVersion: APP_VERSION }); await SB.downloads.save({ filename: `tragfroh-sicherung-${todayIso()}.json`, data: b });
         meta.lastBackupAt = new Date().toISOString(); meta.changes = 0; meta.backupSnooze = null; saveMeta();
         toast("Sicherung erstellt. Heb die Datei gut auf."); render();
         if (!scrim.hidden && sheet.querySelector("#restoreInput")) settingsSheet();
@@ -5282,7 +5442,7 @@ document.addEventListener("click", async e => {
       state.items = exampleItems(); state.usingExamples = true; state.plan = emptyPlan(); fillWeekLocal(); closeSheet(); state.tab = "schrank"; render(); break;
     case "wipe":
       if (!state.armedWipe) { state.armedWipe = true; settingsSheet(); break; }
-      state.armedWipe = false; await SB.wipe(); state.items = exampleItems(); state.usingExamples = true; state.plan = emptyPlan(); fillWeekLocal(); state.listings = []; sell.draft = null;
+      state.armedWipe = false; await SB.wipe(); meta.trag = null; meta.wearLog = {}; saveMeta(); state.items = exampleItems(); state.usingExamples = true; state.plan = emptyPlan(); fillWeekLocal(); state.listings = []; sell.draft = null;
       closeSheet(); render(); toast("Alles gelöscht. Du siehst wieder den Beispielschrank."); break;
     case "save-key": {
       const v = document.getElementById("aiKeyInput").value.trim();
