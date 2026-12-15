@@ -39,6 +39,9 @@ def masks(im):
         if k == "t":  # dünne Schattenzipfel unter dem Ärmel abschneiden
             m = np.asarray(Image.fromarray((m * 255).astype(np.uint8)).filter(ImageFilter.MinFilter(7)).filter(ImageFilter.MaxFilter(7))) > 127
         m = keep_big(m, 3 if k == "s" else 9)  # Schuhe (Sandalenriemen) sind schmal
+        if k == "j":  # Löcher in der Jacke (Reißverschluss-Taschen, Metall) schließen, Oberteil bleibt frei
+            cl = Image.fromarray((m * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(21)).filter(ImageFilter.MinFilter(21))
+            m = m | ((np.asarray(cl) > 127) & ~core["t"] & ~core["b"] & (S < .35))
         ring = np.asarray(Image.fromarray((m * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(5))) > 127
         soft = np.clip((S - .15) / .45, 0, 1) * (ring & ~m & loose[k])
         out[k] = np.maximum(m.astype(np.float32), soft)
