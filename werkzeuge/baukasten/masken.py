@@ -11,10 +11,10 @@ from PIL import Image, ImageFilter
 OUT_W, OUT_H = 416, 624
 
 
-def keep_big(m):
+def keep_big(m, er=9):
     """Nur Flächen behalten, die mit einem großen Stück zusammenhängen (kleine Flecken auf der Puppe fallen weg)."""
     img = Image.fromarray((m * 255).astype(np.uint8))
-    seed = np.asarray(img.filter(ImageFilter.MinFilter(9)).filter(ImageFilter.MinFilter(9))) > 127
+    seed = np.asarray(img.filter(ImageFilter.MinFilter(er)).filter(ImageFilter.MinFilter(er))) > 127
     for _ in range(400):
         nxt = (np.asarray(Image.fromarray((seed * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(3))) > 127) & m
         if (nxt == seed).all():
@@ -37,7 +37,7 @@ def masks(im):
         m = np.asarray(Image.fromarray((m * 255).astype(np.uint8)).filter(ImageFilter.MedianFilter(5))) > 127
         if k == "t":  # dünne Schattenzipfel unter dem Ärmel abschneiden
             m = np.asarray(Image.fromarray((m * 255).astype(np.uint8)).filter(ImageFilter.MinFilter(7)).filter(ImageFilter.MaxFilter(7))) > 127
-        m = keep_big(m)
+        m = keep_big(m, 3 if k == "s" else 9)  # Schuhe (Sandalenriemen) sind schmal
         ring = np.asarray(Image.fromarray((m * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(5))) > 127
         soft = np.clip((S - .15) / .45, 0, 1) * (ring & ~m & loose[k])
         out[k] = np.maximum(m.astype(np.float32), soft)

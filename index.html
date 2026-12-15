@@ -2255,7 +2255,9 @@ function pfigHtml(list, cls) {
 // Foto-Outfits (Baukasten, Test): Gemini-Bilder auf Holzpuppe mit Signalfarben (Oberteil rot, Hose grün, Schuhe gelb).
 // Jedes Bild bringt ein Teil mit; die App setzt Oberteil, Hose und Schuhe aus verschiedenen Bildern zusammen und färbt sie um.
 const BK = {
-  herren: { top: { "T-Shirt": "H02", "Hemd": "H03", "Zip-Hoodie": "H04", "Longsleeve": "H05", "Polo": "H06", "Pullover": "H07", "Rollkragenpullover": "H08", "Sweatshirt": "H09" }, bottom: { "Jeans": "H02", "Chino": "H03" }, shoes: { "Sneaker": "H02", "Halbschuhe": "H03" } },
+  herren: { top: { "T-Shirt": "H02", "Hemd": "H03", "Zip-Hoodie": "H04", "Longsleeve": "H05", "Polo": "H06", "Pullover": "H07", "Rollkragenpullover": "H08", "Sweatshirt": "H09", "Hoodie": "H10", "Strickjacke": "H11", "Overshirt": "H12", "Funktionsshirt": "H13", "Tanktop": "H14" },
+    bottom: { "Jeans": "H02", "Chino": "H03", "Stoffhose": "H15", "Jogginghose": "H16", "Shorts": "H17", "Cargohose": "H18" },
+    shoes: { "Sneaker": "H02", "Halbschuhe": "H03", "Loafer": "H19", "Chelsea Boots": "H20", "Stiefel": "H21", "Sportschuhe": "H22", "Sandalen": "H23" } },
   damen: { top: { "T-Shirt": "D01", "Longsleeve": "D02" }, bottom: { "Jeans": "D01" }, shoes: { "Sneaker": "D01" } }
 };
 const BK_ON = true;
@@ -2306,7 +2308,8 @@ async function bkRender(key) {
   const copy = (k, i) => { for (let q = 0; q < 4; q++) { out[i * 4 + q] = D[k][i * 4 + q]; mo[i * 4 + q] = M[k][i * 4 + q]; } };
   const y0 = Math.round(H * .4);
   if (bi !== ti) { // Hose aus dem Hosenbild, erst unterhalb von dessen Oberteil-Saum (sonst doppelter Bund)
-    const lb = has(M[1], 1), ls = has(M[1], 2), legs = grow(lb.map((v, i) => v | ls[i]), 3), top = grow(has(M[0], 0, 8), 1), tb = has(M[1], 0, 128), hem = new Int32Array(W).fill(y0);
+    const lb = has(M[1], 1), ls = has(M[1], 2), ob = has(M[0], 1), os = has(M[0], 2), legs = grow(lb.map((v, i) => v | ls[i] | ob[i] | os[i]), 3), // auch die Hose des Oberteilbilds ersetzen (z. B. Shorts statt Jeans)
+      top = grow(has(M[0], 0, 8), 1), tb = has(M[1], 0, 128), hem = new Int32Array(W).fill(y0);
     for (let xx = 0; xx < W; xx++) for (let y = H - 1; y >= y0; y--) if (tb[y * W + xx]) { hem[xx] = y + 3; break; }
     for (let xx = 0; xx < W; xx++) for (let y = hem[xx]; y < H; y++) { const i = y * W + xx; if (legs[i] && !top[i]) copy(1, i); }
   }
