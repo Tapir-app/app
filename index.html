@@ -392,7 +392,11 @@ a.btn { text-decoration: none; }
 .kar-save .btn { flex: 1; min-height: 46px; }
 .kar-save .btn-inv { background: var(--ink); color: var(--bg); }
 .kar-save .btn-ghost { flex: 0 0 auto; }
-.day-build { background: none; border: 0; padding: 4px 0 0; color: var(--muted); font: inherit; font-size: 13px; font-weight: 500; text-align: left; }
+.day-acts { display: flex; gap: 10px; }
+.day-acts > .btn { flex: 1 1 0; min-width: 0; }
+.btn.day-edit { white-space: nowrap; padding-inline: 12px; background: transparent; color: var(--ink); border: 1.5px solid var(--line, rgba(0,0,0,.16)); box-shadow: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.btn.day-edit svg { width: 18px; height: 18px; flex: none; }
+.day.is-today .btn.day-edit, .today .btn.day-edit, .hero .btn.day-edit { color: var(--inv-fg); border-color: rgba(255,255,255,.35); }
 .kar-stage { position: relative; flex: 1; min-height: 0; margin: 12px 0 0; overflow: hidden; cursor: grab; user-select: none; -webkit-user-select: none; outline: none;
   background: radial-gradient(120% 70% at 50% 46%, var(--surface) 0%, var(--surface) 38%, var(--surface-2) 100%); }
 .kar-stage.drag { cursor: grabbing; }
@@ -1417,6 +1421,7 @@ async function loadWeather(force) {
     else if (state.tab === "schrank" && scrim.hidden && !sell.draft) render();
   } catch {} finally { wxLoading = false; }
 }
+const ICON_EDIT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
 const ICON_UMB = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12.5a8.5 8.5 0 0 1 17 0Z"/><path d="M12 12.5v6a2.2 2.2 0 0 1-4.4 0"/><path d="M12 3.2v.8"/></svg>';
 const ICON_SHARE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5v11"/><path d="m7.8 7.7 4.2-4.2 4.2 4.2"/><path d="M5.5 12v6.2a2.3 2.3 0 0 0 2.3 2.3h8.4a2.3 2.3 0 0 0 2.3-2.3V12"/></svg>';
 const REVIEW_CATS = ["top", "bottom", "dress", "suit", "jacket", "shoes"];
@@ -2765,7 +2770,7 @@ function viewSchrank() {
   const todayCard = `<section class="today" aria-label="Outfit für heute">
       <div class="today-top"><div><span class="eyebrow">Heute · ${dayName} · ${OCC[state.plan.days[tk]?.occ] || ""}</span><h2>${todayItems.length ? "Dein <em>Outfit</em>" : "Noch <em>nichts</em> geplant"}</h2></div><button class="link" data-act="tab" data-v="woche">Woche ›</button></div>
       ${wxStrip}
-      ${todayItems.length ? `${canFigure(todayItems) ? `<div class="look"><div class="look-fig">${figureAny(todayItems)}</div><div class="look-list">${todayItems.map(it => `<button class="look-item${it.status !== "schrank" ? " warn" : ""}" data-act="open-item" data-v="${it.id}"><div class="thumb">${thumb(it)}</div><span>${esc(it.name)}</span></button>`).join("")}<button class="look-more" data-act="kar-build" data-v="${tk}">Outfit erstellen ›</button>${karList("jacket").length >= 2 ? `<button class="look-more" data-act="kar-open" data-v="jacket">Jacken durchblättern ›</button>` : karList("top").length >= 2 ? `<button class="look-more" data-act="kar-open" data-v="top">Oberteile durchblättern ›</button>` : ""}</div></div>`
+      ${todayItems.length ? `${canFigure(todayItems) ? `<div class="look"><div class="look-fig">${figureAny(todayItems)}</div><div class="look-list">${todayItems.map(it => `<button class="look-item${it.status !== "schrank" ? " warn" : ""}" data-act="open-item" data-v="${it.id}"><div class="thumb">${thumb(it)}</div><span>${esc(it.name)}</span></button>`).join("")}<button class="look-more" data-act="kar-build" data-v="${tk}">Outfit selbst ändern ›</button>${karList("jacket").length >= 2 ? `<button class="look-more" data-act="kar-open" data-v="jacket">Jacken durchblättern ›</button>` : karList("top").length >= 2 ? `<button class="look-more" data-act="kar-open" data-v="top">Oberteile durchblättern ›</button>` : ""}</div></div>`
         : `<div class="outfit">${todayItems.map(it => `<button class="mini${it.status !== "schrank" ? " warn" : ""}" data-act="open-item" data-v="${it.id}"><div class="thumb">${thumb(it)}</div><span>${esc(it.name)}</span></button>`).join("")}</div>`}
       <div class="today-acts">${todayItems.every(wornAlready) ? '<button class="btn btn-inv" disabled>Getragen ✓</button>' : '<button class="btn btn-inv" data-act="worn-today">Heute getragen</button>'}<button class="btn btn-share" data-act="share-outfit" data-v="${tk}" aria-label="Outfit als Bild teilen" title="Als Bild teilen">${ICON_SHARE}<span>Teilen</span></button></div>` : `<p class="note">Lass dir die Woche aus sauberen Teilen zusammenstellen oder stell dein Outfit selbst zusammen.</p><button class="btn btn-inv btn-wide" data-act="tab" data-v="woche">Woche planen</button>${state.items.length ? `<button class="look-more" data-act="kar-build" data-v="${tk}">Outfit selbst erstellen ›</button>` : ""}`}
     </section>`;
@@ -2870,11 +2875,10 @@ function viewWoche() {
         </div>
       </div>
       ${minis ? `<div class="outfit-row">${canFigure(items) ? `<div class="mini-fig">${figureAny(items, "", di + 1)}</div>` : ""}<div class="outfit">${minis}</div></div>` : '<p class="note">Noch kein Outfit. Tippe ↻ oder plane die ganze Woche.</p>'}
-      ${state.items.length ? `<button class="day-build" data-act="kar-build" data-v="${k}">${minis ? "Outfit ändern" : "Outfit erstellen"} ›</button>` : ""}
       ${w && w.rain >= RAIN_UMB ? `<p class="rain-line umb">${ICON_UMB}Regenschirm mitnehmen</p>` : ""}
       ${d.note ? `<p class="note">${esc(d.note)}</p>` : ""}
       ${dirty.length ? `<p class="warn-line">${dirty.map(i => esc(i.name)).join(", ")}: ${dirty.length === 1 ? "ist" : "sind"} gerade nicht im Schrank.</p>` : ""}
-      ${k === tk && minis ? (items.every(wornAlready) ? '<button class="btn btn-ghost" disabled>Getragen ✓</button>' : '<button class="btn btn-ghost" data-act="worn-today">Heute getragen</button>') : ""}
+      <div class="day-acts">${state.items.length ? `<button class="btn day-edit" data-act="kar-build" data-v="${k}">${ICON_EDIT}${minis ? "Selbst ändern" : "Selbst zusammenstellen"}</button>` : ""}${k === tk && minis ? (items.every(wornAlready) ? '<button class="btn btn-ghost" disabled>Getragen ✓</button>' : '<button class="btn btn-ghost" data-act="worn-today">Heute getragen</button>') : ""}</div>
     </section>`;
   }).join("");
   return `<div class="stack">
