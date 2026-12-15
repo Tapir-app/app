@@ -45,11 +45,72 @@ def masks(im):
     return out
 
 
+REF = (42, 1207, 425.0)  # Kopf oben, Schuhsohle unten, Hosenmitte (Herren-Puppe, 832x1248)
+
+
+def landmarks(im):
+    hsv = np.asarray(im.convert("HSV")).astype(np.float32)
+    H, S = hsv[..., 0] / 255 * 360, hsv[..., 1] / 255
+    wood = (S > .12) & (S < .5) & (H > 18) & (H < 45)
+    ys, _ = np.nonzero(wood[:, 330:500])
+    shoe = (S > .35) & (H >= 44) & (H < 75)
+    y2, _ = np.nonzero(shoe)
+    pants = (S > .3) & (H >= 78) & (H < 170)
+    _, xb = np.nonzero(pants[900:1100])
+    return ys.min(), y2.max(), (xb.min() + xb.max()) / 2
+
+
+def align(im):
+    """Bilder aus anderem Werkzeug (z. B. AI Studio, 848x1264) auf die Puppe der übrigen Bilder ausrichten."""
+    im = im.resize((832, 1248), Image.LANCZOS)
+    top, bot, cx = landmarks(im)
+    if abs(top - REF[0]) <= 2 and abs(bot - REF[1]) <= 2 and abs(cx - REF[2]) <= 2:
+        return im
+    sc = (REF[1] - REF[0]) / (bot - top)
+    # Ziel = sc * Quelle + t  ->  Quelle = (Ziel - t) / sc
+    tx, ty = REF[2] - sc * cx, REF[0] - sc * top
+    bg = tuple(int(v) for v in np.median(np.asarray(im)[5:40, 5:120].reshape(-1, 3), 0))
+    return im.transform(im.size, Image.AFFINE, (1 / sc, 0, -tx / sc, 0, 1 / sc, -ty / sc), Image.BICUBIC, fillcolor=bg)
+
+
+def bg_field(a):
+    """Hintergrund-Helligkeit als glatte Fläche (quadratisch in x, y), aus den Rändern links/rechts der Puppe geschätzt."""
+    h, w, _ = a.shape
+    yy, xx = np.mgrid[0:h:8, 0:w:8]
+    smp = a[::8, ::8]
+    side = (xx < 220) | (xx > 630)
+    mx, mn = smp.max(-1), smp.min(-1)
+    ok = side & ((mx - mn) < 18) & (mx > 120)
+    X = np.stack([np.ones(ok.sum()), xx[ok] / w, yy[ok] / h, (xx[ok] / w) ** 2, (yy[ok] / h) ** 2, xx[ok] * yy[ok] / w / h], 1)
+    Y, Xg = np.mgrid[0:h, 0:w]
+    G = np.stack([np.ones_like(Xg, dtype=np.float32), Xg / w, Y / h, (Xg / w) ** 2, (Y / h) ** 2, Xg * Y / w / h], -1).astype(np.float32)
+    out = np.zeros((h, w, 3), np.float32)
+    for c in range(3):
+        coef, *_ = np.linalg.lstsq(X, smp[..., c][ok].astype(np.float64), rcond=None)
+        out[..., c] = G @ coef.astype(np.float32)
+    return out
+
+
+REF_BG = None
+
+
+def match_bg(im, ref_path):
+    """Gleicher Hintergrund wie das Bezugsbild (sonst sieht man Kanten, wo Teile aus verschiedenen Bildern zusammenkommen)."""
+    global REF_BG
+    if REF_BG is None:
+        REF_BG = bg_field(np.asarray(Image.open(ref_path).convert("RGB").resize((832, 1248))).astype(np.float32))
+    a = np.asarray(im).astype(np.float32)
+    f = REF_BG / np.maximum(bg_field(a), 1)
+    if np.abs(f - 1).max() < .015:
+        return im
+    return Image.fromarray(np.clip(a * f, 0, 255).astype(np.uint8))
+
+
 def main():
     src, dst, pairs = sys.argv[1], sys.argv[2], sys.argv[3:]
     for p in pairs:
         key, f = p.split("=", 1)
-        im = Image.open(f"{src}/{f}").convert("RGB")
+        im = match_bg(align(Image.open(f"{src}/{f}").convert("RGB")), f"{src}/H02.jpg" if key.startswith("H") else f"{src}/D01-t-shirt-jeans-sneaker.jpg")
         m = masks(im)
         rgb = np.stack([m["t"], m["b"], m["s"]], -1)
         Image.fromarray((rgb * 255).astype(np.uint8)).resize((OUT_W, OUT_H), Image.BOX).save(f"{dst}/{key}-maske.png", optimize=True)
