@@ -2185,7 +2185,7 @@ const PF_PANTS = new Set(["Jeans", "Chino", "Stoffhose", "Jogginghose", "Legging
 const PF_HOOD_Y = 252;
 const PF_ORDER = { shoes: 0, bottom: 1, top: 2, dress: 2, swim: 2, suit: 2.5, jacket: 3 };
 /* Dede 14.12.: Variante B = Kleidung wie getragen, aber ohne Holzpuppe (wie im Online-Shop). Zurück zur Puppe: PF_PUPPE = true */
-const PF_PUPPE = false, PF_Y0 = PF_PUPPE ? 0 : 90;
+const PF_PUPPE = true, PF_Y0 = PF_PUPPE ? 0 : 90;
 function pfigSex() {
   const c = closet(); if (c === "herren" || c === "damen") return c;
   return ["mittel", "lang", "zopf", "dutt"].includes(avatar().hair) ? "damen" : "herren";
@@ -2201,7 +2201,7 @@ function pfTights(list) { // Strumpfhose nur zu Rock, Kleid oder Kostüm: sie gi
 function pfShoe(list) { // Schuhe nur ohne Puppe und nur mit Katalogbild
   // nur unter langen Hosen oder mit Strumpfhose: sonst würden sie ohne Beine weit unten schweben
   const pants = list.some(i => PF_PANTS.has(i.type));
-  if (PF_PUPPE || !(pants || pfTights(list))) return null;
+  if (!PF_PUPPE && !(pants || pfTights(list))) return null;
   return list.find(i => i.cat === "shoes" && PFIG.place[KT(i)] && katalogArt(i));
 }
 function pfLayer(i) { return i.type === "Strumpfhose" ? -1 : i.type === "Body" ? .9 : PF_ORDER[i.cat] + (PF_OPEN.has(i.type) ? .5 : 0); }
@@ -5212,7 +5212,7 @@ function probeSummary() {
   return out.length ? "Geld-Tests: " + out.join(" · ") : "";
 }
 
-const APP_VERSION = "0.39";
+const APP_VERSION = "0.40";
 document.addEventListener("click", async e => {
   const el = e.target.closest("[data-act]"); if (!el) return;
   switch (el.dataset.act) {
