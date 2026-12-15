@@ -394,6 +394,9 @@ a.btn { text-decoration: none; }
 .kar-save .btn-ghost { flex: 0 0 auto; }
 .day-acts { display: flex; gap: 10px; }
 .day-acts > .btn { flex: 1 1 0; min-width: 0; }
+.kv .qty-dd { display: flex; align-items: center; justify-content: flex-end; gap: 12px; flex-wrap: wrap; }
+.stepper.sm button { width: 32px; height: 32px; font-size: 18px; }
+.stepper button:disabled { opacity: .35; }
 .btn.day-edit { white-space: nowrap; padding-inline: 12px; background: transparent; color: var(--ink); border: 1.5px solid var(--line, rgba(0,0,0,.16)); box-shadow: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
 .btn.day-edit svg { width: 18px; height: 18px; flex: none; }
 .day.is-today .btn.day-edit, .today .btn.day-edit, .hero .btn.day-edit { color: var(--inv-fg); border-color: rgba(255,255,255,.35); }
@@ -1931,10 +1934,10 @@ function katLift(hex) {
   const v = (hex || "#9b9ea6").match(/\w\w/g).map(h => parseInt(h, 16) / 255), y = .2126 * v[0] + .7152 * v[1] + .0722 * v[2];
   return (.05 + .02 * Math.max(0, (.35 - y) / .35)).toFixed(3);
 }
-/* Lichter: bei dunklen Farben schwächer, sonst wirkt Schwarz grau */
+/* Lichter (Reißverschluss, Nähte, Glanz): auch bei dunklen Farben fast voll, das Grundfoto bleibt dabei dunkel */
 function katLight(hex) {
   const v = (hex || "#9b9ea6").match(/\w\w/g).map(h => parseInt(h, 16) / 255), y = .2126 * v[0] + .7152 * v[1] + .0722 * v[2];
-  return (.2 + .3 * Math.min(1, y / .35)).toFixed(3);
+  return (.48 + .02 * Math.min(1, y / .35)).toFixed(3); // Schwarz bleibt schwarz, Reißverschluss und Glanz bleiben sichtbar
 }
 /* Katalog-Art eines Teils: Pullover mit Rollkragen hat ein eigenes Foto */
 function KT(it) { return it.type === "Pullover" && it.neck === "rolli" ? "Rollkragenpullover" : it.type; }
@@ -2417,6 +2420,24 @@ async function addItem(data) {
   const { id: _omit, ...body } = item;
   try { await itemsCol.doc(id).set(body); }
   catch (e) { toast(dbErrorText(e)); }
+}
+/* Stückzahl in der Teil-Ansicht: + legt ein gleiches Teil an (frisch, im Schrank), − entfernt eins der gleichen */
+async function qtyAdj(id, d) {
+  const it = byId(id); if (!it) return;
+  const g = sameOf(it);
+  if (d > 0) {
+    if (g.length >= 50) return;
+    const x = { ...it, id: newId(), createdAt: todayIso(), wears: 0, lastWorn: null, status: it.status === "eingelagert" ? "eingelagert" : "schrank" };
+    for (const k of ["lentTo", "lentAt", "lentUntil", "rewears", "sinceWash"]) delete x[k];
+    state.items.push(x);
+    if (persistent() && !state.usingExamples) { noteChange(); const { id: _o, ...body } = x; try { await itemsCol.doc(x.id).set(body); } catch (e) { toast(dbErrorText(e)); } }
+  } else {
+    if (g.length < 2) return;
+    const rest = g.filter(x => x.id !== id).sort((a, b) => (b.status === "schrank") - (a.status === "schrank") || (a.wears || 0) - (b.wears || 0));
+    await removeItem(rest[0].id);
+  }
+  render();
+  const kv = document.getElementById("itemKv"); if (kv) kv.innerHTML = itemKv(it);
 }
 async function removeItem(id) {
   const it = byId(id);
@@ -3307,7 +3328,7 @@ function itemKv(it) {
       <dt>Farbe</dt><dd>${esc(it.color)}${PATTERNS[it.pattern] && PATTERN_CATS.has(it.cat) ? ` · ${PATTERNS[it.pattern]} mit ${esc(color2Of(it))}` : ""}</dd>
       ${it.material?.length ? `<dt>Stoff</dt><dd>${esc(matText(it))}</dd>` : ""}${it.care ? `<dt>Etikett</dt><dd class="care-dd">${careLines(it.care)}</dd>` : ""}${tip ? `<dt>Pflege-Tipp</dt><dd>${tip}</dd>` : ""}${it.origin ? `<dt>Hergestellt in</dt><dd>${esc(it.origin)}</dd>` : ""}
       <dt>Anlass</dt><dd>${(it.occasions || []).map(o => OCC[o]).join(", ") || "–"}</dd>
-      ${sameOf(it).length > 1 ? `<dt>Anzahl</dt><dd>${sameCountText(it)}</dd>` : ""}
+      <dt>Anzahl</dt><dd class="qty-dd"><span>${sameOf(it).length > 1 ? sameCountText(it) : "1 Stück"}</span><span class="stepper sm"><button type="button" data-act="qty-adj" data-v="${esc(it.id)}" data-d="-1" aria-label="Ein Stück weniger"${sameOf(it).length < 2 ? " disabled" : ""}>−</button><button type="button" data-act="qty-adj" data-v="${esc(it.id)}" data-d="1" aria-label="Ein Stück mehr">+</button></span></dd>
       <dt>Getragen</dt><dd>${it.wears || 0}× · ${lastWornText(it)}${sameOf(it).length > 1 ? `<br>Alle ${sameOf(it).length} zusammen: ${sameOf(it).reduce((a, x) => a + (x.wears || 0), 0)}×` : ""}</dd>
       ${it.price > 0 ? `<dt>Pro Tragen</dt><dd>${euro(it.price / Math.max(1, it.wears || 0))}${(it.wears || 0) < 1 ? " (noch nie getragen)" : ""}</dd>` : ""}`;
 }
@@ -4261,6 +4282,7 @@ document.addEventListener("click", async e => {
       toast(`Ausgepackt: ${nW} in der Wäsche, ${ids.length - nW} im Schrank.`);
       break;
     }
+    case "qty-adj": qtyAdj(el.dataset.v, Number(el.dataset.d)); break;
     case "d-qty": addDraft.qty = Math.max(1, Math.min(20, (addDraft.qty || 1) + Number(el.dataset.d))); drawAdd(); break;
     case "i-fit": { state.openDetails = (v || "").split("|")[0]; const it = byId(v.split("|")[0]); if (!it) break; const f = v.split("|")[1]; await patchItem(it.id, { fit: it.fit === f ? null : f }); itemSheet(it.id); break; }
     case "i-type": { state.openDetails = (v || "").split("|")[0]; const it = byId(v.split("|")[0]); if (!it) break; const d = { ...it }; toggleType(d, v.split("|")[1]); await patchItem(it.id, { type: d.type || null, ...(d.neck !== it.neck ? { neck: d.neck } : {}) }); itemSheet(it.id); break; }
