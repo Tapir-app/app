@@ -2498,14 +2498,20 @@ function generateOutfit(occ, weather, used, rain = 0, prev = new Set()) {
   if (suit) { ids.push(pick("suit")); ids.push(pick("top", i => ["Hemd", "Bluse", "Top", "Polo"].includes(i.type) || i.neck === "rolli")); }
   else if (hasDress && (occ === "abend" ? Math.random() < 0.6 : Math.random() < 0.15)) ids.push(pick("dress"));
   else { ids.push(pick("top")); ids.push(pick("bottom")); }
-  if (suit) { if (weather === "kalt" || rain >= 60) ids.push(pick("jacket", i => ["Mantel", "Trenchcoat", "Parka", "Daunenjacke", "Regenjacke"].includes(i.type))); }
+  // Bei Wärme und Regen nur eine leichte Jacke (Regenjacke, Trenchcoat), nie Mantel oder Daunenjacke; ohne leichte Jacke lieber keine
+  const lightRain = i => warmthOf(i) < 2 && (["Regenjacke", "Trenchcoat"].includes(i.type) || i.type === "Jacke" || i.type === "Jeansjacke");
+  if (weather === "warm" && rain >= 60) { if (pool.some(i => i.cat === "jacket" && lightRain(i))) ids.push(pick("jacket", lightRain)); }
+  else if (suit) { if (weather === "kalt" || rain >= 60) ids.push(pick("jacket", i => ["Mantel", "Trenchcoat", "Parka", "Daunenjacke", "Regenjacke"].includes(i.type))); }
   else if (weather !== "warm" || rain >= 60) ids.push(pick("jacket"));
-  ids.push(pick("shoes", suit ? i => ["Halbschuhe", "Loafer", "Pumps", "Stiefeletten", "Chelsea Boots"].includes(i.type) : null));
+  // Offene Schuhe (Sandalen, Pantoletten) nur bei Wärme, ohne Regen und nicht zu Pullover, Mantel & Co.
+  const openOk = weather === "warm" && rain < 60 && !ids.some(id => { const x = byId(id); return x && warmthOf(x) >= 2; });
+  const shoeOk = i => (openOk || !["Sandalen", "Pantoletten"].includes(i.type)) && (!suit || ["Halbschuhe", "Loafer", "Pumps", "Stiefeletten", "Chelsea Boots"].includes(i.type));
+  ids.push(pick("shoes", shoeOk));
   const tights = pool.filter(i => i.type === "Strumpfhose");
   // keine Strumpfhose zu offenen Schuhen (Sandalen, Pantoletten)
   if (tights.length && weather !== "warm" && !ids.some(id => ["Sandalen", "Pantoletten"].includes(byId(id)?.type)) && ids.some(id => { const x = byId(id); return x && (x.cat === "dress" || SKIRTS.has(x.type) || x.type === "Kostüm"); }))
     ids.push(tights[Math.floor(Math.random() * tights.length)].id);
-  const accPool = pool.filter(i => i.cat === "acc" && i.type !== "Strumpfhose" && i.type !== "Regenschirm" && (i.type !== "Krawatte" || ids.some(id => byId(id)?.type === "Hemd")) && (ACC_WEATHER[i.type] ? ACC_WEATHER[i.type] === weather || (ACC_WEATHER[i.type] === "warm" && rain < 30 && weather === "mild" && [3, 4, 5, 6, 7, 8].includes(new Date().getMonth())) : true));
+  const accPool = pool.filter(i => i.cat === "acc" && i.type !== "Strumpfhose" && i.type !== "Regenschirm" && (i.type !== "Krawatte" || ids.some(id => byId(id)?.type === "Hemd")) && (ACC_WEATHER[i.type] === "warm" && rain >= 40 ? false : ACC_WEATHER[i.type] ? ACC_WEATHER[i.type] === weather || (ACC_WEATHER[i.type] === "warm" && rain < 30 && weather === "mild" && [3, 4, 5, 6, 7, 8].includes(new Date().getMonth())) : true));
   const seasonal = accPool.filter(i => ACC_WEATHER[i.type] === weather);
   const accFrom = seasonal.length ? seasonal : accPool;
   if (accFrom.length && Math.random() < (seasonal.length ? .85 : .5)) ids.push(accFrom[Math.floor(Math.random() * accFrom.length)].id);
