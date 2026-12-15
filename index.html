@@ -286,6 +286,8 @@ a.btn { text-decoration: none; }
 .pfig .pf-g .kat-in { -webkit-mask-size: 100% 100%; mask-size: 100% 100%; }
 .pfig .pf-g .kat-in img { object-fit: fill; position: absolute; inset: 0; width: 100%; height: 100%; }
 .kar-fig .pfig { height: 100%; width: auto; margin: 0 auto; }
+.bkfig { background: #ecebe9; border-radius: 12px; overflow: hidden; filter: none; }
+.bkfig > img { inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .kar-cut .garment.kat { position: absolute; inset: 0; width: 100%; height: 100%; }
 
 .tile .name { font-weight: 600; font-size: 14px; line-height: 1.3; overflow-wrap: anywhere; padding-inline: 2px; }
@@ -2242,7 +2244,92 @@ function pfigHtml(list, cls) {
   return `<div class="pfig${cls ? " " + cls : ""}" role="img" aria-label="Outfit: ${esc(names)}" style="aspect-ratio:${W}/${H}">${PF_PUPPE ? `<img class="pf-base" src="katalog/figur-${sex}${outer ? "-ohne-arme" : ""}${wear.some(i => PF_PANTS.has(i.type)) ? "-ohne-beine" : ""}.webp" alt="" decoding="async">` : ""}${wear.map(i => (i === under ? liningHtml : "") + layer(i)).join("")}${hands}</div>`;
 }
 // Gezeichnete oder Foto-Figur, je nachdem, was das Outfit hergibt
-function figureAny(list, cls, poseNo) { list = list.filter(Boolean); return pfigCan(list) ? pfigHtml(list, cls) : figureSvg(list, cls, poseNo); }
+// Foto-Outfits (Baukasten, Test): Gemini-Bilder auf Holzpuppe mit Signalfarben (Oberteil rot, Hose grün, Schuhe gelb).
+// Jedes Bild bringt ein Teil mit; die App setzt Oberteil, Hose und Schuhe aus verschiedenen Bildern zusammen und färbt sie um.
+const BK = {
+  herren: { top: { "T-Shirt": "H02", "Hemd": "H03", "Zip-Hoodie": "H04", "Longsleeve": "H05", "Polo": "H06", "Pullover": "H07", "Rollkragenpullover": "H08", "Sweatshirt": "H09" }, bottom: { "Jeans": "H02", "Chino": "H03" }, shoes: { "Sneaker": "H02", "Halbschuhe": "H03" } },
+  damen: { top: { "T-Shirt": "D01", "Longsleeve": "D02" }, bottom: { "Jeans": "D01" }, shoes: { "Sneaker": "D01" } }
+};
+const BK_ON = true;
+function bkPick(list) {
+  if (!BK_ON) return null;
+  const sex = pfigSex(), M = BK[sex], wear = list.filter(i => i && !["acc", "jewelry", "bag"].includes(i.cat));
+  const tops = wear.filter(i => i.cat === "top"), bots = wear.filter(i => i.cat === "bottom"), shoes = wear.filter(i => i.cat === "shoes");
+  if (tops.length !== 1 || bots.length !== 1 || shoes.length > 1 || wear.length !== 2 + shoes.length) return null;
+  const t = tops[0], b = bots[0], s = shoes[0] || null;
+  const ok = i => !i.pattern && COLOR_HEX[i.color];
+  if (!M.top[KT(t)] || !M.bottom[b.type] || (s && !M.shoes[s.type]) || ![t, b, s].filter(Boolean).every(ok)) return null;
+  return { sex, t, b, s, key: [M.top[KT(t)], M.bottom[b.type], s ? M.shoes[s.type] : M.bottom[b.type], t.color, b.color, s ? s.color : "Weiß"].join("|") };
+}
+const bkCache = new Map();
+function bkHtml(p, cls) {
+  const names = [p.t, p.b, p.s].filter(Boolean).map(i => i.name).join(", "), u = bkCache.get(p.key);
+  if (!u) setTimeout(bkFill, 0);
+  return `<div class="pfig bkfig${cls ? " " + cls : ""}" role="img" aria-label="Outfit: ${esc(names)}" data-bk="${esc(p.key)}">${u ? `<img src="${u}" alt="">` : ""}</div>`;
+}
+let bkBusy = false;
+async function bkFill() {
+  if (bkBusy) return; bkBusy = true;
+  try {
+    for (;;) {
+      const el = [...document.querySelectorAll(".bkfig[data-bk]")].find(e => !e.querySelector("img"));
+      if (!el) break;
+      const key = el.dataset.bk;
+      let u = bkCache.get(key);
+      if (!u) { try { u = await bkRender(key); } catch (e) { u = "x"; } bkCache.set(key, u); }
+      document.querySelectorAll(`.bkfig[data-bk="${CSS.escape(key)}"]`).forEach(e => { if (!e.querySelector("img") && u !== "x") e.innerHTML = `<img src="${u}" alt="">`; if (u === "x") e.removeAttribute("data-bk"); });
+    }
+  } finally { bkBusy = false; }
+}
+async function bkRender(key) {
+  const [ti, bi, si, tc, bc, sc] = key.split("|");
+  const imgs = await Promise.all([ti, bi, si].map(n => loadImg(`baukasten/${n}.webp`)));
+  const W = imgs[0].naturalWidth, H = imgs[0].naturalHeight, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+  const x = cv.getContext("2d", { willReadFrequently: true });
+  const data = imgs.map(im => { x.clearRect(0, 0, W, H); x.drawImage(im, 0, 0, W, H); return x.getImageData(0, 0, W, H).data; });
+  const N = W * H, hsv = d => { const h = new Float32Array(N), s = new Float32Array(N), v = new Float32Array(N);
+    for (let i = 0; i < N; i++) { const r = d[i * 4] / 255, g = d[i * 4 + 1] / 255, b = d[i * 4 + 2] / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), c = mx - mn;
+      v[i] = mx; s[i] = mx ? c / mx : 0; h[i] = !c ? 0 : mx === r ? (60 * ((g - b) / c) + 360) % 360 : mx === g ? 60 * ((b - r) / c) + 120 : 60 * ((r - g) / c) + 240; }
+    return { h, s, v }; };
+  // Teile erkennen: 1 = Oberteil (rot), 2 = Hose (grün), 3 = Schuhe (gelb)
+  const isT = (h, s, v) => s > .5 && v > .2 && (h < 6 || h > 335), isB = (h, s) => s > .3 && h >= 78 && h < 170, isS = (h, s) => h < 75 && (s > .35 && h >= 44 || s > .5 && h >= 33);
+  const lab = P => { const m = new Uint8Array(N); for (let i = 0; i < N; i++) { const h = P.h[i], s = P.s[i], v = P.v[i]; m[i] = isT(h, s, v) ? 1 : isB(h, s) ? 2 : isS(h, s) ? 3 : 0; } return m; };
+  const grow = (m, r) => { const a = new Uint8Array(N), o = new Uint8Array(N);
+    for (let y = 0; y < H; y++) for (let xx = 0; xx < W; xx++) { let f = 0; for (let k = -r; k <= r && !f; k++) { const q = xx + k; if (q >= 0 && q < W && m[y * W + q]) f = 1; } a[y * W + xx] = f; }
+    for (let y = 0; y < H; y++) for (let xx = 0; xx < W; xx++) { let f = 0; for (let k = -r; k <= r && !f; k++) { const q = y + k; if (q >= 0 && q < H && a[q * W + xx]) f = 1; } o[y * W + xx] = f; }
+    return o; };
+  const sel = (L, ...v) => { const m = new Uint8Array(N); for (let i = 0; i < N; i++) m[i] = v.includes(L[i]) ? 1 : 0; return m; };
+  const [LT, LB, LS] = [data[0], data[1], data[2]].map(d => lab(hsv(d)));
+  const out = new Uint8ClampedArray(data[0]), copy = (src, i) => { out[i * 4] = src[i * 4]; out[i * 4 + 1] = src[i * 4 + 1]; out[i * 4 + 2] = src[i * 4 + 2]; };
+  const y0 = Math.round(H * .4);
+  if (bi !== ti) { // Hose (mit Schuhen) aus dem Hosenbild, das Oberteil darüber bleibt
+    // erst unterhalb des Oberteil-Saums im Hosenbild (sonst doppelter Bund); darüber bleibt die Hose aus dem Oberteilbild
+    const legs = grow(sel(LB, 2, 3), 3), top = grow(sel(LT, 1), 1), hem = new Int32Array(W).fill(y0);
+    for (let xx = 0; xx < W; xx++) for (let y = H - 1; y >= y0; y--) if (LB[y * W + xx] === 1) { hem[xx] = y + 4; break; }
+    for (let xx = 0; xx < W; xx++) for (let y = hem[xx]; y < H; y++) { const i = y * W + xx; if (legs[i] && !top[i]) copy(data[1], i); }
+  }
+  if (si !== bi) { // Schuhe aus dem Schuhbild; wo dort Hose ist, bleibt die Hose
+    const cur = lab(hsv(out)), feet = grow(sel(LS, 3).map((v, i) => v | (cur[i] === 3)), 3), ys = Math.round(H * .8);
+    for (let i = ys * W; i < N; i++) if (feet[i] && LS[i] !== 2) copy(data[2], i);
+  }
+  // Umfärben: Helligkeit des Signaltons bleibt als Schattierung, Farbton kommt vom Teil
+  const P = hsv(out), core = lab(P), cols = { 1: tc, 2: bc, 3: sc }, near = { 1: grow(sel(core, 1), 2), 2: grow(sel(core, 2), 2), 3: grow(sel(core, 3), 2) };
+  const med = {}; for (const k of [1, 2, 3]) { const hist = new Uint32Array(256); let n = 0; for (let i = 0; i < N; i++) if (core[i] == k) { hist[Math.round(P.v[i] * 255)]++; n++; } let c = 0, j = 0; for (; j < 256 && c < n / 2; j++) c += hist[j]; med[k] = Math.max(.2, j / 255); }
+  const rgb = h => [1, 3, 5].map(o => parseInt(h.slice(o, o + 2), 16) / 255);
+  for (let i = 0; i < N; i++) {
+    const h = P.h[i], s = P.s[i], v = P.v[i];
+    const k = (h < 6 || h > 330) ? 1 : (h >= 75 && h < 175) ? 2 : (h >= 33 && h < 75) ? 3 : 0;
+    if (!k || !near[k][i] || s < .12) continue;
+    if (k === 3 && !core[i] && h < 44 && s < .45) continue; // Holzton der Puppe (blasser) nicht mitfärben
+    const w = Math.min(1, (s - .12) / .3), c = rgb(COLOR_HEX[cols[k]] || "#9b9ea6"), m = med[k], sh = Math.min(1.6, v / m), hi = Math.max(0, Math.min(1, (v - m) / (1 - m + 1e-6))) * .35;
+    const g = v * 255; // Rest des Signaltons an den Kanten grau statt farbig
+    for (let q = 0; q < 3; q++) { const b = Math.min(1, c[q] * sh), r = b + hi * (1 - b); out[i * 4 + q] = g * (1 - w) + r * 255 * w; }
+  }
+  x.putImageData(new ImageData(out, W, H), 0, 0);
+  const blob = await new Promise(r => cv.toBlob(r, "image/webp", .9));
+  return URL.createObjectURL(blob);
+}
+function figureAny(list, cls, poseNo) { list = list.filter(Boolean); const bk = bkPick(list); return bk ? bkHtml(bk, cls) : pfigCan(list) ? pfigHtml(list, cls) : figureSvg(list, cls, poseNo); }
 function figureSvg(list, cls, poseNo) {
   list = list.filter(Boolean);
   const av = avatar(), skin = avOpt("skin", av.skin)[2], hairFill = avOpt("hairColor", av.hairColor)[2], k = avOpt("build", av.build)[2];
