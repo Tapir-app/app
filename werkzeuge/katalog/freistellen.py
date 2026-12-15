@@ -2,6 +2,7 @@ import sys, glob, os
 from PIL import Image, ImageFilter, ImageDraw
 import numpy as np
 src, dst = sys.argv[1], sys.argv[2]
+ONLY = set(sys.argv[3:])  # optional: nur diese Schlüssel neu bauen, z. B. 36-lederjacke
 NAMES = {"01-t-shirt":"T-Shirt","02-hemd":"Hemd","03-bluse":"Bluse","05-jeans":"Jeans","06-stoffhose":"Stoffhose","07-rock":"Rock","08-blazer":"Blazer","09-mantel":"Mantel","11-longsleeve":"Longsleeve",
          "04-pullover":"Pullover","78-rollkragenpullover":"Rollkragenpullover","10-sneaker":"Sneaker","12-top":"Top","13-funktionsshirt":"Funktionsshirt","14-sport-bh":"Sport-BH","15-polo":"Polo",
          "16-hoodie":"Hoodie","17-zip-hoodie":"Zip-Hoodie","18-sweatshirt":"Sweatshirt","19-strickjacke":"Strickjacke","20-chino":"Chino",
@@ -78,9 +79,19 @@ def open_holes(m, L):
     return m & ~(big & (L >= 240))
 MEDP = {"55-sonnenbrille": 92}   # Bezugsgrau = Gestell, nicht die dunklen Gläser
 ACCENT = {"55-sonnenbrille": .62}
+# Metallteile (Reißverschlüsse, Druckknöpfe) von Hand eingezeichnet: Linien [(Punkte), halbe Breite] und Kreise (x, y, r) im Originalbild.
+# Sie bleiben silbern statt umgefärbt (eigenes neutrales Akzentbild wie bei der Sonnenbrille).
+METAL = {"36-lederjacke": ([([(404,250),(413,330),(424,385),(446,465),(478,845)],8), ([(648,325),(560,385),(470,447)],6), ([(566,462),(688,378)],7),
+                            ([(364,552),(334,722)],5), ([(658,556),(689,724)],5), ([(197,912),(197,935)],4), ([(830,912),(830,935)],4)],
+                           [(358,237,10),(660,237,10),(392,308,10),(627,308,10),(348,180,10),(683,180,10)])}
+def metal_mask(key, size):
+    mm = Image.new("L", size, 0); d = ImageDraw.Draw(mm); lines, dots = METAL[key]
+    for pts, w in lines: d.line(pts, fill=255, width=2*w, joint="curve")
+    for x, y, r in dots: d.ellipse((x-r, y-r, x+r, y+r), fill=255)
+    return np.asarray(mm) > 0
 for f in sorted(glob.glob(os.path.join(src, "*.jpg"))):
     key = os.path.basename(f)[:-4]
-    if key not in NAMES: continue
+    if key not in NAMES or (ONLY and key not in ONLY): continue
     L = np.asarray(Image.open(f).convert("L"))
     if key in JEWEL: m = mask_jewel(L, {"76-brosche": 247}.get(key, 236))
     elif key in HOLES: m = open_holes(biggest(mask_plane(L) if L[5,5] < 245 else mask_white(L, SHADOW.get(key, 228))), L)
@@ -96,8 +107,9 @@ for f in sorted(glob.glob(os.path.join(src, "*.jpg"))):
     box = (cx-side//2, cy-side//2, cx-side//2+side, cy-side//2+side)
     out = Image.merge("LA", (Image.fromarray(dark), alpha)).crop(box).resize((480,480), Image.LANCZOS).convert("RGBA")
     li = Image.merge("LA", (Image.fromarray(licht), alpha)).crop(box).resize((480,480), Image.LANCZOS).convert("RGBA")
-    if key in ACCENT:  # Teile aus anderem Material (z. B. Brillengläser) werden nicht umgefärbt: eigenes, neutrales Bild darüber
-        am = Image.fromarray((((L.astype(np.float32)/med) < ACCENT[key]) & m).astype(np.uint8)*255).filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.GaussianBlur(1.2))
+    if key in ACCENT or key in METAL:  # Teile aus anderem Material (Brillengläser, Reißverschlüsse) werden nicht umgefärbt: eigenes, neutrales Bild darüber
+        sel = metal_mask(key, L.shape[::-1]) if key in METAL else ((L.astype(np.float32)/med) < ACCENT[key])
+        am = Image.fromarray((sel & m).astype(np.uint8)*255).filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.GaussianBlur(1.2))
         am = Image.fromarray(np.minimum(np.asarray(am), np.asarray(alpha)))
         Image.merge("LA", (Image.fromarray(L), am)).crop(box).resize((480,480), Image.LANCZOS).convert("RGBA").save(os.path.join(dst, key + "-akzent.webp"), quality=86, method=4)
     if key in CUT:

@@ -1942,7 +1942,7 @@ function katLight(hex) {
 /* Katalog-Art eines Teils: Pullover mit Rollkragen hat ein eigenes Foto */
 function KT(it) { return it.type === "Pullover" && it.neck === "rolli" ? "Rollkragenpullover" : it.type; }
 function katStyle(it, u) { const c = COLOR_HEX[it.color] || "#9b9ea6"; return `--kc:${c};--hlo:${katLift(c)};--lio:${katLight(c)};--km:url(${u})${katPattern(it)}`; }
-const KAT_AKZENT = new Set(["Sonnenbrille"]);
+const KAT_AKZENT = new Set(["Sonnenbrille", "Lederjacke"]);
 /* Ebenen eines umgefärbten Katalogbilds: Foto (multiply), Foto hell (screen), Lichter (screen); ggf. neutrales Akzentbild */
 function katLayers(it, u) {
   const b = `katalog/${KATALOG[KT(it)]}`;
