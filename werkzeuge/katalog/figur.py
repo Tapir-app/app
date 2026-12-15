@@ -67,8 +67,8 @@ RULES = {"Hemd": (240, "arm"), "Bluse": (240, "arm"), "Longsleeve": (246, "arm")
          "Jacke": (234, "arm"), "Zip-Jacke": (234, "arm"), "Daunenjacke": (232, "arm"), "Lederjacke": (234, "arm"), "Parka": (270, "sharm"),
          # ab Nr. 79 (Beispielschrank-Thread)
          "Body": (246, "arm"), "Overshirt": (236, "arm"), "Minikleid": (246, "arm"), "Trenchcoat": (232, "arm"), "Steppjacke": (234, "arm"), "Bomberjacke": (234, "arm"), "Fleecejacke": (234, "arm"),
-         "Lederhose": (498, ("h", 600, .84)), "Schlaghose": (498, ("h", 615, .9)), "Culotte": (498, ("h", 470, 1)),
-         "Minirock": (496, ("h", 230, 1)), "Bleistiftrock": (496, ("h", 370, 1)),
+         "Lederhose": (498, ("h", 612, 1.02)), "Schlaghose": (498, ("h", 615, .9)), "Culotte": (498, ("h", 470, 1)),
+         "Minirock": (496, ("h", 290, 1)), "Bleistiftrock": (496, ("h", 370, 1)),
          "Wickelkleid": (250, ("h", 600, 1)), "Trägerkleid": (262, ("h", 700, 1)),
          "Ballerinas": (0, ("foot", 200)), "Loafer": (0, ("foot", 220)), "Chelsea Boots": (0, ("foot", 215)), "Pantoletten": (0, ("foot", 220))}
 FILES = {t: t.lower().replace("ü", "ue").replace("ä", "ae").replace("ö", "oe").replace(" ", "-") for t in RULES}
