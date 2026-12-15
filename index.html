@@ -980,11 +980,11 @@ const TYPES = {
   bottom: ["Jeans", "Chino", "Stoffhose", "Lederhose", "Schlaghose", "Culotte", "Jogginghose", "Leggings", "Radlerhose", "Shorts", "Rock", "Minirock", "Bleistiftrock", "Skihose"],
   dress: ["Sommerkleid", "Etuikleid", "Minikleid", "Wickelkleid", "Trägerkleid", "Abendkleid", "Maxikleid", "Strickkleid", "Blusenkleid", "Jumpsuit"],
   jacket: ["Jacke", "Zip-Jacke", "Blazer", "Mantel", "Trenchcoat", "Parka", "Lederjacke", "Bomberjacke", "Steppjacke", "Fleecejacke", "Daunenjacke", "Skijacke", "Regenjacke", "Weste"],
-  shoes: ["Sneaker", "Halbschuhe", "Loafer", "Ballerinas", "Stiefel", "Stiefeletten", "Chelsea Boots", "Sandalen", "Pantoletten", "Pumps", "Sportschuhe"],
+  shoes: ["Sneaker", "Halbschuhe", "Loafer", "Ballerinas", "Stiefel", "Stiefeletten", "Chelsea Boots", "Sandalen", "Pantoletten", "Pumps", "Sportschuhe", "Gummistiefel", "Wanderschuhe"],
   suit: ["Anzug", "Hosenanzug", "Kostüm", "Smoking"],
   swim: ["Bikini", "Badeanzug", "Badehose", "Badeshorts"],
   acc: ["Sonnenbrille", "Gürtel", "Schal", "Mütze", "Cap", "Hut", "Handschuhe", "Strumpfhose", "Krawatte", "Haarschmuck", "Regenschirm"],
-  bag: ["Tasche", "Rucksack", "Sporttasche", "Reisetasche", "Koffer"],
+  bag: ["Tasche", "Shopper", "Bauchtasche", "Rucksack", "Sporttasche", "Reisetasche", "Koffer"],
   jewelry: ["Armband", "Kette", "Ohrringe", "Ring", "Uhr", "Brosche", "Fußkettchen"]
 };
 const NECKS = { rund: "Rundhals", v: "V-Ausschnitt", kragen: "Kragen", rolli: "Rollkragen", kapuze: "Kapuze", stehkragen: "Stehkragen" };
@@ -1846,7 +1846,7 @@ function patternDef(it, base) {
 /* Katalogbilder (0.38, Entwurf): KI-Fotos in Hellgrau, freigestellt (katalog/*.webp, Werkzeug werkzeuge/katalog/freistellen.py).
    Die App färbt sie per CSS um: Farbfläche in Form des Teils (mask), darüber das Graubild mit „multiply“, ein Hauch „screen“ für Details bei dunklen Farben.
    Muster liegen als Kachel (katPattern) über dem Foto. Nur Arten ohne Bild bleiben Zeichnungen. */
-const KATALOG = { "Rollkragenpullover": "rollkragenpullover",
+const KATALOG = { "Gummistiefel": "gummistiefel", "Wanderschuhe": "wanderschuhe", "Shopper": "shopper", "Bauchtasche": "bauchtasche", "Rollkragenpullover": "rollkragenpullover",
   "Body": "body", "Overshirt": "overshirt", "Culotte": "culotte", "Lederhose": "lederhose", "Schlaghose": "schlaghose", "Minirock": "minirock", "Bleistiftrock": "bleistiftrock",
   "Minikleid": "minikleid", "Wickelkleid": "wickelkleid", "Trägerkleid": "traegerkleid", "Trenchcoat": "trenchcoat", "Steppjacke": "steppjacke", "Bomberjacke": "bomberjacke", "Fleecejacke": "fleecejacke",
   "Ballerinas": "ballerinas", "Loafer": "loafer", "Chelsea Boots": "chelsea-boots", "Pantoletten": "pantoletten", "T-Shirt": "t-shirt", "Longsleeve": "longsleeve", "Hemd": "hemd", "Bluse": "bluse", "Jeans": "jeans", "Stoffhose": "stoffhose", "Rock": "rock", "Blazer": "blazer", "Mantel": "mantel",
@@ -1971,11 +1971,13 @@ function katStyle(it, u) { const c = COLOR_HEX[it.color] || "#9b9ea6"; return `-
 const KAT_AKZENT = new Set(["Sonnenbrille", "Lederjacke"]);
 /* Ebenen eines umgefärbten Katalogbilds: Foto (multiply), Foto hell (screen), Lichter (screen); ggf. neutrales Akzentbild */
 function katLayers(it, u) {
-  const b = `katalog/${KATALOG[KT(it)]}`;
+  const b = u.includes("-kachel") ? u.replace(/\.webp$/, "") : `katalog/${KATALOG[KT(it)]}`;
   return `<span class="kat-in" style="${katStyle(it, u)}"><img src="${u}" alt="" decoding="async"><img class="kat-hl" src="${u}" alt="" decoding="async"><img class="kat-li" src="${b}-licht.webp" alt="" decoding="async" onerror="this.remove()"></span>${KAT_AKZENT.has(it.type) ? `<img class="kat-ak" src="${b}-akzent.webp" alt="" decoding="async" onerror="this.remove()">` : ""}`;
 }
+// Kachel im Schrank: bei manchen Arten ein schöneres Foto als auf der Figur (z. B. Halbschuhe leicht von oben)
+const KAT_TILE = { "Halbschuhe": "halbschuhe-kachel", "Loafer": "loafer-kachel", "Body": "body-kachel", "Overshirt": "overshirt-kachel" };
 function katalogArt(it) {
-  const f = KATALOG[KT(it)];
+  const f = KAT_TILE[KT(it)] || KATALOG[KT(it)];
   if (!f) return "";
   const u = `katalog/${f}.webp`;
   return `<span class="garment kat" aria-hidden="true">${katLayers(it, u)}</span>`;
@@ -2015,6 +2017,7 @@ const FIG_FACE_LIPS = '';
 const FIG_MIRROR = "translate(100 0) scale(-1 1)";
 const FIG_BOW = '<path d="M45 14.2 50 16.4 55 14.2V19.6L50 17.4 45 19.6Z" fill="#1e1f24"/>';
 // Schuhe von vorne für den rechten Fuß (der linke ist gespiegelt)
+Object.assign(TYPE_PATHS, { "Gummistiefel": TYPE_PATHS["Stiefel"], "Wanderschuhe": TYPE_PATHS["Stiefeletten"] });
 const FIG_SHOE_FRONT = {
   "Sneaker": '<path d="M55.2 151.6C55.3 150.2 56.1 149.4 57.3 149.4S59.3 150.2 59.4 151.6L59.2 154.4H55.4Z"/><path d="M53 151.4C55.9 150.7 58.7 150.7 61.6 151.4 62.2 153.6 63.6 156 63.8 158.2 63.9 159 63.6 159.6 63 159.8H51.6C51 159.6 50.7 159 50.8 158.2 51 156 52.4 153.6 53 151.4Z"/><path fill="#000" fill-opacity=".12" stroke="none" d="M51.4 159.2C51.8 157 52.6 155 53.4 153.6 53.6 155.6 53.6 157.6 54 159.4Z"/><path fill="none" stroke-width="1.2" d="M55.3 153.4H59.3M55 155.2H59.6"/><path fill="none" stroke-width="1" d="M51.8 158.2C54.4 156.8 60.2 156.8 62.8 158.2"/><path fill="#f4f1ea" d="M51.4 159.2H63.2C63.8 159.2 64.2 159.6 64.2 160.2V161.6C64.2 162.3 63.7 162.8 63 162.8H51.6C50.9 162.8 50.4 162.3 50.4 161.6V160.2C50.4 159.6 50.8 159.2 51.4 159.2Z"/><path fill="none" stroke="#000" stroke-opacity=".26" stroke-width=".8" stroke-dasharray="1.4 1.4" d="M51.6 161H63"/>',
   "Sportschuhe": '<path d="M55.2 151C55.3 149.6 56.1 148.8 57.3 148.8S59.3 149.6 59.4 151L59.2 154.4H55.4Z"/><path d="M53 151.4C55.9 150.7 58.7 150.7 61.6 151.4 62.2 153.6 63.6 156 63.8 158.2 63.9 159 63.6 159.6 63 159.8H51.6C51 159.6 50.7 159 50.8 158.2 51 156 52.4 153.6 53 151.4Z"/><path fill="#000" fill-opacity=".12" stroke="none" d="M51.4 159.2C51.8 157 52.6 155 53.4 153.6 53.6 155.6 53.6 157.6 54 159.4Z"/><path fill="none" stroke-width="1.2" d="M55.3 153.4H59.3M55 155.2H59.6"/><path fill="none" stroke-width="1.2" d="M52.6 157.8C55.6 156.6 59 156.6 62 157.8"/><path fill="#f4f1ea" d="M51 158.8H63.6C64.2 158.8 64.6 159.2 64.6 159.8V162C64.6 162.7 64.1 163.2 63.4 163.2H51.2C50.5 163.2 50 162.7 50 162V159.8C50 159.2 50.4 158.8 51 158.8Z"/><path fill="none" stroke-width=".9" d="M50.6 161.2H64"/>',
@@ -2023,6 +2026,7 @@ const FIG_SHOE_FRONT = {
   "Stiefel": '<path d="M52.2 139.8C55.6 139.2 59.2 139.2 62.8 139.8 62.6 144 62 148.6 62.2 152.4 62.6 155.4 63.4 157.6 63.6 159.8H51C51.2 157.6 52 155.4 52.4 152.4 52.6 148.6 52.4 144 52.2 139.8Z"/><path fill="#000" fill-opacity=".12" stroke="none" d="M52.3 140.6C53.2 140.4 54 140.3 54.8 140.3 54.6 144.6 54.6 148.8 54.8 152.4 54.2 155 53.8 157.4 53.6 159.4H51.4C51.6 157.2 52.4 155 52.8 152.4 53 148.6 52.8 144.6 52.3 140.6Z"/><path fill="#fff" fill-opacity=".3" stroke="none" d="M60.2 141.4C60.8 145 60.6 148.6 60.6 151.6 60 149 59.6 145 60.2 141.4Z"/><path fill="none" d="M52.4 142.2C55.6 141.6 59.2 141.6 62.6 142.2"/><path fill="#3b302a" d="M51.2 159.4H63.4C64 159.4 64.4 159.8 64.4 160.4V161.6C64.4 162.3 63.9 162.8 63.2 162.8H51.4C50.7 162.8 50.2 162.3 50.2 161.6V160.4C50.2 159.8 50.6 159.4 51.2 159.4Z"/>',
   "Stiefeletten": '<path d="M52.4 145.4C55.6 144.8 59.2 144.8 62.4 145.4 62.2 148.6 62.2 151 62.4 153 62.8 155.6 63.4 157.6 63.6 159.8H51C51.2 157.6 51.8 155.6 52.2 153 52.4 151 52.4 148.6 52.4 145.4Z"/><path fill="#000" fill-opacity=".12" stroke="none" d="M52.5 146.2C53.3 146 54 145.9 54.8 145.9 54.6 148.6 54.6 151 54.8 153 54.2 155.4 53.8 157.4 53.6 159.4H51.4C51.6 157.2 52.2 155.4 52.6 153 52.8 151 52.8 148.6 52.5 146.2Z"/><path fill="none" d="M52.4 147.4C55.6 146.8 59.2 146.8 62.4 147.4"/><path fill="#3b302a" d="M51.2 159.4H63.4C64 159.4 64.4 159.8 64.4 160.4V161.6C64.4 162.3 63.9 162.8 63.2 162.8H51.4C50.7 162.8 50.2 162.3 50.2 161.6V160.4C50.2 159.8 50.6 159.4 51.2 159.4Z"/>'
 };
+Object.assign(FIG_SHOE_FRONT, { "Gummistiefel": FIG_SHOE_FRONT["Stiefel"], "Wanderschuhe": FIG_SHOE_FRONT["Stiefeletten"] });
 // Mütze, Hut, Sonnenbrille: Skizze verkleinert auf den Kopf. [Breite in der Skizze, Mitte x, Bezugshöhe, Breite an der Figur, Höhe an der Figur]
 const FIG_ACC = { "Mütze": [66, 50, 78.5, 21, -5.5], "Hut": [84, 50, 76, 31, -8.5], "Sonnenbrille": [92, 50, 51, 18, -9.5] };
 const FIG_SUIT = { "Anzug": "Stoffhose", "Hosenanzug": "Stoffhose", "Smoking": "Stoffhose", "Kostüm": "Rock" };
@@ -2285,26 +2289,43 @@ const BK = {
     bottom: { "Jeans": "H02", "Chino": "H03", "Stoffhose": "H15", "Jogginghose": "H16", "Shorts": "H17", "Cargohose": "H18" },
     shoes: { "Sneaker": "H02", "Halbschuhe": "H03", "Loafer": "H19", "Chelsea Boots": "H20", "Stiefel": "H21", "Sportschuhe": "H22", "Sandalen": "H23" },
     jacket: { "Blazer": "H24", "Mantel": "H25", "Trenchcoat": "H26", "Parka": "H27", "Daunenjacke": "H30", "Steppjacke": "H31", "Bomberjacke": "H32", "Fleecejacke": "H33", "Jacke": "H28", "Lederjacke": "H29", "Regenjacke": "H34", "Weste": "H36", "Jeansjacke": "H35" } },
-  damen: { top: { "T-Shirt": "D01", "Longsleeve": "D02" }, bottom: { "Jeans": "D01" }, shoes: { "Sneaker": "D01" } }
+  damen: { top: { "T-Shirt": "D01", "Longsleeve": "D02", "Bluse": "D03", "Top": "D04", "Body": "D06", "Pullover": "D07", "Rollkragenpullover": "D08", "Sweatshirt": "D09", "Hoodie": "D10", "Strickjacke": "D11" },
+    bottom: { "Jeans": "D01", "Chino": "D13", "Stoffhose": "D14", "Schlaghose": "D15", "Culotte": "D16", "Lederhose": "D17", "Leggings": "D18", "Jogginghose": "D19", "Shorts": "D20", "Rock": "D21", "Minirock": "D22", "Bleistiftrock": "D23" },
+    dress: { "Sommerkleid": "D24", "Etuikleid": "D24", "Strickkleid": "D24", "Blusenkleid": "D24", "Minikleid": "D25", "Wickelkleid": "D26", "Trägerkleid": "D27", "Jumpsuit": "D28" },
+    shoes: { "Sneaker": "D29", "Pumps": "D30", "Ballerinas": "D31", "Loafer": "D32", "Stiefeletten": "D33", "Stiefel": "D34", "Sandalen": "D35", "Pantoletten": "D36", "Gummistiefel": "D51" },
+    jacket: { "Blazer": "D37", "Mantel": "D38", "Trenchcoat": "D39", "Lederjacke": "D40", "Jeansjacke": "D41", "Daunenjacke": "D42", "Steppjacke": "D43", "Bomberjacke": "D44", "Parka": "D45", "Weste": "D46", "Jacke": "D44" } }
 };
+// Strumpfhose (magenta in den Bildern): unten aus dem Kleidbild (Knie bis Fuß), oben aus dem Minirockbild (Oberschenkel)
+const BK_TIGHTS = ["D49", "D48"];
+const BK_BOOTS = new Set(["H21", "D34", "D51"]); // hohe Stiefel: Hose steckt im Schaft
 const BK_ON = true;
 // Unter offener Jacke sieht man das T-Shirt aus dem Jackenbild: nur Oberteile mit rundem Ausschnitt passen dazu
 const BK_UNDER = new Set(["T-Shirt", "Longsleeve", "Pullover", "Sweatshirt", "Funktionsshirt"]);
 function bkPick(list) {
   if (!BK_ON) return null;
   const sex = pfigSex(), M = BK[sex], wear = list.filter(i => i && !["acc", "jewelry", "bag"].includes(i.cat));
-  const tops = wear.filter(i => i.cat === "top"), bots = wear.filter(i => i.cat === "bottom"), shoes = wear.filter(i => i.cat === "shoes"), jks = wear.filter(i => i.cat === "jacket");
-  if (tops.length !== 1 || bots.length !== 1 || shoes.length > 1 || jks.length > 1 || wear.length !== 2 + shoes.length + jks.length) return null;
-  const t = tops[0], b = bots[0], s = shoes[0] || null, j = jks[0] || null;
+  const tops = wear.filter(i => i.cat === "top"), bots = wear.filter(i => i.cat === "bottom"), dres = wear.filter(i => i.cat === "dress"), shoes = wear.filter(i => i.cat === "shoes"), jks = wear.filter(i => i.cat === "jacket");
   const ok = i => !i.pattern && COLOR_HEX[i.color];
-  if (!M.top[KT(t)] || !M.bottom[b.type] || (s && !M.shoes[s.type]) || ![t, b, s, j].filter(Boolean).every(ok)) return null;
-  if (j && (!M.jacket?.[j.type] || !BK_UNDER.has(KT(t)))) return null;
-  // mit Jacke ist das Jackenbild die Grundlage (Oberteil darunter = sein T-Shirt)
-  return { sex, t, b, s, j, key: [j ? M.jacket[j.type] : M.top[KT(t)], M.bottom[b.type], s ? M.shoes[s.type] : M.bottom[b.type], t.color, b.color, s ? s.color : "Weiß", j ? j.color : ""].join("|") };
+  const tl = list.find(i => i && i.type === "Strumpfhose");
+  if (shoes.length > 1 || jks.length > 1) return null;
+  const s = shoes[0] || null, j = jks[0] || null;
+  if ((s && !M.shoes[s.type]) || (j && !M.jacket?.[j.type])) return null;
+  let t, b = null, ti, bi;
+  if (dres.length === 1 && !tops.length && !bots.length && M.dress?.[dres[0].type]) { // Kleid oder Jumpsuit: ein Bild für oben und unten
+    t = dres[0]; ti = bi = M.dress[t.type];
+  } else if (tops.length === 1 && bots.length === 1 && !dres.length && M.top[KT(tops[0])] && M.bottom[bots[0].type]) {
+    t = tops[0]; b = bots[0]; ti = M.top[KT(t)]; bi = M.bottom[b.type];
+  } else return null;
+  if (wear.length !== 1 + (b ? 1 : 0) + shoes.length + jks.length || ![t, b, s, j].filter(Boolean).every(ok)) return null;
+  const legsOpen = !b || SKIRTS.has(b.type) || b.type === "Shorts";
+  const tc = tl && legsOpen && ok(tl) ? tl.color : ""; // Strumpfhose nur, wo Beine zu sehen sind
+  // mit Jacke ist das Jackenbild die Grundlage (sein T-Shirt bekommt die Farbe des Oberteils)
+  const base = j ? M.jacket[j.type] : ti;
+  return { sex, t, b, s, j, tl: tc ? tl : null, key: [base, bi, s ? M.shoes[s.type] : bi, t.color, b ? b.color : t.color, s ? s.color : "Weiß", j ? j.color : "", tc, b ? "" : "k"].join("|") };
 }
 const bkCache = new Map();
 function bkHtml(p, cls) {
-  const names = [p.t, p.b, p.j, p.s].filter(Boolean).map(i => i.name).join(", "), u = bkCache.get(p.key);
+  const names = [p.t, p.b, p.j, p.s, p.tl].filter(Boolean).map(i => i.name).join(", "), u = bkCache.get(p.key);
   if (!u) setTimeout(bkFill, 0);
   return `<div class="pfig bkfig${cls ? " " + cls : ""}" role="img" aria-label="Outfit: ${esc(names)}" data-bk="${esc(p.key)}">${u ? `<img src="${u}" alt="">` : ""}</div>`;
 }
@@ -2323,7 +2344,7 @@ async function bkFill() {
   } finally { bkBusy = false; }
 }
 async function bkRender(key) {
-  const [ti, bi, si, tc, bc, sc, jc] = key.split("|"), ids = [ti, bi, si];
+  const [ti, bi, si, tc, bc, sc, jc, pc, kl] = key.split("|"), ids = [ti, bi, si];
   // Bild + vorab berechnete Maske (R Oberteil, G Hose, B Schuhe; weiche Kanten aus voller Bildgröße)
   const imgs = await Promise.all(ids.flatMap(n => [loadImg(`baukasten/${n}.webp`), loadImg(`baukasten/${n}-maske.png`)]));
   const W = imgs[0].naturalWidth, H = imgs[0].naturalHeight, N = W * H, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
@@ -2342,23 +2363,45 @@ async function bkRender(key) {
   const copy = (k, i) => { for (let q = 0; q < 4; q++) { out[i * 4 + q] = D[k][i * 4 + q]; mo[i * 4 + q] = M[k][i * 4 + q]; } };
   const y0 = Math.round(H * .4);
   if (bi !== ti) { // Hose aus dem Hosenbild, erst unterhalb von dessen Oberteil-Saum (sonst doppelter Bund)
-    const lb = has(M[1], 1), ls = has(M[1], 2), ob = has(M[0], 1), os = has(M[0], 2), legs = grow(lb.map((v, i) => v | ls[i] | ob[i] | os[i]), 3), // auch die Hose des Oberteilbilds ersetzen (z. B. Shorts statt Jeans)
-      top = grow(has(M[0], 0, 8).map((v, i) => v | jk[i]), 1), tb = has(M[1], 0, 128), hem = new Int32Array(W).fill(y0);
-    for (let xx = 0; xx < W; xx++) for (let y = H - 1; y >= y0; y--) if (tb[y * W + xx]) { hem[xx] = y + 3; break; }
+    const lb = has(M[1], kl ? 0 : 1), ls = has(M[1], 2), ob = has(M[0], 1), os = has(M[0], 2), legs = grow(lb.map((v, i) => v | ls[i] | ob[i] | os[i]), 3), // auch die Hose des Oberteilbilds ersetzen (z. B. Shorts statt Jeans)
+      top = grow((kl ? jk : has(M[0], 0, 8).map((v, i) => v | jk[i])), 1), tb = has(M[1], 0, 128), hem = new Int32Array(W).fill(y0);
+    // Kleid unter Jacke: das Kleid kommt überall unterhalb der Brust aus dem Kleidbild, nur die Jacke bleibt
+    if (!kl) for (let xx = 0; xx < W; xx++) for (let y = H - 1; y >= y0; y--) if (tb[y * W + xx]) { hem[xx] = y + 3; break; }
     for (let xx = 0; xx < W; xx++) for (let y = hem[xx]; y < H; y++) { const i = y * W + xx; if (legs[i] && !top[i]) copy(1, i); }
   }
+  let longP = 0;
   if (si !== bi) { // Schuhe aus dem Schuhbild; wo dort Hose ist, bleibt die Hose
     const a = has(mo, 2), b = has(M[2], 2), feet = grow(a.map((v, i) => v | b[i]), 3), pants = has(M[2], 1, 128), ys = Math.round(H * .8);
+    for (let i = Math.round(H * .78) * W, e = i + W; i < e; i++) if (mo[i * 4 + 1] > 128) longP++; // lange Hose (Röcke enden höher)
     for (let i = ys * W; i < N; i++) if (feet[i] && !pants[i] && !jk[i]) copy(2, i);
+    // hohe Stiefel: Hose steckt im Schaft, also unten das ganze Schuhbild nehmen (sonst schaut die breite Hose seitlich raus)
+    let bt = H; for (let i = Math.round(H * .6) * W; i < N && bt === H; i++) if (b[i]) bt = Math.floor(i / W);
+    if (BK_BOOTS.has(si) && longP > 8 && bt < H * .86) for (let i = bt * W; i < N; i++) if (mo[i * 4 + 1] > 40 && !jk[i]) copy(2, i);
+  }
+  const TM = new Uint8Array(N); // Strumpfhose: auf sichtbare Holzbeine legen
+  if (pc) {
+    const src = await Promise.all(BK_TIGHTS.flatMap(n => [loadImg(`baukasten/${n}.webp`), loadImg(`baukasten/${n}-strumpf.png`)])), SD = [px(src[0]), px(src[2])], SM = [px(src[1]), px(src[3])];
+    const free = i => mo[i * 4] < 40 && mo[i * 4 + 1] < 40 && mo[i * 4 + 2] < 60 && !jk[i];
+    for (let i = Math.round(H * .45) * W; i < N; i++) {
+      if (!free(i)) continue;
+      const k = SM[0][i * 4] >= SM[1][i * 4] ? 0 : 1; if (SM[k][i * 4] <= 20) continue;
+      const w = SM[k][i * 4]; for (let q = 0; q < 3; q++) out[i * 4 + q] = SD[k][i * 4 + q] * w / 255 + out[i * 4 + q] * (1 - w / 255);
+      TM[i] = w;
+    }
   }
   // Umfärben: Helligkeit bleibt als Schattierung, Farbton kommt vom Teil; Kanten anteilig nach Maske
   const V = new Float32Array(N); for (let i = 0; i < N; i++) V[i] = Math.max(out[i * 4], out[i * 4 + 1], out[i * 4 + 2]) / 255;
-  const cols = [tc, bc, sc, jc || "Grau"].map(h => [1, 3, 5].map(o => parseInt((COLOR_HEX[h] || "#9b9ea6").slice(o, o + 2), 16) / 255));
-  const mv = (i, c) => c === 3 ? JM[i] : mo[i * 4 + c];
-  const med = [0, 1, 2, 3].map(c => { const hist = new Uint32Array(256); let n = 0; for (let i = 0; i < N; i++) if (mv(i, c) > 230) { hist[Math.round(V[i] * 255)]++; n++; } let k = 0, j = 0; for (; j < 256 && k < n / 2; j++) k += hist[j]; return Math.max(.2, j / 255); });
+  const cols = [tc, bc, sc, jc || "Grau", pc || "Schwarz"].map(h => [1, 3, 5].map(o => parseInt((COLOR_HEX[h] || "#9b9ea6").slice(o, o + 2), 16) / 255));
+  const mv = (i, c) => c === 4 ? TM[i] : c === 3 ? JM[i] : mo[i * 4 + c];
+  const med = [0, 1, 2, 3, 4].map(c => { const hist = new Uint32Array(256); let n = 0; for (let i = 0; i < N; i++) if (mv(i, c) > 230) { hist[Math.round(V[i] * 255)]++; n++; } let k = 0, j = 0; for (; j < 256 && k < n / 2; j++) k += hist[j]; return Math.max(.2, j / 255); });
   for (let i = 0; i < N; i++) {
-    let c = 0; for (let k = 1; k < 4; k++) if (mv(i, k) > mv(i, c)) c = k;
-    const w = mv(i, c) / 255; if (w < .02) continue;
+    let c = 0; for (let k = 1; k < 5; k++) if (mv(i, k) > mv(i, c)) c = k;
+    const w = mv(i, c) / 255;
+    if (w < .02) { // Signalfarbe ohne Maske (Saum am Ärmel): grau machen
+      const r = out[i * 4], g2 = out[i * 4 + 1], b2 = out[i * 4 + 2], mx = Math.max(r, g2, b2), mn = Math.min(r, g2, b2);
+      if (mx - mn > 90 && !(r >= g2 && g2 >= b2 && (g2 - b2) > (r - g2) * .35)) { const gg = (mx + mn) / 2; out[i * 4] = out[i * 4 + 1] = out[i * 4 + 2] = gg; }
+      continue;
+    }
     const v = V[i], m = med[c], sh = Math.min(1.6, v / m), hi = Math.max(0, Math.min(1, (v - m) / (1 - m + 1e-6))) * .35, col = cols[c];
     // Rest am Rand: ohne Signalfarbe (grau in gleicher Helligkeit), damit kein roter/grüner Saum bleibt
     const g = Math.min(out[i * 4], out[i * 4 + 1], out[i * 4 + 2]) * .5 + v * 127.5;
@@ -2543,8 +2586,9 @@ function generateOutfit(occ, weather, used, rain = 0, prev = new Set()) {
   else if (weather !== "warm" || rain >= 60) ids.push(pick("jacket"));
   // Offene Schuhe (Sandalen, Pantoletten) nur bei Wärme, ohne Regen und nicht zu Pullover, Mantel & Co.
   const openOk = weather === "warm" && rain < 60 && !ids.some(id => { const x = byId(id); return x && warmthOf(x) >= 2; });
-  const shoeOk = i => (openOk || !["Sandalen", "Pantoletten"].includes(i.type)) && (!suit || ["Halbschuhe", "Loafer", "Pumps", "Stiefeletten", "Chelsea Boots"].includes(i.type));
-  ids.push(pick("shoes", shoeOk));
+  const wetOk = i => i.type !== "Gummistiefel" || rain >= 50; // Gummistiefel nur, wenn es nach Regen aussieht
+  const shoeOk = i => wetOk(i) && (openOk || !["Sandalen", "Pantoletten"].includes(i.type)) && (!suit || ["Halbschuhe", "Loafer", "Pumps", "Stiefeletten", "Chelsea Boots"].includes(i.type));
+  ids.push(pick("shoes", rain >= 70 && pool.some(i => i.type === "Gummistiefel") ? i => i.type === "Gummistiefel" : shoeOk));
   const tights = pool.filter(i => i.type === "Strumpfhose");
   // keine Strumpfhose zu offenen Schuhen (Sandalen, Pantoletten)
   if (tights.length && weather !== "warm" && !ids.some(id => ["Sandalen", "Pantoletten"].includes(byId(id)?.type)) && ids.some(id => { const x = byId(id); return x && (x.cat === "dress" || SKIRTS.has(x.type) || x.type === "Kostüm"); }))
@@ -5390,7 +5434,7 @@ function probeSummary() {
   return out.length ? "Geld-Tests: " + out.join(" · ") : "";
 }
 
-const APP_VERSION = "0.42";
+const APP_VERSION = "0.43";
 document.addEventListener("click", async e => {
   const el = e.target.closest("[data-act]"); if (!el) return;
   switch (el.dataset.act) {

@@ -27,12 +27,14 @@ def masks(im):
     hsv = np.asarray(im.convert("HSV")).astype(np.float32)
     H, S, V = hsv[..., 0] / 255 * 360, hsv[..., 1] / 255, hsv[..., 2] / 255
     core = {
-        "t": (S > .68) & (V > .2) & ((H < 6) | (H > 335)),  # Holz-Schatten der Puppe: S .55-.69, H 7-20
+        "t": (S > .68) & (V > .2) & ((H < 6) | (H > (342 if TIGHTS else 335))),  # Holz-Schatten der Puppe: S .55-.69, H 7-20
         "b": (S > .3) & (H >= 78) & (H < 170),
         "s": (H < 75) & (((S > .35) & (H >= 44)) | ((S > .5) & (H >= 33))),
         "j": (S > .35) & (H >= 200) & (H < 290),  # Jacke blau
     }
-    loose = {"t": (H < 12) | (H > 330), "b": (H >= 70) & (H < 180), "s": (H >= 30) & (H < 80), "j": (H >= 190) & (H < 300)}
+    if TIGHTS:
+        core["p"] = (S > .35) & (H >= 300) & (H <= 342)  # Strumpfhose magenta
+    loose = {"p": (H >= 295) & (H < 345), "t": (H < 12) | (H > (345 if TIGHTS else 330)), "b": (H >= 70) & (H < 180), "s": (H >= 30) & (H < 80), "j": (H >= 190) & (H < 300)}
     out = {}
     for k, m in core.items():
         m = np.asarray(Image.fromarray((m * 255).astype(np.uint8)).filter(ImageFilter.MedianFilter(5))) > 127
@@ -49,6 +51,9 @@ def masks(im):
 
 
 REF = (42, 1207, 425.0)  # Kopf oben, Schuhsohle unten, Hosenmitte (Herren-Puppe, 832x1248)
+REF_D = None  # Damen: aus D01 gemessen, Mitte = Schuhmitte (bei Rock/Kleid gibt es keine Hose)
+TIGHTS = False
+DAMEN = False
 
 
 def landmarks(im):
@@ -59,6 +64,9 @@ def landmarks(im):
     shoe = (S > .35) & (H >= 44) & (H < 75)
     y2, _ = np.nonzero(shoe)
     pants = (S > .3) & (H >= 78) & (H < 170)
+    if DAMEN:
+        _, xs = np.nonzero(shoe[1100:])
+        return ys.min(), y2.max(), (xs.min() + xs.max()) / 2
     _, xb = np.nonzero(pants[900:1100])
     return ys.min(), y2.max(), (xb.min() + xb.max()) / 2
 
@@ -67,11 +75,12 @@ def align(im):
     """Bilder aus anderem Werkzeug (z. B. AI Studio, 848x1264) auf die Puppe der übrigen Bilder ausrichten."""
     im = im.resize((832, 1248), Image.LANCZOS)
     top, bot, cx = landmarks(im)
-    if abs(top - REF[0]) <= 2 and abs(bot - REF[1]) <= 2 and abs(cx - REF[2]) <= 2:
+    R = REF_D if DAMEN else REF
+    if abs(top - R[0]) <= 2 and abs(bot - R[1]) <= 2 and abs(cx - R[2]) <= 2:
         return im
-    sc = (REF[1] - REF[0]) / (bot - top)
+    sc = (R[1] - R[0]) / (bot - top)
     # Ziel = sc * Quelle + t  ->  Quelle = (Ziel - t) / sc
-    tx, ty = REF[2] - sc * cx, REF[0] - sc * top
+    tx, ty = R[2] - sc * cx, R[0] - sc * top
     bg = tuple(int(v) for v in np.median(np.asarray(im)[5:40, 5:120].reshape(-1, 3), 0))
     return im.transform(im.size, Image.AFFINE, (1 / sc, 0, -tx / sc, 0, 1 / sc, -ty / sc), Image.BICUBIC, fillcolor=bg)
 
@@ -111,8 +120,15 @@ def match_bg(im, ref_path):
 
 def main():
     src, dst, pairs = sys.argv[1], sys.argv[2], sys.argv[3:]
+    global DAMEN, TIGHTS, REF_D, REF_BG
     for p in pairs:
         key, f = p.split("=", 1)
+        if DAMEN != key.startswith("D"):
+            REF_BG = None
+        DAMEN = key.startswith("D")
+        if DAMEN and REF_D is None:
+            REF_D = landmarks(Image.open(f"{src}/D01-t-shirt-jeans-sneaker.jpg").convert("RGB").resize((832, 1248)))
+        TIGHTS = "strumpfhose" in f
         im = match_bg(align(Image.open(f"{src}/{f}").convert("RGB")), f"{src}/H02.jpg" if key.startswith("H") else f"{src}/D01-t-shirt-jeans-sneaker.jpg")
         m = masks(im)
         rgb = np.stack([m["t"], m["b"], m["s"]], -1)
@@ -120,6 +136,8 @@ def main():
         im.resize((OUT_W, OUT_H), Image.LANCZOS).save(f"{dst}/{key}.webp", quality=90, method=6)
         if (m["j"] > .5).sum() > 2000:  # Jackenbild: eigene Graustufen-Maske
             Image.fromarray((m["j"] * 255).astype(np.uint8)).resize((OUT_W, OUT_H), Image.BOX).save(f"{dst}/{key}-jacke.png", optimize=True)
+        if TIGHTS:
+            Image.fromarray((m["p"] * 255).astype(np.uint8)).resize((OUT_W, OUT_H), Image.BOX).save(f"{dst}/{key}-strumpf.png", optimize=True)
         print(key)
 
 

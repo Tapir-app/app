@@ -3,7 +3,7 @@ from PIL import Image, ImageFilter, ImageDraw
 import numpy as np
 src, dst = sys.argv[1], sys.argv[2]
 ONLY = set(sys.argv[3:])  # optional: nur diese Schlüssel neu bauen, z. B. 36-lederjacke
-NAMES = {"01-t-shirt":"T-Shirt","02-hemd":"Hemd","03-bluse":"Bluse","05-jeans":"Jeans","06-stoffhose":"Stoffhose","07-rock":"Rock","08-blazer":"Blazer","09-mantel":"Mantel","11-longsleeve":"Longsleeve",
+NAMES = {"108-gummistiefel":"Gummistiefel","100-wanderschuhe":"Wanderschuhe","106-shopper":"Shopper","107-bauchtasche":"Bauchtasche","41-halbschuhe-neu":"Halbschuhe","97-loafer-neu":"Loafer","80-overshirt-neu":"Overshirt","79-body-neu":"Body","01-t-shirt":"T-Shirt","02-hemd":"Hemd","03-bluse":"Bluse","05-jeans":"Jeans","06-stoffhose":"Stoffhose","07-rock":"Rock","08-blazer":"Blazer","09-mantel":"Mantel","11-longsleeve":"Longsleeve",
          "04-pullover":"Pullover","78-rollkragenpullover":"Rollkragenpullover","10-sneaker":"Sneaker","12-top":"Top","13-funktionsshirt":"Funktionsshirt","14-sport-bh":"Sport-BH","15-polo":"Polo",
          "16-hoodie":"Hoodie","17-zip-hoodie":"Zip-Hoodie","18-sweatshirt":"Sweatshirt","19-strickjacke":"Strickjacke","20-chino":"Chino",
          "21-jogginghose":"Jogginghose","22-leggings":"Leggings","23-radlerhose":"Radlerhose","24-shorts":"Shorts","25-skihose":"Skihose",
