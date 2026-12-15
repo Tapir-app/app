@@ -30,8 +30,9 @@ def masks(im):
         "t": (S > .68) & (V > .2) & ((H < 6) | (H > 335)),  # Holz-Schatten der Puppe: S .55-.69, H 7-20
         "b": (S > .3) & (H >= 78) & (H < 170),
         "s": (H < 75) & (((S > .35) & (H >= 44)) | ((S > .5) & (H >= 33))),
+        "j": (S > .35) & (H >= 200) & (H < 290),  # Jacke blau
     }
-    loose = {"t": (H < 12) | (H > 330), "b": (H >= 70) & (H < 180), "s": (H >= 30) & (H < 80)}
+    loose = {"t": (H < 12) | (H > 330), "b": (H >= 70) & (H < 180), "s": (H >= 30) & (H < 80), "j": (H >= 190) & (H < 300)}
     out = {}
     for k, m in core.items():
         m = np.asarray(Image.fromarray((m * 255).astype(np.uint8)).filter(ImageFilter.MedianFilter(5))) > 127
@@ -53,6 +54,8 @@ def main():
         rgb = np.stack([m["t"], m["b"], m["s"]], -1)
         Image.fromarray((rgb * 255).astype(np.uint8)).resize((OUT_W, OUT_H), Image.BOX).save(f"{dst}/{key}-maske.png", optimize=True)
         im.resize((OUT_W, OUT_H), Image.LANCZOS).save(f"{dst}/{key}.webp", quality=90, method=6)
+        if (m["j"] > .5).sum() > 2000:  # Jackenbild: eigene Graustufen-Maske
+            Image.fromarray((m["j"] * 255).astype(np.uint8)).resize((OUT_W, OUT_H), Image.BOX).save(f"{dst}/{key}-jacke.png", optimize=True)
         print(key)
 
 
