@@ -878,8 +878,8 @@ details.fb-more summary { font-size: 13px; color: var(--muted); cursor: pointer;
 @media (min-width: 600px) { .onb-slide, .onb-foot { padding-left: calc(50% - 220px); padding-right: calc(50% - 220px); } .onb-art > * { max-width: 440px; } }
 @media (prefers-reduced-motion: reduce) { .onb { animation: none; } }
 /* Tapir: Stufen und Abzeichen */
-.tp-stage { background: #f1ede4; border-radius: 22px; padding: 10px 18px 4px; margin-bottom: 14px; }
-.tp-stage .tapir { display: block; width: 100%; max-width: 300px; height: auto; margin: 0 auto; }
+.tp-stage { flex: none; background: #ede8dc; border-radius: 22px; overflow: hidden; margin-bottom: 14px; }
+.tp-stage .tapir { display: block; width: 100%; height: auto; }
 .tp-stage.is-party .tapir { animation: tpHop .9s ease-out 2; }
 @keyframes tpHop { 0%, 100% { transform: translateY(0); } 35% { transform: translateY(-14px) rotate(-3deg); } 60% { transform: translateY(0); } 75% { transform: translateY(-4px); } }
 @media (prefers-reduced-motion: reduce) { .tp-stage.is-party .tapir { animation: none; } }
@@ -888,10 +888,10 @@ details.fb-more summary { font-size: 13px; color: var(--muted); cursor: pointer;
 .tp-bar { height: 10px; border-radius: 99px; background: var(--accent-soft); overflow: hidden; }
 .tp-bar i { display: block; height: 100%; min-width: 10px; border-radius: inherit; background: var(--accent); }
 .tp-steps { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; margin-bottom: 20px; }
-.tp-step { display: flex; flex-direction: column; align-items: center; gap: 2px; background: #f1ede4; border-radius: 12px; padding: 6px 2px 5px; min-width: 0; }
-.tp-step .tapir { width: 100%; height: auto; }
+.tp-step { flex: none; display: flex; flex-direction: column; align-items: center; gap: 2px; background: #ede8dc; border-radius: 12px; padding: 0 0 5px; min-width: 0; overflow: hidden; }
+.tp-step .tapir { display: block; width: 100%; height: auto; }
 .tp-step span { font-size: 10px; line-height: 1.15; color: #6b655c; text-align: center; overflow-wrap: anywhere; hyphens: auto; max-width: 100%; }
-.tp-step.is-off .tapir { filter: brightness(0) opacity(.16); }
+.tp-step.is-off .tapir { filter: grayscale(1) blur(3px) opacity(.45); }
 .tp-step.is-cur { box-shadow: inset 0 0 0 2px var(--accent); }
 .tp-step.is-cur span { color: #2b2725; font-weight: 600; }
 .badges { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
@@ -4672,37 +4672,10 @@ function logWash(n) {
 /* ---------- Tragfroh-Tapir: Stufen und Abzeichen fürs Tragen (nur auf dem Gerät, ohne Geldwert) ---------- */
 // Stufe = Tage, an denen man „Heute getragen“ getippt hat. Der Tapir wächst mit: Baby gestreift (wie echte Tapir-Babys),
 // ab Stufe 2 schwarz-weiß wie ein Schabrackentapir, dazu je Stufe ein Kleidungsstück.
+// Gemini-Bilder von Dede (2026-12-16), freigestellt nicht nötig: Hintergrund passt zur Kachel
 function tapirSvg(lv, cls = "") {
-  const baby = lv <= 1, ink = baby ? "#8a5a3b" : "#2b2725", lite = baby ? "#f3dfc4" : "#f4f1ea", acc = "var(--accent)";
-  const s = [0.74, 0.74, 0.82, 0.88, 0.94, 1, 1][Math.min(lv, 6)];
-  const leg = (x, c) => `<rect x="${x}" y="88" width="15" height="34" rx="7" fill="${c}"/><rect x="${x - 1}" y="116" width="17" height="7" rx="3.5" fill="#1b1816" opacity=".55"/>`;
-  const body = "M40 64 C40 40 64 34 96 36 C126 38 146 44 150 60 C154 80 142 100 112 102 C84 104 52 102 44 92 C38 84 40 72 40 64Z";
-  const head = "M138 50 C146 36 168 34 178 46 C184 52 186 60 192 66 C197 71 196 79 190 79 C184 79 182 74 176 76 C168 80 154 82 146 76 C138 70 134 60 138 50Z";
-  const deco = baby
-    ? `<g clip-path="url(#tpB${cls})" fill="none" stroke="${lite}" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="22 7"><path d="M44 52 C70 44 110 42 146 52"/><path d="M42 66 C72 58 112 58 150 66"/><path d="M44 80 C74 74 112 74 148 80"/><path d="M52 93 C80 90 110 90 136 93"/></g>`
-    : `<path clip-path="url(#tpB${cls})" d="M20 20 L124 20 C116 34 112 48 114 62 C116 78 120 92 126 110 L20 110 Z" fill="${lite}"/>`;
-  const scarf = `<path d="M134 52 C140 66 150 74 160 76 L156 86 C142 82 132 72 127 58Z" fill="${acc}"/><path d="M140 70 l-6 26 l9 1 l4 -24z" fill="${acc}"/><path d="M137 92 l-2 9 M141 92 l0 9" stroke="${acc}" stroke-width="2.4" stroke-linecap="round"/>`;
-  const beanie = `<path d="M150 42 C152 26 172 24 178 38 Z" fill="${acc}"/><rect x="147" y="38" width="34" height="7" rx="3.5" fill="${acc}" filter="brightness(.8)"/><circle cx="164" cy="23" r="5" fill="${lite}"/>`;
-  const shades = `<path d="M150 50 L162 52" stroke="#1b1816" stroke-width="2.2" stroke-linecap="round"/><path d="M161 49 h15 c1.5 0 2.4 1 2.2 2.4 c-.8 5 -3.6 8 -8.2 8 c-4.6 0 -8.6 -3 -9.4 -8 c-.2 -1.4 .5 -2.4 2 -2.4z" fill="#1b1816"/><path d="M165 52 l5 0" stroke="#fff" stroke-width="1.4" stroke-linecap="round" opacity=".7"/>`;
-  const bag = `<path d="M70 44 C76 62 88 76 100 80" stroke="#6b4a2e" stroke-width="3" fill="none"/><rect x="92" y="74" width="24" height="18" rx="4" fill="#8b5e3c"/><rect x="92" y="74" width="24" height="7" rx="3" fill="#6b4a2e"/>`;
-  const spark = `<g fill="#d8a93b"><path d="M30 26 l2.5 6 l6 2.5 l-6 2.5 l-2.5 6 l-2.5 -6 l-6 -2.5 l6 -2.5z"/><path d="M196 24 l1.8 4.2 l4.2 1.8 l-4.2 1.8 l-1.8 4.2 l-1.8 -4.2 l-4.2 -1.8 l4.2 -1.8z"/><path d="M116 12 l1.5 3.5 l3.5 1.5 l-3.5 1.5 l-1.5 3.5 l-1.5 -3.5 l-3.5 -1.5 l3.5 -1.5z"/></g>`;
-  const crown = `<path d="M150 36 l4 -16 l7 9 l6 -12 l6 12 l7 -9 l3 16 z" fill="#d8a93b" stroke="#b5842a" stroke-width="1.4" stroke-linejoin="round"/><circle cx="167" cy="31" r="2.6" fill="${acc}"/>`;
-  const wear = lv >= 2 ? scarf : "";
-  const top = [lv >= 3 && lv < 5 ? beanie : "", lv >= 6 ? crown : "", lv === 5 ? shades : ""].join("");
-  const eye = lv === 5 ? "" : `<circle cx="168" cy="55" r="3.6" fill="#1b1816"/><circle cx="169.3" cy="53.8" r="1.2" fill="#fff"/>`;
-  return `<svg class="tapir ${cls}" viewBox="0 0 210 130" role="img" aria-label="Tapir, Stufe ${lv}"><defs><clipPath id="tpB${cls}"><path d="${body}"/></clipPath></defs>
-    ${lv >= 5 ? spark : ""}<ellipse cx="108" cy="124" rx="${70 * s}" ry="4" fill="#000" opacity=".08"/>
-    <g transform="translate(105 124) scale(${s}) translate(-105 -124)">
-      ${leg(50, ink)}${leg(70, ink)}
-      <path d="M41 62 c-8 -2 -12 4 -10 10" stroke="${ink}" stroke-width="5" stroke-linecap="round" fill="none"/>
-      <path d="${body}" fill="${ink}"/>${deco}<path d="${body}" fill="none" stroke="${ink}" stroke-width="2.5"/>
-      ${leg(112, ink)}${leg(130, ink)}
-      ${lv >= 4 ? bag : ""}${wear}
-      <g${baby ? ' transform="translate(140 60) scale(1.12) translate(-140 -60)"' : ""}><path d="${head}" fill="${ink}"/>
-      <ellipse cx="150" cy="40" rx="7" ry="10" transform="rotate(-20 150 40)" fill="${ink}" stroke="${lite}" stroke-width="2.5"/>
-      <ellipse cx="174" cy="66" rx="5" ry="3" fill="#e79a9a" opacity=".55"/>
-      ${eye}${top}</g>
-    </g></svg>`;
+  const small = cls.startsWith("tpm");
+  return `<img class="tapir ${cls}" src="tapir/tapir-${Math.min(Math.max(lv, 1), 6)}${small ? "-klein" : ""}.webp" alt="Tapir, Stufe ${lv}" width="${small ? 200 : 640}" height="${small ? 159 : 508}" decoding="async">`;
 }
 const TRAG_STUFEN = [[1, 0, "Tapir-Baby"], [2, 7, "Neugierig"], [3, 20, "Stammgast"], [4, 50, "Stilprofi"], [5, 100, "Star"], [6, 200, "Legende"]];
 const TRAG_TXT = ["", "Frisch dabei und noch gestreift, wie echte Tapir-Babys. Tipp auf „Heute getragen“, dann wächst er.", "Hat sich den ersten Schal aus deinem Schrank geschnappt.", "Kommt jeden Tag vorbei, jetzt mit Mütze.", "Weiß genau, was im Schrank steckt. Mit Umhängetasche.", "Trägt, was da ist, und sieht dabei richtig gut aus.", "Mehr tragen, weniger kaufen: ganz oben angekommen."];

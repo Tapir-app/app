@@ -6,7 +6,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 const OUT = "dist";
-const COPY = ["manifest.webmanifest", "impressum.html", "datenschutz.html", "recht.css", "orte.json", "icons", "fonts", "ki", "katalog", "baukasten"];
+const COPY = ["manifest.webmanifest", "impressum.html", "datenschutz.html", "recht.css", "orte.json", "icons", "fonts", "ki", "katalog", "baukasten", "tapir"];
 const JS = ["shim.js", "sw.js"];
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(OUT);
