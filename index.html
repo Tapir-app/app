@@ -2299,7 +2299,7 @@ const BK = {
 };
 // Strumpfhose (magenta in den Bildern): unten aus dem Kleidbild (Knie bis Fuß), oben aus dem Minirockbild (Oberschenkel)
 const BK_TIGHTS = ["D49", "D48"];
-const BK_TALL = new Set(["SH08", "SD07", "SD10"]); // Schuhbilder mit hohem Schaft: Hose steckt drin
+const BK_TALL = new Set(["SH08", "SD07", "SD10"]), BK_SOLE = new Set(["SH01"]); // Schuhbilder mit hohem Schaft: Hose steckt drin
 const BK_BOOTS = new Set(["H21", "H37", "D34", "D51", "D54"]); // hohe Stiefel: Hose steckt im Schaft
 const BK_ON = true;
 // Anzug = Blazer- und Hosenbild in derselben Farbe
@@ -2394,12 +2394,37 @@ async function bkRender(key) {
     const hem = [0, 0]; for (let i = yb * W; i < N; i++) { const xx = i % W; if (Math.abs(xx - W / 2) < W * .16 && (mo[i * 4] > 128 || mo[i * 4 + 1] > 128)) hem[xx < W / 2 ? 0 : 1] = Math.floor(i / W); }
     for (let i = yb * W; i < N; i++) {
       if (jk[i] || (i < H * .68 * W && Math.abs(i % W - W / 2) > W * .16)) continue; // Arme und Hände bleiben aus dem Grundbild
-      if (Math.floor(i / W) < hem[i % W < W / 2 ? 0 : 1] - 2 && SM[i * 4 + 2] <= 8) continue;
+      { const hl = hem[i % W < W / 2 ? 0 : 1]; if (Math.floor(i / W) < hl - 2 && (SM[i * 4 + 2] <= 8 || hl > H * .75)) continue; } // über dem Saum einer langen Hose kein Schuhschaft
       const boot = tall && SM[i * 4 + 2] > 128 && Math.floor(i / W) > H * .6; // hohe Stiefel: Hose steckt im Schaft
       if (!boot && (mo[i * 4] > 128 || mo[i * 4 + 1] > 128)) continue; // Hose, Rock, Kleid bleiben vorn
       if (!boot && (SM[i * 4] > 8 || SM[i * 4 + 1] > 8)) continue; // Shorts im Schuhbild: dort bleibt das Bild
       for (let q = 0; q < 4; q++) out[i * 4 + q] = D[2][i * 4 + q];
       mo[i * 4] = mo[i * 4 + 1] = 0; mo[i * 4 + 2] = SM[i * 4 + 2];
+    }
+    // kurze Hose/Rock endet über den Shorts des Schuhbilds: Bein aus dem Schuhbild nach oben strecken (kein Absatz am Knie)
+    if (!pc) for (const sd of [0, 1]) {
+      const x0 = Math.round(sd ? W / 2 : W * .34), x1 = Math.round(sd ? W * .66 : W / 2);
+      let h0 = -1; for (let y = Math.round(H * .4); y < yb + 4; y++) for (let xx = x0; xx < x1; xx++) if (mo[(y * W + xx) * 4 + 1] > 128 || mo[(y * W + xx) * 4] > 128) h0 = y;
+      if (h0 < 0 || h0 >= yb - 1) continue;
+      const L = 60, e = Math.min(H - 1, yb + L);
+      for (let y = h0 + 1; y <= e; y++) { const sy = yb + Math.round((y - h0 - 1) * (e - yb) / (e - h0 - 1));
+        for (let xx = x0; xx < x1; xx++) { const i = y * W + xx, j = sy * W + xx;
+          if (jk[i] || mo[i * 4] > 128 || mo[i * 4 + 1] > 128 || SM[j * 4] > 8 || SM[j * 4 + 1] > 8) continue;
+          for (let q = 0; q < 4; q++) out[i * 4 + q] = D[2][j * 4 + q]; mo[i * 4] = mo[i * 4 + 1] = 0; mo[i * 4 + 2] = SM[j * 4 + 2]; } }
+    }
+    // lange Hose: Hosenbein bis auf den Schuh ziehen (sonst schwebt der Saum über dem Knöchel); je Bein ein gerader Saum auf Höhe der Schuhoberkante
+    let st = H; const HS = [[], []];
+    if (!tall) for (const sd of [0, 1]) {
+      const x0 = Math.round(sd ? W / 2 : W * .3), x1 = Math.round(sd ? W * .7 : W / 2), hs = HS[sd];
+      for (let xx = x0; xx < x1; xx++) { let h = -1; for (let y = Math.round(H * .75); y < H; y++) if (mo[(y * W + xx) * 4 + 1] > 128) h = y; hs.push(h);
+        if (h >= 0) for (let y = h + 1; y < Math.min(H, h + 40); y++) if (SM[(y * W + xx) * 4 + 2] > 128) { st = Math.min(st, y); break; } }
+    }
+    if (st < H) for (const sd of [0, 1]) { // beide Beine gleich lang: Saum an der höchsten Schuhoberkante
+      const x0 = Math.round(sd ? W / 2 : W * .3), x1 = Math.round(sd ? W * .7 : W / 2), hs = HS[sd];
+      const e = Math.min(H - 1, st + 3), L = 30;
+      for (let xx = x0; xx < x1; xx++) { const h = hs[xx - x0]; if (h < 0 || h >= e) continue; const a = h - L;
+        for (let y = e; y > a; y--) { const i = y * W + xx, j = (a + Math.round((y - a) * L / (e - a))) * W + xx;
+          if (mo[j * 4 + 1] <= 128) continue; for (let q = 0; q < 4; q++) { out[i * 4 + q] = out[j * 4 + q]; mo[i * 4 + q] = mo[j * 4 + q]; } } }
     }
   } else if (si !== bi) { // Schuhe aus dem Schuhbild; wo dort Hose ist, bleibt die Hose
     const a = has(mo, 2), b = has(M[2], 2), feet = grow(a.map((v, i) => v | b[i]), 3), pants = has(M[2], 1, 8), ys = Math.round(H * .8);
@@ -2451,7 +2476,11 @@ async function bkRender(key) {
   const V = new Float32Array(N); for (let i = 0; i < N; i++) V[i] = Math.max(out[i * 4], out[i * 4 + 1], out[i * 4 + 2]) / 255;
   // Hintergrund merken, solange die Farben noch die des Fotos sind: hell und ohne Farbe, nicht unter voller Maske
   const BG = new Uint8Array(N);
+  const sole = BK_SOLE.has(si) ? 11 : 3; // weiße Sohle unter der Maske (Sneaker)
+  const sb0 = new Int16Array(W).fill(H), sb1 = new Int16Array(W).fill(-1); // Schuhbereich je Spalte: weiße Sohlen sind kein Hintergrund
+  if (bare) for (let i = Math.round(H * .8) * W; i < N; i++) if (mo[i * 4 + 2] > 128) { const xx = i % W, y = Math.floor(i / W); if (y < sb0[xx]) sb0[xx] = y; sb1[xx] = y; }
   for (let i = 0; i < N; i++) {
+    { const xx = i % W, y = Math.floor(i / W); if (y >= sb0[xx] && y <= sb1[xx] + sole) continue; }
     const r = out[i * 4], g = out[i * 4 + 1], b = out[i * 4 + 2], mx = Math.max(r, g, b), c = mx - Math.min(r, g, b), m = Math.max(mo[i * 4], mo[i * 4 + 1], mo[i * 4 + 2], JM[i], TM[i]);
     // ohne Maske: farblos, gelblicher Schimmer vom Schuh oder warmer Bodenschatten unten; rote/grüne Säume bleiben (werden grau)
     const yel = c > 0 && mx === r && g >= b && 60 * (g - b) / c > 48 && 60 * (g - b) / c < 80;
