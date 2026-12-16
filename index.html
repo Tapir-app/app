@@ -2472,7 +2472,7 @@ async function bkRender(key) {
     }
   }
   if (JD) for (let i = 0; i < N; i++) { // Oberteil schaut neben der Jacke raus (T-Shirt-Ärmel breiter als die Schulter): dort gilt das Jackenbild
-    if (JM[i] < 250 && mo[i * 4] > 8 && JO[i * 4] < 8 && JO[i * 4 + 1] < 8 && Math.floor(i / W) < H * .55) {
+    if (JM[i] < 250 && mo[i * 4] > 8 && JO[i * 4] < 8 && JO[i * 4 + 1] < 8 && Math.floor(i / W) < H * .55 && Math.abs(i % W - W / 2) > W * .1) { // nur seitlich (Ärmel), am Hals bleibt der Kragen
       for (let q = 0; q < 4; q++) { out[i * 4 + q] = JD[i * 4 + q]; mo[i * 4 + q] = JO[i * 4 + q]; }
     }
   }
@@ -4976,13 +4976,13 @@ function karBase(cat) {
   const tk = todayKey(), today = (karDraft ? karDraft.ids : state.plan.days[tk]?.items || []).map(byId).filter(Boolean);
   // Bei Oberteilen kommt die Jacke kurz aus, sonst sieht man das Oberteil nicht; beim Anziehen bleibt sie im Outfit
   const keep = (karDraft ? ["top", "bottom", "dress"] : ["top"]).includes(cat) ? today.filter(i => i.cat === "jacket") : [];
-  let base = today.filter(i => i.cat !== cat && !keep.includes(i) && (!["top", "bottom"].includes(cat) || i.cat !== "dress") && (cat !== "dress" || !["top", "bottom"].includes(i.cat)));
+  let base = today.filter(i => i.cat !== cat && !keep.includes(i) && (!["top", "bottom"].includes(cat) || i.cat !== "dress") && (cat !== "dress" || !["top", "bottom"].includes(i.cat)) && !(cat === "bottom" && i.cat === "suit") && !(cat === "suit" && i.cat === "bottom")); // neue Hose ersetzt den Anzug, ein Anzug ersetzt die Hose
   const neutral = ["Schwarz", "Weiß", "Grau", "Navy", "Beige", "Denim", "Creme", "Camel", "Schoko", "Anthrazit"];
   const pick = c => state.items.filter(i => i.cat === c && i.status === "schrank").sort((a, b) => neutral.includes(b.color) - neutral.includes(a.color))[0];
   const dress = base.some(i => i.cat === "dress") || cat === "dress";
   for (const c of (karDraft ? ["top", "bottom", "shoes"] : cat === "jacket" ? ["top", "bottom", "shoes"] : ["bottom", "shoes"]).filter(c => c !== cat)) {
     if (dress && (c === "top" || c === "bottom")) continue;
-    if (c === "bottom" && base.some(i => i.cat === "suit")) continue; // Anzug bringt die Hose mit
+    if (c === "bottom" && (cat === "suit" || base.some(i => i.cat === "suit"))) continue; // Anzug bringt die Hose mit
     if (!base.some(i => i.cat === c)) { const p = pick(c); if (p) base.push(p); }
   }
   return { base, keep, cur: today.find(i => i.cat === cat) };
