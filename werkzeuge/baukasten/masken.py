@@ -4,11 +4,12 @@ Maske: R = Oberteil (rot), G = Hose/Rock (grün), B = Schuhe (gelb), 0..255 = De
 Wird in voller Größe (832x1248) berechnet und dann flächig verkleinert, so werden die Kanten weich.
 Aufruf: python3 -I werkzeuge/baukasten/masken.py <ordner-mit-jpgs> baukasten  ID=datei.jpg ...
 """
+import os
 import sys
 import numpy as np
 from PIL import Image, ImageFilter
 
-OUT_W, OUT_H = 416, 624
+OUT_W, OUT_H = 832, 1248
 
 
 def grow_from(m, seed):
@@ -81,13 +82,21 @@ def landmarks(im):
         _, xs = np.nonzero(shoe[1100:])
         return ys.min(), y2.max(), (xs.min() + xs.max()) / 2
     _, xb = np.nonzero(pants[900:1100])
+    if not len(xb):  # Shorts: keine Hose unten, dann Schuhmitte
+        _, xb = np.nonzero(shoe[1100:])
     return ys.min(), y2.max(), (xb.min() + xb.max()) / 2
 
 
 def align(im):
     """Bilder aus anderem Werkzeug (z. B. AI Studio, 848x1264) auf die Puppe der übrigen Bilder ausrichten."""
     im = im.resize((832, 1248), Image.LANCZOS)
-    top, bot, cx = landmarks(im)
+    if os.environ.get("NOALIGN"):  # alte Bilder, die ohne Ausrichtung entstanden sind
+        return im
+    try:
+        top, bot, cx = landmarks(im)
+    except ValueError:  # Merkmale nicht gefunden: Bild unverändert lassen
+        print("  ohne Ausrichtung")
+        return im
     R = REF_D if DAMEN else REF
     if abs(top - R[0]) <= 2 and abs(bot - R[1]) <= 2 and abs(cx - R[2]) <= 2:
         return im
