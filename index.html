@@ -2327,15 +2327,18 @@ function bkPick(list) {
   if (b && SKIRTS.has(b.type) && coat) { // Rock + Mantel: eigenes Gesamtbild (Mantel, Shirt, Rock)
     if (!under) return null;
     ti = bi = ji = { "Rock": "D56", "Minirock": "D57", "Bleistiftrock": "D58" }[b.type]; if (s && s.type === "Sneaker") si = ti;
-  } else if (b && b.type === "Shorts" && coat) return null;
+  } else if (b && b.type === "Shorts" && coat) { // Shorts + Mantel: eigenes Gesamtbild (nur Damen)
+    if (!under || sex !== "damen") return null;
+    ti = bi = ji = "D63"; if (s && s.type === "Sneaker") si = ti;
+  }
   if (b && (SKIRTS.has(b.type) || b.type === "Shorts") && tl) { // Strumpfhose zum Rock: nur wo ein eigenes Gesamtbild da ist
-    const tb = { "Minirock|Sneaker": "D60", "Rock|Stiefeletten": "D47", "Bleistiftrock|Pumps": "D50" }[b.type + "|" + (s ? s.type : "")];
+    const tb = { "Minirock|Sneaker": "D60", "Minirock|Stiefeletten": "D61", "Minirock|Pumps": "D62", "Rock|Stiefeletten": "D47", "Bleistiftrock|Pumps": "D50" }[b.type + "|" + (s ? s.type : "")];
     if (!tb || coat) return null;
     bi = si = tb;
   }
   if (j && j.type === "Weste" && !["T-Shirt", "Top", "Tanktop", "Bluse"].includes(t.type)) { // Weste über langen Ärmeln
-    if (!["Longsleeve", "Hemd", "Pullover", "Sweatshirt", "Rollkragenpullover"].includes(t.type) || sex !== "damen") return null;
-    ti = ji = "D59";
+    if (sex === "herren") { if (!["Longsleeve", "Hemd", "Pullover", "Sweatshirt"].includes(t.type)) return null; ti = ji = "H39"; }
+    else { if (!["Longsleeve", "Hemd", "Pullover", "Sweatshirt", "Rollkragenpullover"].includes(t.type)) return null; ti = ji = "D59"; }
   }
   if (t.type === "Sport-BH" && !(b && ["Leggings", "Jogginghose", "Laufshorts"].includes(b.type))) return null; // Sport-BH-Bild trägt Leggings mit hohem Bund
   if (wear.length !== 1 + (b && !SU ? 1 : 0) + shoes.length + jks.length + suits.length || ![t, b, s, j].filter(Boolean).every(ok)) return null;
@@ -2379,7 +2382,7 @@ async function bkRender(key) {
   let JO = null; // Maske des Jackenbilds
   if (ji) { const [jm, jd, jo] = await Promise.all([loadImg(`baukasten/${ji}-jacke.png`), loadImg(`baukasten/${ji}.webp`), loadImg(`baukasten/${ji}-maske.png`)]); const a = px(jm); for (let i = 0; i < N; i++) JM[i] = a[i * 4]; JD = px(jd); JO = px(jo); }
   // Schulter hinter dem Kragen: dort zeigt das Jackenbild sein eigenes Shirt; das gehört zur Jacke (sonst Fleck neben dem Hals)
-  if (JO && ji !== "D46" && ji !== "H36" && ji !== "D59") for (let i = 0; i < Math.round(H * .25) * W; i++) if (JO[i * 4] > 128 && JM[i] < 128 && Math.abs(i % W - W / 2) > W * .075) JM[i] = 255;
+  if (JO && ji !== "D46" && ji !== "H36" && ji !== "D59" && ji !== "H39") for (let i = 0; i < Math.round(H * .25) * W; i++) if (JO[i * 4] > 128 && JM[i] < 128 && Math.abs(i % W - W / 2) > W * .075) JM[i] = 255;
   // Futter zwischen den Hosenbeinen des Jackenbilds: über Rock/Kleid nicht zeigen
   const gp = new Uint8Array(N); if (JO && (kl || BK_SKIRT.has(bi))) for (let i = Math.round(H * .5) * W; i < N; i++) { if (!JM[i]) continue; const xx = i % W; let l = 0, r = 0;
     for (let k = 1; k <= 14; k++) { if (xx - k >= 0 && JO[(i - k) * 4 + 1] > 128) l = 1; if (xx + k < W && JO[(i + k) * 4 + 1] > 128) r = 1; } gp[i] = l & r; }
@@ -2489,9 +2492,9 @@ async function bkRender(key) {
       const c = Math.max(out[i * 4], out[i * 4 + 1], out[i * 4 + 2]) - Math.min(out[i * 4], out[i * 4 + 1], out[i * 4 + 2]); TM[i] = Math.min(255, Math.max(0, (c - 12) * 12));
     }
   } else if (pc) {
-    const src = await Promise.all((["D47", "D50", "D60"].includes(bi) ? [bi, bi] : BK_TIGHTS).flatMap(n => [loadImg(`baukasten/${n}.webp`), loadImg(`baukasten/${n}-strumpf.png`)])), SD = [px(src[0]), px(src[2])], SM = [px(src[1]), px(src[3])];
+    const src = await Promise.all((["D47", "D50", "D60", "D61", "D62"].includes(bi) ? [bi, bi] : BK_TIGHTS).flatMap(n => [loadImg(`baukasten/${n}.webp`), loadImg(`baukasten/${n}-strumpf.png`)])), SD = [px(src[0]), px(src[2])], SM = [px(src[1]), px(src[3])];
     const free = i => mo[i * 4] < 40 && mo[i * 4 + 1] < 40 && mo[i * 4 + 2] < 60 && !jk[i];
-    const own = ["D47", "D50", "D60"].includes(bi); // eigenes Rock-mit-Strumpfhose-Bild: Strumpfhose ersetzt auch Hosenreste des Oberteilbilds
+    const own = ["D47", "D50", "D60", "D61", "D62"].includes(bi); // eigenes Rock-mit-Strumpfhose-Bild: Strumpfhose ersetzt auch Hosenreste des Oberteilbilds
     for (let i = Math.round(H * .45) * W; i < N; i++) {
       let si2 = i; if (own && mapA) { const xx = i % W, y = Math.floor(i / W), a = mapA[xx], h = mapH[xx]; if (y >= a && a < H) si2 = Math.min(H - 1, h + Math.floor((y - a) * (H - h) / (H - a))) * W + xx; }
       if (own ? !(M[1][si2 * 4 + 1] < 40 && mo[i * 4] < 40 && mo[i * 4 + 2] < 60 && !jk[i]) : !free(i)) continue;
@@ -2510,7 +2513,7 @@ async function bkRender(key) {
     const a = JM[i] / 255; if (!a || gp[i]) continue;
     for (let q = 0; q < 3; q++) { out[i * 4 + q] = JD[i * 4 + q] * a + out[i * 4 + q] * (1 - a); mo[i * 4 + q] *= 1 - a; }
   }
-  if (JD && ji !== "D46" && ji !== "H36" && ji !== "D59") for (let y = Math.round(H * .36); y < Math.round(H * .62); y++) for (let x = 0; x < W; x++) { // Hände passend zum Jackenärmel aus dem Jackenbild
+  if (JD && ji !== "D46" && ji !== "H36" && ji !== "D59" && ji !== "H39") for (let y = Math.round(H * .36); y < Math.round(H * .62); y++) for (let x = 0; x < W; x++) { // Hände passend zum Jackenärmel aus dem Jackenbild
     if (Math.abs(x - W / 2) < W * .19) continue; const i = y * W + x;
     if (JM[i] > 127 || JO[i * 4] > 8 || JO[i * 4 + 1] > 8 || JO[i * 4 + 2] > 8) continue;
     const jw = bkWood(JD[i * 4], JD[i * 4 + 1], JD[i * 4 + 2]), ow = mo[i * 4] < 8 && mo[i * 4 + 1] < 8 && bkWood(out[i * 4], out[i * 4 + 1], out[i * 4 + 2]);
@@ -2524,7 +2527,7 @@ async function bkRender(key) {
       if (bkWood(JD[i * 4], JD[i * 4 + 1], JD[i * 4 + 2])) for (let q = 0; q < 4; q++) out[i * 4 + q] = JD[i * 4 + q]; else out[i * 4] = out[i * 4 + 1] = out[i * 4 + 2] = 236;
       mo[i * 4] = mo[i * 4 + 1] = mo[i * 4 + 2] = 0; } }
   // hinterer Oberteilkragen schaut neben dem Hals über den Jackenkragen: dort Hals/Hintergrund aus dem Jackenbild
-  if (JD && ti !== "D08" && ti !== "H08" && ji !== "D46" && ji !== "H36" && ji !== "D59") for (let xx = 0; xx < W; xx++) { const dx = Math.abs(xx - W / 2); if (dx < W * .03 || dx > W * .1) continue;
+  if (JD && ti !== "D08" && ti !== "H08" && ji !== "D46" && ji !== "H36" && ji !== "D59" && ji !== "H39") for (let xx = 0; xx < W; xx++) { const dx = Math.abs(xx - W / 2); if (dx < W * .03 || dx > W * .1) continue;
     let jt = -1; for (let y = Math.round(H * .1); y < Math.round(H * .25); y++) if (JM[y * W + xx] > 60) { jt = y; break; }
     if (jt < 0) continue;
     for (let y = Math.max(0, jt - 12); y < jt; y++) { const i = y * W + xx; if (mo[i * 4] <= 8) continue;
