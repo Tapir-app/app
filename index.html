@@ -3099,7 +3099,7 @@ function viewSchrank() {
     </div>`}
     ${state.fStatus === "forgotten" ? '<p class="sub" style="margin:0">Seit über 30 Tagen nicht getragen. Teile für ab und zu, wie Koffer oder Skijacke, erst nach einem Jahr. Gute Kandidaten für die nächste Woche oder zum Weitergeben.</p>' : ""}
     ${tree ? treeView(list) : tiles || `<div class="empty">Keine Teile in dieser Auswahl.</div>`}
-    ${filtered || state.usingExamples || (meta.days || 0) < 2 ? "" : `<div class="banner"><p><b>Gefällt dir die App?</b> Lad Freunde zum Testen ein. Je mehr mitmachen, desto besser wird sie.</p><button class="btn btn-ghost" data-act="invite">Freunde einladen</button></div>`}
+    ${filtered || state.usingExamples || (meta.days || 0) < 2 ? "" : `<div class="banner"><p><b>Gefällt dir die App?</b> Lad Freunde ${NATIVE ? "ein" : "zum Testen ein"}. Je mehr mitmachen, desto besser wird sie.</p><button class="btn btn-ghost" data-act="invite">Freunde einladen</button></div>`}
   </div>`;
 }
 function countText(map, label) {
@@ -4261,7 +4261,7 @@ function viewDraft() {
     body = `<div><h2 class="section-h">Fotos</h2><p class="sub">Wähle 4 bis 20 Fotos aus deiner Galerie: vorne, hinten, Marken- und Größenetikett, Details und Mängel. Tageslicht und ein ruhiger Hintergrund wirken am besten.</p></div>
       <div class="ph-grid">${tiles}<label class="ph-add">${b === "photos" ? '<span class="spin"></span>' : "+ Fotos<br>hinzufügen"}<input type="file" id="sellPhotos" accept="image/*" multiple aria-label="Fotos wählen"></label></div>
       <button class="btn btn-accent btn-wide" data-act="s-check" ${b || !d.photos.length || !canCheck ? "disabled" : ""}>${b === "check" ? '<span class="spin"></span> Fotos werden geprüft…' : (c ? ICON_SPARK + " Nochmal prüfen" : ICON_SPARK + " Fotos prüfen lassen")}</button>
-      ${!(sample && sampleImages) ? `<p class="hint">Ohne KI prüft die App nach einer festen Checkliste.${meta.dev ? " Mit eigenem KI-Schlüssel (Einstellungen) schaut sie sich die Fotos wirklich an." : ""}</p>` : ""}
+      ${!(sample && sampleImages) ? `<p class="hint">Ohne KI prüft die App nach einer festen Checkliste.${meta.dev && !NATIVE ? " Mit eigenem KI-Schlüssel (Einstellungen) schaut sie sich die Fotos wirklich an." : ""}</p>` : ""}
       ${checkPanel}
       <div class="panel">
         <h3 class="h3">Styling-Collage</h3>
@@ -4659,7 +4659,7 @@ if (NATIVE) setTimeout(hideSplash, 4000); // Sicherheit, falls der Start hängt
 let installEvt = null;
 window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvt = e; });
 function settingsSheet(msg) {
-  const key = SB.aiKey(), showAi = !!key || !!meta.dev;
+  const key = SB.aiKey(), showAi = !NATIVE && (!!key || !!meta.dev);
   const standalone = isApp();
   openSheet(`<h2>Einstellungen</h2>
     ${msg ? `<div class="banner"><p>${esc(msg)}</p></div>` : ""}
@@ -4717,13 +4717,13 @@ function settingsSheet(msg) {
     ${NATIVE ? "" : waitlistBlock()}
     <div class="set-group"><span class="eyebrow">Rechtliches</span>
       <div class="set-row"><a class="btn btn-ghost" href="impressum.html">Impressum</a><a class="btn btn-ghost" href="datenschutz.html">Datenschutz</a></div></div>
-    <p class="hint" id="verLine">Tragfroh · Test-Version ${APP_VERSION}${meta.dev ? " · Entwickler" : ""}</p>`, () => { state.armedWipe = false; });
+    <p class="hint" id="verLine">Tragfroh · ${NATIVE ? "Version" : "Test-Version"} ${APP_VERSION}${meta.dev && !NATIVE ? " · Entwickler" : ""}</p>`, () => { state.armedWipe = false; });
   bindWaitlist();
   // Verstecktes Entwickler-Feld: 7× schnell auf die Versionszeile tippen blendet das KI-Feld ein oder aus
   let taps = 0, tapT = 0;
   document.getElementById("verLine")?.addEventListener("click", () => {
     const now = Date.now(); taps = now - tapT < 1500 ? taps + 1 : 1; tapT = now;
-    if (taps < 7) return;
+    if (taps < 7 || NATIVE) return;
     meta.dev = !meta.dev; saveMeta();
     settingsSheet(meta.dev ? "Entwickler-Modus an: das KI-Feld ist jetzt sichtbar." : "Entwickler-Modus aus.");
     if (meta.dev) document.getElementById("aiGroup")?.scrollIntoView({ block: "center" });
@@ -5735,7 +5735,7 @@ document.addEventListener("click", async e => {
 /* ---------- Freunde einladen ---------- */
 async function invite() {
   const url = WEB_URL + "?von=einladung";
-  const text = "Ich teste gerade Tragfroh, eine App für den digitalen Kleiderschrank: Wäsche im Blick, Outfits für die Woche, Vinted-Inserate in einer Minute. Läuft im Browser, deine Daten bleiben auf deinem Handy. Probier mal:";
+  const text = `Ich ${NATIVE ? "nutze" : "teste gerade"} Tragfroh, eine App für den digitalen Kleiderschrank: Wäsche im Blick, Outfits für die Woche, Vinted-Inserate in einer Minute. ${NATIVE ? "Deine" : "Läuft im Browser, deine"} Daten bleiben auf deinem Handy. Probier mal:`;
   if (navigator.share) { try { await navigator.share({ title: "Tragfroh", text, url }); toast("Danke fürs Weitersagen!"); return; } catch (e) { if (e?.name === "AbortError") return; } }
   try { await navigator.clipboard.writeText(text + " " + url); toast("Einladung kopiert. Füg sie in WhatsApp oder eine Mail ein."); } catch { toast(url); }
 }

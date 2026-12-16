@@ -72,7 +72,7 @@ const assets = {
 };
 
 /* ---------- optional AI with the owner's own key ---------- */
-function aiKey() { try { return localStorage.getItem(KEY_AI) || ""; } catch { return ""; } }
+function aiKey() { if (window.Capacitor?.isNativePlatform?.()) return ""; try { return localStorage.getItem(KEY_AI) || ""; } catch { return ""; } } // Store-App: keine versteckte Cloud-KI (Apple-Regel 2.3.1)
 const b64 = blob => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(",")[1]); r.onerror = rej; r.readAsDataURL(blob); });
 function makeSample() {
   const key = aiKey();
