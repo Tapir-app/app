@@ -2375,14 +2375,19 @@ async function bkRender(key) {
       top = grow((kl ? jk : has(M[0], 0, 8).map((v, i) => v | jk[i])), 1), tb = has(M[1], 0, 128), hem = new Int32Array(W).fill(y0);
     // Kleid unter Jacke: das Kleid kommt überall unterhalb der Brust aus dem Kleidbild, nur die Jacke bleibt
     if (!kl) for (let xx = 0; xx < W; xx++) for (let y = H - 1; y >= y0; y--) if (tb[y * W + xx]) { hem[xx] = y + 3; break; }
+    // Spalten neben dem Oberteil (Hüfte, Hände): Saum der nächsten Oberteil-Spalte nehmen, sonst wird die Hose dort anders gestreckt (kastige Seiten, Zipfel am Saum)
+    if (!kl) { let l = -1, r = -1; for (let xx = 0; xx < W; xx++) if (hem[xx] > y0) { if (l < 0) l = xx; r = xx; }
+      if (l >= 0) for (let xx = 0; xx < W; xx++) if (xx < l) hem[xx] = hem[l]; else if (xx > r) hem[xx] = hem[r]; }
     // Oberteil im Grundbild kürzer (z. B. Hemd in der Hose): Hose aus dem Hosenbild leicht gestaucht nach oben ziehen, sonst bleibt der alte Bund stehen
     // eine Verschiebung für alle Spalten (Median), sonst laufen die Hosenkanten unterschiedlich weit und es bleiben Streifen stehen
     const t0 = has(M[0], 0, 128), d = [];
     for (let xx = 0; xx < W; xx++) { let be = -1; for (let y = H - 1; y >= y0; y--) if (t0[y * W + xx]) { be = y + 3; break; } if (be > 0 && hem[xx] > y0) d.push(hem[xx] - be); }
     d.sort((p, q) => p - q); const sh = Math.max(0, d.length ? d[d.length >> 1] : 0);
+    // Bund nicht breiter als das Oberteil darüber (sonst kastige Ecken an der Hüfte)
+    let tl = W, tr = -1, tbe = 0; for (let xx = 0; xx < W; xx++) for (let y = H - 1; y >= y0; y--) if (t0[y * W + xx]) { tl = Math.min(tl, xx); tr = Math.max(tr, xx); tbe = Math.max(tbe, y); break; }
     for (let xx = 0; xx < W; xx++) {
       const a = hem[xx] - sh, f = (H - hem[xx]) / (H - a);
-      for (let y = a; y < H; y++) { const i = y * W + xx, j = (hem[xx] + Math.floor((y - a) * f)) * W + xx; if ((legs[j] || legs[i]) && !top[i] && (kl || M[1][j * 4] < 128)) { for (let q = 0; q < 4; q++) { out[i * 4 + q] = D[1][j * 4 + q]; mo[i * 4 + q] = M[1][j * 4 + q]; } } }
+      for (let y = a; y < H; y++) { const i = y * W + xx, j = (hem[xx] + Math.floor((y - a) * f)) * W + xx; if ((legs[j] || legs[i]) && !top[i] && (kl || M[1][j * 4] < 128) && (kl || sh <= 0 || (xx >= tl - 1 - (y - tbe) * .6 && xx <= tr + 1 + (y - tbe) * .6))) { for (let q = 0; q < 4; q++) { out[i * 4 + q] = D[1][j * 4 + q]; mo[i * 4 + q] = M[1][j * 4 + q]; } } }
     }
   }
   let longP = 0;
