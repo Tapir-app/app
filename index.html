@@ -2463,7 +2463,7 @@ async function bkRender(key) {
         for (let y = e; y > a; y--) { const i = y * W + xx, j = (a + Math.round((y - a) * L / (e - a))) * W + xx;
           if (mo[j * 4 + 1] <= 128) continue; for (let q = 0; q < 4; q++) { out[i * 4 + q] = out[j * 4 + q]; mo[i * 4 + q] = mo[j * 4 + q]; } } }
     }
-    if (!tall) for (let y = Math.round(H * .88); y < H; y++) for (let xx = Math.round(W * .47); xx < Math.round(W * .53); xx++) { const i = y * W + xx; if (mo[i * 4 + 1] <= 40 && !jk[i]) { out[i * 4 + 3] = 0; mo[i * 4 + 2] = 0; } } // zwischen den Schuhen nichts Loses
+    if (!tall) for (let y = Math.round(H * .88); y < H; y++) for (let xx = Math.round(W * .47); xx < Math.round(W * .53); xx++) { const i = y * W + xx, mx = Math.max(out[i * 4], out[i * 4 + 1], out[i * 4 + 2]), lo = mx > 150 && mx - Math.min(out[i * 4], out[i * 4 + 1], out[i * 4 + 2]) < 20; if (mo[i * 4 + 1] <= 40 && !jk[i] && (SM[i * 4 + 2] <= 128 && !bkWood(out[i * 4], out[i * 4 + 1], out[i * 4 + 2]) || lo)) { out[i * 4 + 3] = 0; mo[i * 4 + 2] = 0; } } // zwischen den Schuhen nichts Loses (Schnürsenkel, Lichtsaum)
   } else if (si !== bi) { // Schuhe aus dem Schuhbild; wo dort Hose ist, bleibt die Hose
     const a = has(mo, 2), b = has(M[2], 2), feet = grow(a.map((v, i) => v | b[i]), 3), pants = has(M[2], 1, 8), ys = Math.round(H * .8);
     for (let i = Math.round(H * .78) * W, e = i + W; i < e; i++) if (mo[i * 4 + 1] > 128) longP++; // lange Hose (Röcke enden höher)
@@ -5598,7 +5598,7 @@ function probeSummary() {
   return out.length ? "Geld-Tests: " + out.join(" · ") : "";
 }
 
-const APP_VERSION = "0.46";
+const APP_VERSION = "0.47";
 document.addEventListener("click", async e => {
   const el = e.target.closest("[data-act]"); if (!el) return;
   switch (el.dataset.act) {
