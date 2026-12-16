@@ -66,6 +66,7 @@ REF = (42, 1207, 425.0)  # Kopf oben, Schuhsohle unten, Hosenmitte (Herren-Puppe
 REF_D = None  # Damen: aus D01 gemessen, Mitte = Schuhmitte (bei Rock/Kleid gibt es keine Hose)
 TIGHTS = False
 DAMEN = False
+SHOE = False  # Schuhbild an nackten Holzbeinen (S-H.., S-D..): Mitte = Schuhmitte, auch bei Herren
 
 
 def landmarks(im):
@@ -76,7 +77,7 @@ def landmarks(im):
     shoe = (S > .35) & (H >= 44) & (H < 75)
     y2, _ = np.nonzero(shoe)
     pants = (S > .3) & (H >= 78) & (H < 170)
-    if DAMEN:
+    if DAMEN or SHOE:
         _, xs = np.nonzero(shoe[1100:])
         return ys.min(), y2.max(), (xs.min() + xs.max()) / 2
     _, xb = np.nonzero(pants[900:1100])
@@ -132,16 +133,18 @@ def match_bg(im, ref_path):
 
 def main():
     src, dst, pairs = sys.argv[1], sys.argv[2], sys.argv[3:]
-    global DAMEN, TIGHTS, REF_D, REF_BG
+    global DAMEN, TIGHTS, REF_D, REF_BG, SHOE
     for p in pairs:
         key, f = p.split("=", 1)
-        if DAMEN != key.startswith("D"):
+        SHOE = key.startswith("S")
+        dm = key.startswith("D") or key.startswith("SD")
+        if DAMEN != dm:
             REF_BG = None
-        DAMEN = key.startswith("D")
+        DAMEN = dm
         if DAMEN and REF_D is None:
             REF_D = landmarks(Image.open(f"{src}/D01-t-shirt-jeans-sneaker.jpg").convert("RGB").resize((832, 1248)))
         TIGHTS = "strumpfhose" in f
-        im = match_bg(align(Image.open(f"{src}/{f}").convert("RGB")), f"{src}/H02.jpg" if key.startswith("H") else f"{src}/D01-t-shirt-jeans-sneaker.jpg")
+        im = match_bg(align(Image.open(f"{src}/{f}").convert("RGB")), f"{src}/D01-t-shirt-jeans-sneaker.jpg" if DAMEN else f"{src}/H02.jpg")
         m = masks(im)
         rgb = np.stack([m["t"], m["b"], m["s"]], -1)
         Image.fromarray((rgb * 255).astype(np.uint8)).resize((OUT_W, OUT_H), Image.BOX).save(f"{dst}/{key}-maske.png", optimize=True)
