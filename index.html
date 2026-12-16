@@ -4716,7 +4716,8 @@ function settingsSheet(msg) {
       <div class="set-row"><button class="btn btn-ghost" data-act="feedback">Feedback geben</button><button class="btn btn-ghost" data-act="invite">Freunde einladen</button></div></div>
     ${NATIVE ? "" : waitlistBlock()}
     <div class="set-group"><span class="eyebrow">Rechtliches</span>
-      <div class="set-row"><a class="btn btn-ghost" href="impressum.html">Impressum</a><a class="btn btn-ghost" href="datenschutz.html">Datenschutz</a></div></div>
+      <div class="set-row"><a class="btn btn-ghost" href="impressum.html">Impressum</a><a class="btn btn-ghost" href="datenschutz.html">Datenschutz</a></div>
+      <p class="hint">Die Kleidungsbilder und der Tapir wurden mit KI (Google Gemini) erstellt. Deine eigenen Fotos bleiben auf deinem Gerät.</p></div>
     <p class="hint" id="verLine">Tragfroh · Test-Version ${APP_VERSION}${meta.dev ? " · Entwickler" : ""}</p>`, () => { state.armedWipe = false; });
   bindWaitlist();
   // Verstecktes Entwickler-Feld: 7× schnell auf die Versionszeile tippen blendet das KI-Feld ein oder aus
@@ -5600,7 +5601,7 @@ function probeSummary() {
   return out.length ? "Geld-Tests: " + out.join(" · ") : "";
 }
 
-const APP_VERSION = "0.49";
+const APP_VERSION = "0.50";
 document.addEventListener("click", async e => {
   const el = e.target.closest("[data-act]"); if (!el) return;
   switch (el.dataset.act) {
