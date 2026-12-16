@@ -2328,9 +2328,10 @@ function bkPick(list) {
     if (!under) return null;
     ti = bi = ji = { "Rock": "D56", "Minirock": "D57", "Bleistiftrock": "D58" }[b.type]; if (s && s.type === "Sneaker") si = ti;
   } else if (b && b.type === "Shorts" && coat) return null;
-  if (b && (SKIRTS.has(b.type) || b.type === "Shorts") && tl) { // Strumpfhose zum Rock: nur Minirock mit Sneakern hat ein sauberes Bild
-    if (b.type !== "Minirock" || coat || !s || s.type !== "Sneaker") return null;
-    bi = si = "D60";
+  if (b && (SKIRTS.has(b.type) || b.type === "Shorts") && tl) { // Strumpfhose zum Rock: nur wo ein eigenes Gesamtbild da ist
+    const tb = { "Minirock|Sneaker": "D60", "Rock|Stiefeletten": "D47", "Bleistiftrock|Pumps": "D50" }[b.type + "|" + (s ? s.type : "")];
+    if (!tb || coat) return null;
+    bi = si = tb;
   }
   if (j && j.type === "Weste" && !["T-Shirt", "Top", "Tanktop", "Bluse"].includes(t.type)) { // Weste über langen Ärmeln
     if (!["Longsleeve", "Hemd", "Pullover", "Sweatshirt", "Rollkragenpullover"].includes(t.type) || sex !== "damen") return null;
@@ -2390,7 +2391,7 @@ async function bkRender(key) {
   const has = (m, c, t = 20) => { const o = new Uint8Array(N); for (let i = 0; i < N; i++) o[i] = m[i * 4 + c] > t ? 1 : 0; return o; };
   const out = new Uint8ClampedArray(D[0]), mo = new Uint8ClampedArray(M[0]);
   const copy = (k, i) => { for (let q = 0; q < 4; q++) { out[i * 4 + q] = D[k][i * 4 + q]; mo[i * 4 + q] = M[k][i * 4 + q]; } };
-  const y0 = Math.round(H * .4);
+  const y0 = Math.round(H * .4); let mapA = null, mapH = null; // Stauchung der Hose (für die Strumpfhose aus demselben Bild)
   // Oberteilbilder, die schon dieselbe Jeans tragen: deren eigene Hose nehmen (kein Schnitt am Bund)
   const sameJeans = (bi === "D01" && /^D(0[1-9]|1[01])$/.test(ti)) || (bi === "H02" && /^H(0[5-9]|1[0-4])$/.test(ti));
   if (bi !== ti && !sameJeans) { // Hose aus dem Hosenbild, erst unterhalb von dessen Oberteil-Saum (sonst doppelter Bund)
@@ -2405,7 +2406,7 @@ async function bkRender(key) {
     // eine Verschiebung für alle Spalten (Median), sonst laufen die Hosenkanten unterschiedlich weit und es bleiben Streifen stehen
     const t0 = has(M[0], 0, 128), d = [];
     for (let xx = 0; xx < W; xx++) { let be = -1; for (let y = H - 1; y >= y0; y--) if (t0[y * W + xx]) { be = y + 3; break; } if (be > 0 && hem[xx] > y0) d.push(hem[xx] - be); }
-    d.sort((p, q) => p - q); const sh = Math.max(0, d.length ? d[d.length >> 1] : 0);
+    d.sort((p, q) => p - q); const sh = Math.max(0, d.length ? d[d.length >> 1] : 0); mapA = new Int32Array(W); mapH = new Int32Array(W); for (let xx = 0; xx < W; xx++) { mapA[xx] = hem[xx] - sh; mapH[xx] = hem[xx]; }
     // Bund nicht breiter als das Oberteil darüber (sonst kastige Ecken an der Hüfte)
     let tl = W, tr = -1, tbe = 0; for (let xx = 0; xx < W; xx++) for (let y = H - 1; y >= y0; y--) if (t0[y * W + xx]) { tl = Math.min(tl, xx); tr = Math.max(tr, xx); tbe = Math.max(tbe, y); break; }
     for (let xx = 0; xx < W; xx++) {
@@ -2444,21 +2445,22 @@ async function bkRender(key) {
     }
     // lange Hose: Hosenbein bis auf den Schuh ziehen (sonst schwebt der Saum über dem Knöchel); je Bein ein gerader Saum auf Höhe der Schuhoberkante
     const HS = [[], []], TS = [];
-    if (!tall) for (const sd of [0, 1]) {
+    if (!tall && bi !== "D16" && bi !== "D18") for (const sd of [0, 1]) {
       const x0 = Math.round(sd ? W / 2 : W * .08), x1 = Math.round(sd ? W * .92 : W / 2), hs = HS[sd];
       for (let xx = x0; xx < x1; xx++) { let h = -1; for (let y = Math.round(H * .75); y < H; y++) if (mo[(y * W + xx) * 4 + 1] > 128) h = y; hs.push(h);
         if (h >= 0) for (let y = h + 1; y < Math.min(H, h + 70); y++) if (SM[(y * W + xx) * 4 + 2] > 128) { TS.push(y); break; } }
     }
-    TS.sort((p, q) => p - q); const st = TS.length ? TS[Math.floor(TS.length * .6)] : H; // Saum fällt auf den Schuh (nicht nur bis zur höchsten Kante)
+    TS.sort((p, q) => p - q); const st = TS.length ? TS[Math.floor(TS.length * (/^S[DH](0[2679]|1[01])$/.test(si) ? .6 : /^SD0[34]$/.test(si) ? 0 : .2))] : H; // Stiefel: Saum fällt auf den Schaft; flache Schuhe (Pumps, Ballerinas): Schuh bleibt sichtbar // Saum fällt auf den Schuh (nicht nur bis zur höchsten Kante)
     if (st < H) for (const sd of [0, 1]) { // beide Beine gleich lang
       const x0 = Math.round(sd ? W / 2 : W * .08), x1 = Math.round(sd ? W * .92 : W / 2), hs = HS[sd];
       const e = Math.min(H - 1, st + 3), L = 30;
       // über dem Saum kein Schuhteil (Schaft schaut sonst zwischen den Beinen raus)
-      for (let y = Math.round(H * .75); y < e; y++) for (let xx = x0; xx < x1; xx++) { const i = y * W + xx; if (mo[i * 4 + 2] > 8 && mo[i * 4 + 1] <= 128 && !jk[i]) { out[i * 4 + 3] = 0; mo[i * 4 + 2] = 0; } }
+      for (let y = Math.round(H * .75); y < e; y++) for (let xx = x0; xx < x1; xx++) { const i = y * W + xx; if (mo[i * 4 + 1] <= 40 && !jk[i]) { out[i * 4 + 3] = 0; mo[i * 4 + 2] = 0; } }
       for (let xx = x0; xx < x1; xx++) { const h = hs[xx - x0]; if (h < 0 || h >= e) continue; const a = h - L;
         for (let y = e; y > a; y--) { const i = y * W + xx, j = (a + Math.round((y - a) * L / (e - a))) * W + xx;
           if (mo[j * 4 + 1] <= 128) continue; for (let q = 0; q < 4; q++) { out[i * 4 + q] = out[j * 4 + q]; mo[i * 4 + q] = mo[j * 4 + q]; } } }
     }
+    if (!tall) for (let y = Math.round(H * .88); y < H; y++) for (let xx = Math.round(W * .47); xx < Math.round(W * .53); xx++) { const i = y * W + xx; if (mo[i * 4 + 1] <= 40 && !jk[i]) { out[i * 4 + 3] = 0; mo[i * 4 + 2] = 0; } } // zwischen den Schuhen nichts Loses
   } else if (si !== bi) { // Schuhe aus dem Schuhbild; wo dort Hose ist, bleibt die Hose
     const a = has(mo, 2), b = has(M[2], 2), feet = grow(a.map((v, i) => v | b[i]), 3), pants = has(M[2], 1, 8), ys = Math.round(H * .8);
     for (let i = Math.round(H * .78) * W, e = i + W; i < e; i++) if (mo[i * 4 + 1] > 128) longP++; // lange Hose (Röcke enden höher)
@@ -2487,12 +2489,15 @@ async function bkRender(key) {
       const c = Math.max(out[i * 4], out[i * 4 + 1], out[i * 4 + 2]) - Math.min(out[i * 4], out[i * 4 + 1], out[i * 4 + 2]); TM[i] = Math.min(255, Math.max(0, (c - 12) * 12));
     }
   } else if (pc) {
-    const src = await Promise.all((bi === "D60" ? ["D60", "D60"] : BK_TIGHTS).flatMap(n => [loadImg(`baukasten/${n}.webp`), loadImg(`baukasten/${n}-strumpf.png`)])), SD = [px(src[0]), px(src[2])], SM = [px(src[1]), px(src[3])];
+    const src = await Promise.all((["D47", "D50", "D60"].includes(bi) ? [bi, bi] : BK_TIGHTS).flatMap(n => [loadImg(`baukasten/${n}.webp`), loadImg(`baukasten/${n}-strumpf.png`)])), SD = [px(src[0]), px(src[2])], SM = [px(src[1]), px(src[3])];
     const free = i => mo[i * 4] < 40 && mo[i * 4 + 1] < 40 && mo[i * 4 + 2] < 60 && !jk[i];
+    const own = ["D47", "D50", "D60"].includes(bi); // eigenes Rock-mit-Strumpfhose-Bild: Strumpfhose ersetzt auch Hosenreste des Oberteilbilds
     for (let i = Math.round(H * .45) * W; i < N; i++) {
-      if (!free(i)) continue;
-      const k = SM[0][i * 4] >= SM[1][i * 4] ? 0 : 1; if (SM[k][i * 4] <= 20) continue;
-      const w = SM[k][i * 4]; for (let q = 0; q < 3; q++) out[i * 4 + q] = SD[k][i * 4 + q] * w / 255 + out[i * 4 + q] * (1 - w / 255);
+      let si2 = i; if (own && mapA) { const xx = i % W, y = Math.floor(i / W), a = mapA[xx], h = mapH[xx]; if (y >= a && a < H) si2 = Math.min(H - 1, h + Math.floor((y - a) * (H - h) / (H - a))) * W + xx; }
+      if (own ? !(M[1][si2 * 4 + 1] < 40 && mo[i * 4] < 40 && mo[i * 4 + 2] < 60 && !jk[i]) : !free(i)) continue;
+      const k = SM[0][si2 * 4] >= SM[1][si2 * 4] ? 0 : 1; if (SM[k][si2 * 4] <= 20) continue;
+      if (own) mo[i * 4 + 1] = 0;
+      const w = SM[k][si2 * 4]; for (let q = 0; q < 3; q++) out[i * 4 + q] = SD[k][si2 * 4 + q] * w / 255 + out[i * 4 + q] * (1 - w / 255);
       TM[i] = w;
     }
   }
@@ -2517,6 +2522,13 @@ async function bkRender(key) {
     if (jt < 0) continue;
     for (let y = Math.max(0, jt - 16); y < Math.min(jt, rt + 11); y++) { const i = y * W + xx; if (mo[i * 4] <= 8) continue;
       if (bkWood(JD[i * 4], JD[i * 4 + 1], JD[i * 4 + 2])) for (let q = 0; q < 4; q++) out[i * 4 + q] = JD[i * 4 + q]; else out[i * 4] = out[i * 4 + 1] = out[i * 4 + 2] = 236;
+      mo[i * 4] = mo[i * 4 + 1] = mo[i * 4 + 2] = 0; } }
+  // hinterer Oberteilkragen schaut neben dem Hals über den Jackenkragen: dort Hals/Hintergrund aus dem Jackenbild
+  if (JD && ti !== "D08" && ti !== "H08" && ji !== "D46" && ji !== "H36" && ji !== "D59") for (let xx = 0; xx < W; xx++) { const dx = Math.abs(xx - W / 2); if (dx < W * .03 || dx > W * .1) continue;
+    let jt = -1; for (let y = Math.round(H * .1); y < Math.round(H * .25); y++) if (JM[y * W + xx] > 60) { jt = y; break; }
+    if (jt < 0) continue;
+    for (let y = Math.max(0, jt - 12); y < jt; y++) { const i = y * W + xx; if (mo[i * 4] <= 8) continue;
+      if (bkWood(JD[i * 4], JD[i * 4 + 1], JD[i * 4 + 2])) for (let q = 0; q < 4; q++) out[i * 4 + q] = JD[i * 4 + q]; else out[i * 4 + 3] = 0;
       mo[i * 4] = mo[i * 4 + 1] = mo[i * 4 + 2] = 0; } }
   const gum = si === "SD10" || si === "SH08" || si === "D51" || si === "H37"; // Gummistiefel: Gummi wirkt sonst fleckig
   // Umfärben: Helligkeit bleibt als Schattierung, Farbton kommt vom Teil; Kanten anteilig nach Maske
