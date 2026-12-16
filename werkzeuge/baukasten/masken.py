@@ -11,6 +11,16 @@ from PIL import Image, ImageFilter
 OUT_W, OUT_H = 416, 624
 
 
+def grow_from(m, seed):
+    """Nur die Teile von m, die mit seed zusammenhängen."""
+    for _ in range(800):
+        nxt = (np.asarray(Image.fromarray((seed * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(3))) > 127) & m
+        if (nxt == seed).all():
+            break
+        seed = nxt
+    return seed
+
+
 def keep_big(m, er=9):
     """Nur Flächen behalten, die mit einem großen Stück zusammenhängen (kleine Flecken auf der Puppe fallen weg)."""
     img = Image.fromarray((m * 255).astype(np.uint8))
@@ -41,6 +51,8 @@ def masks(im):
         if k == "t":  # dünne Schattenzipfel unter dem Ärmel abschneiden
             m = np.asarray(Image.fromarray((m * 255).astype(np.uint8)).filter(ImageFilter.MinFilter(7)).filter(ImageFilter.MaxFilter(7))) > 127
         m = keep_big(m, 3 if k == "s" else 9)  # Schuhe (Sandalenriemen) sind schmal
+        if k == "s":  # Schuhe hängen mit dem Boden zusammen; gelbe Flecken an Hüfte/Hand fallen weg
+            m = grow_from(m, m & (np.arange(m.shape[0])[:, None] > m.shape[0] * .8))
         if k == "j":  # Löcher in der Jacke (Reißverschluss-Taschen, Metall) schließen, Oberteil bleibt frei
             cl = Image.fromarray((m * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(21)).filter(ImageFilter.MinFilter(21))
             m = m | ((np.asarray(cl) > 127) & ~core["t"] & ~core["b"] & (S < .35))
