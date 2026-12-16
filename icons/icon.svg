@@ -1,8 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="512" height="512">
-  <title>Tragsam</title>
+  <title>Tragfroh</title>
   <rect width="48" height="48" rx="12" fill="#6d1f2f"/>
-  <g fill="none" stroke="#fbf1f2" stroke-linecap="round">
-    <path d="M11 15H37M24 15V31" stroke-width="4"/>
-    <circle cx="24" cy="36" r="3.6" stroke-width="2.6"/>
+  <g transform="translate(24 24) scale(1.0) translate(-24 -24)">
+    <path d="M24 32.9 C20.6 34.6 17.6 36.4 14 39" fill="none" stroke="#fbf1f2" stroke-width="1.6" stroke-linecap="round"/>
+    <path d="M24 32.9 C28.6 30.6 32.4 27.4 32.9 22.8 C33.3 19 29.3 18.4 29.4 21.6 C29.5 25 34.2 24.6 36.4 20.2" fill="none" stroke="#fbf1f2" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="11" y="11.6" width="26" height="4" rx="2" fill="#fbf1f2"/>
+    <path d="M22.1 13.6 H25.9 L25.8 26.8 C26.9 29 26.95 34.2 25.9 37 L24 42.4 L22.1 37 C21.05 34.2 21.1 29 22.2 26.8 Z M24 29.2 C24.9 29.2 25.25 31 25.25 32.5 C25.25 34 24.9 35.8 24 35.8 C23.1 35.8 22.75 34 22.75 32.5 C22.75 31 23.1 29.2 24 29.2 Z" fill="#fbf1f2" fill-rule="evenodd"/>
   </g>
 </svg>
