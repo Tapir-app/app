@@ -2447,11 +2447,22 @@ async function bkRender(key) {
           for (let q = 0; q < 4; q++) out[i * 4 + q] = D[2][j * 4 + q]; mo[i * 4] = mo[i * 4 + 1] = 0; mo[i * 4 + 2] = SM[j * 4 + 2]; } }
     }
     // lange Hose: Hosenbein bis auf den Schuh ziehen (sonst schwebt der Saum über dem Knöchel); je Bein ein gerader Saum auf Höhe der Schuhoberkante
-    const HS = [[], []], TS = [];
+    const HS = [[], []], TS = [], DX = [0, 0];
     if (!tall && bi !== "D16" && bi !== "D18") for (const sd of [0, 1]) {
       const x0 = Math.round(sd ? W / 2 : W * .08), x1 = Math.round(sd ? W * .92 : W / 2), hs = HS[sd];
-      for (let xx = x0; xx < x1; xx++) { let h = -1; for (let y = Math.round(H * .75); y < H; y++) if (mo[(y * W + xx) * 4 + 1] > 128) h = y; hs.push(h);
-        if (h >= 0) for (let y = h + 1; y < Math.min(H, h + Pr(70)); y++) if (SM[(y * W + xx) * 4 + 2] > 128) { TS.push(y); break; } }
+      for (let xx = x0; xx < x1; xx++) { let h = -1; for (let y = Math.round(H * .75); y < H; y++) if (mo[(y * W + xx) * 4 + 1] > 128) h = y; hs.push(h); }
+      // Schuh mittig unter das Hosenbein setzen (weite Hosen stehen breiter als die Beine im Schuhbild, sonst sitzt der Schuh innen neben dem Bein)
+      let mh = -1; for (const h of hs) mh = Math.max(mh, h);
+      let ps = 0, pn = 0; hs.forEach((h, k) => { if (h >= 0 && h >= mh - Pr(6)) { ps += x0 + k; pn++; } });
+      let ss = 0, sn = 0; for (let y = Math.round(H * .86); y < H; y++) for (let xx = x0; xx < x1; xx++) if (SM[(y * W + xx) * 4 + 2] > 128) { ss += xx; sn++; }
+      if (pn > Pr(10) && sn > 0) DX[sd] = Math.max(-Pr(30), Math.min(Pr(30), Math.round(ps / pn - ss / sn)));
+      const dx = DX[sd];
+      if (dx) for (let y = Math.round(H * .75); y < H; y++) { // Schuh (nur der Schuh, ohne Holzbein) um dx verschieben
+        const row = []; for (let xx = x0; xx < x1; xx++) { const q = xx - dx; row.push(q >= x0 && q < x1 ? q : -1); } // ganzes Schuhbild verschieben (Sohle, Absatz, Fuß); Hintergrund wird später freigestellt
+        for (let xx = x0; xx < x1; xx++) { const i = y * W + xx; if (jk[i] || mo[i * 4 + 1] > 128 || mo[i * 4] > 128) continue; const q = row[xx - x0];
+          if (q < 0) { out[i * 4] = out[i * 4 + 1] = out[i * 4 + 2] = 236; out[i * 4 + 3] = 0; mo[i * 4 + 2] = 0; continue; } // dort Hintergrund
+          const j = y * W + q; for (let c = 0; c < 4; c++) out[i * 4 + c] = D[2][j * 4 + c]; mo[i * 4] = mo[i * 4 + 1] = 0; mo[i * 4 + 2] = SM[j * 4 + 2]; } }
+      hs.forEach((h, k) => { const xx = x0 + k, q = xx - dx; if (h >= 0 && q >= 0 && q < W) for (let y = h + 1; y < Math.min(H, h + Pr(70)); y++) if (SM[(y * W + q) * 4 + 2] > 128) { TS.push(y); break; } });
     }
     TS.sort((p, q) => p - q); const st = TS.length ? TS[Math.floor(TS.length * (/^S[DH](0[2679]|1[01])$/.test(si) ? .6 : /^SD0[34]$/.test(si) ? 0 : .2))] : H; // Stiefel: Saum fällt auf den Schaft; flache Schuhe (Pumps, Ballerinas): Schuh bleibt sichtbar // Saum fällt auf den Schuh (nicht nur bis zur höchsten Kante)
     if (st < H) for (const sd of [0, 1]) { // beide Beine gleich lang
@@ -2459,11 +2470,15 @@ async function bkRender(key) {
       const e = Math.min(H - 1, st + Pr(3)), L = Pr(30);
       // über dem Saum kein Schuhteil (Schaft schaut sonst zwischen den Beinen raus)
       for (let y = Math.round(H * .75); y < e; y++) for (let xx = x0; xx < x1; xx++) { const i = y * W + xx; if (mo[i * 4 + 1] <= 40 && !jk[i]) { out[i * 4 + 3] = 0; mo[i * 4 + 2] = 0; } }
-      for (let xx = x0; xx < x1; xx++) { const h = hs[xx - x0]; if (h < 0 || h >= e) continue; const a = h - L;
+      let mh = -1; for (const h of hs) mh = Math.max(mh, h);
+      for (let xx = x0; xx < x1; xx++) { const h = hs[xx - x0]; if (h < 0 || h >= e || h < mh - Pr(12)) continue; const a = h - L; // Randspalten, deren Saum höher endet: nicht strecken (sonst helle Streifen)
         for (let y = e; y > a; y--) { const i = y * W + xx, j = (a + Math.round((y - a) * L / (e - a))) * W + xx;
           if (mo[j * 4 + 1] <= 128) continue; for (let q = 0; q < 4; q++) { out[i * 4 + q] = out[j * 4 + q]; mo[i * 4 + q] = mo[j * 4 + q]; } } }
+      // leichter Schatten der Hose auf dem Schuh direkt unter dem Saum: Schuh wirkt darunter statt angeklebt
+      const sh = Pr(7); for (let xx = x0; xx < x1; xx++) { if (hs[xx - x0] < 0) continue; let y0 = -1; for (let y = e - Pr(4); y < Math.min(H, e + Pr(20)); y++) if (mo[(y * W + xx) * 4 + 1] > 128) y0 = y; if (y0 < 0) continue;
+        for (let y = y0 + 1; y <= Math.min(H - 1, y0 + sh); y++) { const i = y * W + xx; if (mo[i * 4 + 1] > 40 || jk[i] || !out[i * 4 + 3]) continue; const f = .62 + .38 * (y - y0) / sh; for (let q = 0; q < 3; q++) out[i * 4 + q] *= f; } }
     }
-    if (!tall) for (let y = Math.round(H * .88); y < H; y++) for (let xx = Math.round(W * .47); xx < Math.round(W * .53); xx++) { const i = y * W + xx, mx = Math.max(out[i * 4], out[i * 4 + 1], out[i * 4 + 2]), lo = mx > 150 && mx - Math.min(out[i * 4], out[i * 4 + 1], out[i * 4 + 2]) < 20; if (mo[i * 4 + 1] <= 40 && !jk[i] && (SM[i * 4 + 2] <= 128 && !bkWood(out[i * 4], out[i * 4 + 1], out[i * 4 + 2]) || lo)) { out[i * 4 + 3] = 0; mo[i * 4 + 2] = 0; } } // zwischen den Schuhen nichts Loses (Schnürsenkel, Lichtsaum)
+    if (!tall) for (let y = Math.round(H * .88); y < H; y++) for (let xx = Math.round(W * .47); xx < Math.round(W * .53); xx++) { const i = y * W + xx, mx = Math.max(out[i * 4], out[i * 4 + 1], out[i * 4 + 2]), lo = mx > 150 && mx - Math.min(out[i * 4], out[i * 4 + 1], out[i * 4 + 2]) < 20; if (mo[i * 4 + 1] <= 40 && !jk[i] && (mo[i * 4 + 2] <= 128 && !bkWood(out[i * 4], out[i * 4 + 1], out[i * 4 + 2]) || lo)) { out[i * 4 + 3] = 0; mo[i * 4 + 2] = 0; } } // zwischen den Schuhen nichts Loses (Schnürsenkel, Lichtsaum)
   } else if (si !== bi) { // Schuhe aus dem Schuhbild; wo dort Hose ist, bleibt die Hose
     const a = has(mo, 2), b = has(M[2], 2), feet = grow(a.map((v, i) => v | b[i]), Pr(3)), pants = has(M[2], 1, 8), ys = Math.round(H * .8);
     for (let i = Math.round(H * .78) * W, e = i + W; i < e; i++) if (mo[i * 4 + 1] > 128) longP++; // lange Hose (Röcke enden höher)
