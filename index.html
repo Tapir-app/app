@@ -1976,7 +1976,7 @@ const KAT_AKZENT = new Set(["Sonnenbrille", "Lederjacke"]);
 /* Ebenen eines umgefärbten Katalogbilds: Foto (multiply), Foto hell (screen), Lichter (screen); ggf. neutrales Akzentbild */
 function katLayers(it, u) {
   const b = u.includes("-kachel") ? u.replace(/\.webp$/, "") : `katalog/${KATALOG[KT(it)]}`;
-  return `<span class="kat-in" style="${katStyle(it, u)}"><img src="${u}" alt="" decoding="async"><img class="kat-hl" src="${u}" alt="" decoding="async"><img class="kat-li" src="${b}-licht.webp" alt="" decoding="async" onerror="this.remove()"></span>${KAT_AKZENT.has(it.type) ? `<img class="kat-ak" src="${b}-akzent.webp" alt="" decoding="async" onerror="this.remove()">` : ""}`;
+  return `<span class="kat-in" style="${katStyle(it, u)}"><img src="${u}" alt="" loading="lazy" decoding="async"><img class="kat-hl" src="${u}" alt="" loading="lazy" decoding="async"><img class="kat-li" src="${b}-licht.webp" alt="" loading="lazy" decoding="async" onerror="this.remove()"></span>${KAT_AKZENT.has(it.type) ? `<img class="kat-ak" src="${b}-akzent.webp" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : ""}`;
 }
 // Kachel im Schrank: bei manchen Arten ein schöneres Foto als auf der Figur (z. B. Halbschuhe leicht von oben)
 const KAT_TILE = { "Halbschuhe": "halbschuhe-kachel", "Loafer": "loafer-kachel", "Body": "body-kachel", "Overshirt": "overshirt-kachel" };
@@ -2357,32 +2357,66 @@ function bkHtml(p, cls) {
   return `<div class="pfig bkfig${cls ? " " + cls : ""}" role="img" aria-label="Outfit: ${esc(names)}" data-bk="${esc(p.key)}" data-ids="${esc([p.t, p.b, p.j, p.s, p.tl].filter(Boolean).map(i => i.id).join(","))}" data-cls="${esc(cls || "")}">${u ? `<img src="${u}" alt="">` : ""}</div>`;
 }
 let bkBusy = false;
+// Fertige Outfit-Bilder bleiben auf dem Gerät gespeichert (je App-Version), damit sie beim nächsten Start sofort da sind.
+// Neue Outfits erscheinen zuerst in halber Größe (geht viermal so schnell) und werden danach scharf nachgereicht.
+const bkFull = new Set(), bkKeyUrl = key => "./__outfit/" + encodeURIComponent(key);
+const bkYield = () => new Promise(r => setTimeout(r, 0));
+let bkStoreP = null;
+function bkStore() {
+  if (!bkStoreP) bkStoreP = (async () => {
+    if (!("caches" in self)) return null;
+    const BK_STORE = "tf-outfits-" + APP_VERSION;
+    try { (await caches.keys()).filter(k => k.startsWith("tf-outfits-") && k !== BK_STORE).forEach(k => caches.delete(k)); return await caches.open(BK_STORE); } catch { return null; }
+  })();
+  return bkStoreP;
+}
+async function bkStoreGet(key) {
+  try { const c = await bkStore(), r = c && await c.match(bkKeyUrl(key)); return r ? URL.createObjectURL(await r.blob()) : null; } catch { return null; }
+}
+async function bkStorePut(key, url) {
+  try { const c = await bkStore(); if (c) await c.put(bkKeyUrl(key), new Response(await (await fetch(url)).blob(), { headers: { "Content-Type": "image/webp" } })); } catch {}
+}
+function bkShow(key, u) {
+  const old = bkCache.get(key); bkCache.set(key, u);
+  // Bild fehlt (z. B. ohne Internet und noch nie geladen): Zeichnung statt leerer Fläche; beim nächsten Öffnen wird es neu versucht
+  document.querySelectorAll(`.bkfig[data-bk="${CSS.escape(key)}"]`).forEach(e => {
+    if (u === "x") { const list = (e.dataset.ids || "").split(",").map(byId).filter(Boolean); if (list.length) e.outerHTML = figureSvg(list, e.dataset.cls); else e.removeAttribute("data-bk"); return; }
+    const im = e.querySelector("img"); if (im) im.src = u; else e.innerHTML = `<img src="${u}" alt="">`; });
+  if (old && old !== "x" && old !== u) setTimeout(() => URL.revokeObjectURL(old), 2000);
+  if (u === "x") setTimeout(() => bkCache.delete(key), 30000);
+}
 async function bkFill() {
   if (bkBusy) return; bkBusy = true;
   try {
     for (;;) {
+      // zuerst alle sichtbaren leeren Figuren schnell füllen (gespeichert oder halbe Größe), dann eine nach der anderen scharf rechnen
       const el = [...document.querySelectorAll(".bkfig[data-bk]")].find(e => !e.querySelector("img"));
-      if (!el) break;
-      const key = el.dataset.bk;
-      let u = bkCache.get(key);
-      if (!u) { try { u = await bkRender(key); } catch (e) { u = "x"; } bkCache.set(key, u); }
-      // Bild fehlt (z. B. ohne Internet und noch nie geladen): Zeichnung statt leerer Fläche; beim nächsten Öffnen wird es neu versucht
-      document.querySelectorAll(`.bkfig[data-bk="${CSS.escape(key)}"]`).forEach(e => { if (!e.querySelector("img") && u !== "x") e.innerHTML = `<img src="${u}" alt="">`;
-        if (u === "x") { const list = (e.dataset.ids || "").split(",").map(byId).filter(Boolean); if (list.length) e.outerHTML = figureSvg(list, e.dataset.cls); else e.removeAttribute("data-bk"); } });
-      if (u === "x") setTimeout(() => bkCache.delete(key), 30000);
+      if (el) {
+        const key = el.dataset.bk;
+        let u = bkCache.get(key);
+        if (!u) { u = await bkStoreGet(key); if (u) bkFull.add(key); }
+        if (!u) { try { u = await bkRender(key, .5); } catch (e) { u = "x"; } }
+        bkShow(key, u);
+        continue;
+      }
+      const half = [...document.querySelectorAll(".bkfig[data-bk] img")].map(i => i.closest(".bkfig").dataset.bk).find(k => !bkFull.has(k) && bkCache.get(k) && bkCache.get(k) !== "x");
+      if (!half) break;
+      bkFull.add(half);
+      try { const u = await bkRender(half); bkShow(half, u); bkStorePut(half, u); } catch {}
     }
   } finally { bkBusy = false; }
 }
 // Holzton der Puppe (Farbton etwa 15–46°, deutlich gesättigt)
 function bkWood(r, g, b) { const mx = Math.max(r, g, b), c = mx - Math.min(r, g, b); if (c < 12 || mx !== r) return false; const h = 60 * (g - b) / c; return h >= 18 && h <= 48; }
-async function bkRender(key) {
+async function bkRender(key, scale = 1) {
   const [ti, bi, si, tc, bc, sc, jc, pc, kl, ji] = key.split("|"), ids = [ti, bi, si];
   // Bild + vorab berechnete Maske (R Oberteil, G Hose, B Schuhe; weiche Kanten aus voller Bildgröße)
   const imgs = await Promise.all(ids.flatMap(n => [loadImg(`baukasten/${n}.webp`), loadImg(`baukasten/${n}-maske.png`)]));
-  const W = imgs[0].naturalWidth, H = imgs[0].naturalHeight, N = W * H, P = W / 416, Pr = v => Math.round(v * P), cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+  const W = Math.round(imgs[0].naturalWidth * scale), H = Math.round(imgs[0].naturalHeight * scale), N = W * H, P = W / 416, Pr = v => Math.round(v * P), cv = document.createElement("canvas"); cv.width = W; cv.height = H;
   const x = cv.getContext("2d", { willReadFrequently: true });
   const px = im => { x.clearRect(0, 0, W, H); x.drawImage(im, 0, 0, W, H); return x.getImageData(0, 0, W, H).data; };
   const D = [0, 1, 2].map(k => px(imgs[2 * k])), M = [0, 1, 2].map(k => px(imgs[2 * k + 1]));
+  await bkYield();
   const JM = new Uint8Array(N); // Jacke (nur im Grundbild)
   let JD = null;
   let JO = null; // Maske des Jackenbilds
@@ -2424,6 +2458,7 @@ async function bkRender(key) {
         for (let q = 0; q < 4; q++) { out[i * 4 + q] = D[1][j * 4 + q]; mo[i * 4 + q] = M[1][j * 4 + q]; } } }
     }
   }
+  await bkYield();
   let longP = 0;
   const bare = si[0] === "S";
   if (bare) { // Schuhbild an nackten Holzbeinen: unterhalb der Hüfte kommt alles außer der Kleidung aus diesem Bild (Bein, Knöchel, Schuh)
@@ -2559,6 +2594,7 @@ async function bkRender(key) {
     for (let y = Math.max(0, jt - Pr(12)); y < jt; y++) { const i = y * W + xx; if (mo[i * 4] <= 8) continue;
       if (bkWood(JD[i * 4], JD[i * 4 + 1], JD[i * 4 + 2])) for (let q = 0; q < 4; q++) out[i * 4 + q] = JD[i * 4 + q]; else out[i * 4 + 3] = 0;
       mo[i * 4] = mo[i * 4 + 1] = mo[i * 4 + 2] = 0; } }
+  await bkYield();
   const gum = si === "SD10" || si === "SH08" || si === "D51" || si === "H37"; // Gummistiefel: Gummi wirkt sonst fleckig
   // Umfärben: Helligkeit bleibt als Schattierung, Farbton kommt vom Teil; Kanten anteilig nach Maske
   const V = new Float32Array(N); for (let i = 0; i < N; i++) V[i] = Math.max(out[i * 4], out[i * 4 + 1], out[i * 4 + 2]) / 255;
@@ -2590,6 +2626,7 @@ async function bkRender(key) {
       const R = Pr(3); for (let y = Math.round(H * .7); y < H; y++) for (let xx = R; xx < W - R; xx++) { const i = y * W + xx; if (mo[i * 4 + 2] < 128) continue;
         let sm = 0, n = 0; for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) { const j = i + dy * W + dx; if (j >= 0 && j < N && mo[j * 4 + 2] >= 128) { sm += T[j]; n++; } }
         V[i] = sm / n; } } }
+  await bkYield();
   const cols = [tc, bc, sc, jc || "Grau", pc || "Schwarz"].map(h => [1, 3, 5].map(o => parseInt((COLOR_HEX[h] || "#9b9ea6").slice(o, o + 2), 16) / 255));
   const mv = (i, c) => c === 4 ? TM[i] : c === 3 ? JM[i] : mo[i * 4 + c];
   const med = [0, 1, 2, 3, 4].map(c => { const hist = new Uint32Array(256); let n = 0; for (let i = 0; i < N; i++) if (mv(i, c) > 230) { hist[Math.round(V[i] * 255)]++; n++; } let k = 0, j = 0; for (; j < 256 && k < n / 2; j++) k += hist[j]; return Math.max(.2, j / 255); });
@@ -2833,7 +2870,11 @@ function generateOutfit(occ, weather, used, rain = 0, prev = new Set(), tmax = n
   if (jew.length && Math.random() < (occ === "abend" ? .9 : .5)) ids.push(jew[Math.floor(Math.random() * jew.length)].id);
   return ids.filter(Boolean);
 }
-function fillWeekLocal(onlyDay) {
+function fillWeekLocal(onlyDay, sameAsToday) {
+  // Beispielschrank beim Start: am selben Tag dieselbe Woche (dann sind die fertigen Outfit-Bilder schon gespeichert und erscheinen sofort)
+  if (sameAsToday && state.usingExamples && !onlyDay) { const rnd = Math.random; let h = 2166136261; for (const ch of todayIso() + (meta.closet || "")) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+    Math.random = () => { h = (h + 0x6D2B79F5) | 0; let t = Math.imul(h ^ (h >>> 15), 1 | h); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    try { return fillWeekLocal(); } finally { Math.random = rnd; } }
   const used = new Map();
   const mark = ids => ids.forEach(i => { if (!NOT_USED_UP.has(byId(i)?.cat)) used.set(i, (used.get(i) || 0) + 1); });
   let prev = new Set();
@@ -4713,7 +4754,7 @@ document.addEventListener("change", e => { if (e.target.id === "sellPhotos") { a
 document.addEventListener("visibilitychange", () => { const d = sell.draft; if (document.visibilityState === "hidden" && d && (d.photos.some(p => !p.shared) || d.freeText || d.result)) saveListing(true); });
 
 /* ---------- boot ---------- */
-fillWeekLocal();
+fillWeekLocal(undefined, true);
 render();
 // Foto-Erkennung einmal täglich still prüfen, ein paar Sekunden nach dem Start
 setTimeout(() => { kiDailyCheck().catch(() => {}); }, 5000);
