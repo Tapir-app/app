@@ -421,7 +421,9 @@ a.btn { text-decoration: none; }
 .kar-info.fade { opacity: 0 !important; }
 .kar-hint { position: absolute; right: 14px; bottom: 12px; font-size: 11.5px; color: var(--muted); display: flex; align-items: center; gap: 6px; pointer-events: none; }
 .kar-hint svg { width: 16px; height: 16px; }
-.kar-dots { position: absolute; left: 18px; bottom: 16px; display: flex; gap: 5px; pointer-events: none; }
+.kar-dots { position: absolute; left: 18px; bottom: 16px; max-width: calc(100% - 190px); overflow: hidden; display: flex; gap: 5px; pointer-events: none; }
+.kar-dots.many { -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
+.kar-dots i { flex: none; }
 .kar-dots i { width: 6px; height: 6px; border-radius: 3px; background: var(--line-strong); transition: width .2s ease, background .2s ease; }
 .kar-dots i.on { width: 18px; background: var(--ink); }
 .kar-bar { margin: 12px 14px 0; display: flex; align-items: center; gap: 12px; background: var(--surface); border-radius: var(--r); padding: 10px 10px 10px 12px; box-shadow: var(--shadow-float); }
@@ -1364,7 +1366,7 @@ document.addEventListener("click", e => {
   const key = act === "tab" ? "tab:" + el.dataset.v : act;
   if (TRACKED[key]) count(TRACKED[key] === TRACKED["sell-item"] ? "s-new" : key);
 }, true);
-/* ---------- Wetter (Open-Meteo, ohne Konto; nur Ort auf Stadt-Ebene) ---------- */
+/* ---------- Wetter (Bright Sky/DWD, sonst MET Norway; ohne Konto; nur Ort auf Stadt-Ebene) ---------- */
 const localIso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 function weekDateOf(k) {
   const now = new Date(), idx = DAYS.findIndex(d => d[0] === k), today = (now.getDay() + 6) % 7;
@@ -2326,15 +2328,15 @@ function bkPick(list) {
   const coat = j && ["Mantel", "Trenchcoat", "Parka"].includes(j.type), under = ["T-Shirt", "Top", "Tanktop", "Longsleeve", "Pullover", "Sweatshirt", "Bluse"].includes(t.type);
   if (b && SKIRTS.has(b.type) && coat) { // Rock + Mantel: eigenes Gesamtbild (Mantel, Shirt, Rock)
     if (!under) return null;
-    ti = bi = ji = { "Rock": "D56", "Minirock": "D57", "Bleistiftrock": "D58" }[b.type]; if (s && s.type === "Sneaker") si = ti;
+    ti = bi = ji = { "Rock": "D56", "Minirock": "D57", "Bleistiftrock": "D58" }[b.type]; if (s && s.type === "Sneaker" && !tl) si = ti; // mit Strumpfhose: Sneaker aus dem Schuhbild, Beine werden eingefärbt
   } else if (b && b.type === "Shorts" && coat) { // Shorts + Mantel: eigenes Gesamtbild (nur Damen)
     if (!under || sex !== "damen") return null;
     ti = bi = ji = "D63"; if (s && s.type === "Sneaker") si = ti;
   }
-  if (b && (SKIRTS.has(b.type) || b.type === "Shorts") && tl) { // Strumpfhose zum Rock: nur wo ein eigenes Gesamtbild da ist
+  if (b && (SKIRTS.has(b.type) || b.type === "Shorts") && tl) { // Strumpfhose zum Rock: eigenes Gesamtbild, wenn es eins gibt, sonst die Holzbeine aus dem Schuhbild einfärben
     const tb = { "Minirock|Sneaker": "D60", "Minirock|Stiefeletten": "D61", "Minirock|Pumps": "D62", "Rock|Stiefeletten": "D47", "Bleistiftrock|Pumps": "D50" }[b.type + "|" + (s ? s.type : "")];
-    if (!tb || coat) return null;
-    bi = si = tb;
+    if (tb && !coat) bi = si = tb; // eigenes Gesamtbild mit Strumpfhose
+    else if (!(si && si.startsWith("S"))) return null; // sonst: Holzbeine aus dem Schuhbild werden zur Strumpfhose
   }
   if (j && j.type === "Weste" && !["T-Shirt", "Top", "Tanktop", "Bluse"].includes(t.type)) { // Weste über langen Ärmeln
     if (sex === "herren") { if (!["Longsleeve", "Hemd", "Pullover", "Sweatshirt"].includes(t.type)) return null; ti = ji = "H39"; }
@@ -2351,7 +2353,8 @@ const bkCache = new Map();
 function bkHtml(p, cls) {
   const names = [p.t, p.b, p.j, p.s, p.tl].filter(Boolean).map(i => i.name).join(", "), u = bkCache.get(p.key);
   if (!u) setTimeout(bkFill, 0);
-  return `<div class="pfig bkfig${cls ? " " + cls : ""}" role="img" aria-label="Outfit: ${esc(names)}" data-bk="${esc(p.key)}">${u ? `<img src="${u}" alt="">` : ""}</div>`;
+  if (u === "x") return figureSvg([p.t, p.b, p.j, p.s, p.tl].filter(Boolean), cls);
+  return `<div class="pfig bkfig${cls ? " " + cls : ""}" role="img" aria-label="Outfit: ${esc(names)}" data-bk="${esc(p.key)}" data-ids="${esc([p.t, p.b, p.j, p.s, p.tl].filter(Boolean).map(i => i.id).join(","))}" data-cls="${esc(cls || "")}">${u ? `<img src="${u}" alt="">` : ""}</div>`;
 }
 let bkBusy = false;
 async function bkFill() {
@@ -2363,7 +2366,10 @@ async function bkFill() {
       const key = el.dataset.bk;
       let u = bkCache.get(key);
       if (!u) { try { u = await bkRender(key); } catch (e) { u = "x"; } bkCache.set(key, u); }
-      document.querySelectorAll(`.bkfig[data-bk="${CSS.escape(key)}"]`).forEach(e => { if (!e.querySelector("img") && u !== "x") e.innerHTML = `<img src="${u}" alt="">`; if (u === "x") e.removeAttribute("data-bk"); });
+      // Bild fehlt (z. B. ohne Internet und noch nie geladen): Zeichnung statt leerer Fläche; beim nächsten Öffnen wird es neu versucht
+      document.querySelectorAll(`.bkfig[data-bk="${CSS.escape(key)}"]`).forEach(e => { if (!e.querySelector("img") && u !== "x") e.innerHTML = `<img src="${u}" alt="">`;
+        if (u === "x") { const list = (e.dataset.ids || "").split(",").map(byId).filter(Boolean); if (list.length) e.outerHTML = figureSvg(list, e.dataset.cls); else e.removeAttribute("data-bk"); } });
+      if (u === "x") setTimeout(() => bkCache.delete(key), 30000);
     }
   } finally { bkBusy = false; }
 }
@@ -2503,7 +2509,12 @@ async function bkRender(key) {
   }
   const TM = new Uint8Array(N); // Strumpfhose: auf sichtbare Holzbeine legen
   if (pc && bare) { // Strumpfhose auf die Holzbeine aus dem Schuhbild: Holz wird zur Strumpfhose, die Schattierung bleibt
-    for (let i = Math.round(H * .45) * W; i < N; i++) if (Math.abs(i % W - W / 2) < W * .15 && mo[i * 4] < 40 && mo[i * 4 + 1] < 40 && mo[i * 4 + 2] < 60 && !jk[i] && bkWood(out[i * 4], out[i * 4 + 1], out[i * 4 + 2])) {
+    // nur Holz, das mit den Beinen über dem Schuh zusammenhängt: so bleiben die Hände neben Kleid oder Rock holzfarben
+    const cand = new Uint8Array(N), st = [];
+    for (let i = Math.round(H * .45) * W; i < N; i++) if (Math.abs(i % W - W / 2) < W * .15 && mo[i * 4] < 40 && mo[i * 4 + 1] < 40 && mo[i * 4 + 2] < 60 && !jk[i] && bkWood(out[i * 4], out[i * 4 + 1], out[i * 4 + 2])) { cand[i] = 1; if (i >= Math.round(H * .78) * W) st.push(i); }
+    const leg = new Uint8Array(N); for (const i of st) leg[i] = 1;
+    while (st.length) { const i = st.pop(), xx = i % W; for (const q of [i - W, i + W, xx > 0 ? i - 1 : -1, xx < W - 1 ? i + 1 : -1]) if (q >= 0 && q < N && cand[q] && !leg[q]) { leg[q] = 1; st.push(q); } }
+    for (let i = 0; i < N; i++) if (leg[i]) {
       const c = Math.max(out[i * 4], out[i * 4 + 1], out[i * 4 + 2]) - Math.min(out[i * 4], out[i * 4 + 1], out[i * 4 + 2]); TM[i] = Math.min(255, Math.max(0, (c - 12) * 12));
     }
   } else if (pc) {
@@ -2756,7 +2767,21 @@ function dbErrorText(e) {
 /* ---------- outfit logic ---------- */
 // unter Anzug/Kostüm: Hemd, Bluse, schlichtes Top oder Rollkragen (kein Polo, Hoodie, Sportshirt)
 const SUIT_TOP = i => ["Hemd", "Bluse", "Top"].includes(i.type) || i.neck === "rolli" || i.type === "Rollkragenpullover";
-function generateOutfit(occ, weather, used, rain = 0, prev = new Set()) {
+// Jacken, die bei Kälte allein nicht reichen
+const JK_THIN = new Set(["Blazer", "Weste", "Jeansjacke", "Zip-Jacke"]);
+// Welche Jacke passt zur Temperatur (Höchstwert des Tages, falls bekannt)? Erste Regel mit passenden Teilen gewinnt.
+function jacketPrefs(weather, rain, tmax) {
+  const warm2 = i => warmthOf(i) >= 2, notThin = i => !JK_THIN.has(i.type) && warmthOf(i) >= 1, light = i => warmthOf(i) < 2;
+  const rainy = i => ["Regenjacke", "Trenchcoat", "Parka"].includes(i.type) || i.type === "Jacke";
+  if (weather === "kalt") {
+    const cold = tmax == null ? true : tmax < 8;
+    if (cold) return rain >= 60 ? [i => warm2(i) && i.type !== "Strickjacke", warm2, notThin] : [warm2, notThin];
+    return rain >= 60 ? [i => notThin(i) && (rainy(i) || warm2(i)), notThin] : [notThin];
+  }
+  if (weather === "mild" && tmax != null && tmax >= 15) return rain >= 60 ? [i => light(i) && rainy(i), light] : [light];
+  return rain >= 60 ? [rainy] : [];
+}
+function generateOutfit(occ, weather, used, rain = 0, prev = new Set(), tmax = null) {
   const uses = id => (used instanceof Map ? used.get(id) : used.has(id) ? 1 : 0) || 0;
   const pool = state.items.filter(i => i.status === "schrank" && (!i.occasions?.length || i.occasions.includes(occ)) && ((i.type !== "Skihose" && !SPORT_ONLY.has(i.type)) || occ === "sport"));
   const pick = (cat, pref) => {
@@ -2783,8 +2808,12 @@ function generateOutfit(occ, weather, used, rain = 0, prev = new Set()) {
   // Bei Wärme und Regen nur eine leichte Jacke (Regenjacke, Trenchcoat), nie Mantel oder Daunenjacke; ohne leichte Jacke lieber keine
   const lightRain = i => warmthOf(i) < 2 && (["Regenjacke", "Trenchcoat"].includes(i.type) || i.type === "Jacke" || i.type === "Jeansjacke");
   if (weather === "warm" && rain >= 60) { if (pool.some(i => i.cat === "jacket" && lightRain(i))) ids.push(pick("jacket", lightRain)); }
-  else if (suit) { if (weather === "kalt" || rain >= 60) ids.push(pick("jacket", i => ["Mantel", "Trenchcoat", "Parka", "Daunenjacke", "Regenjacke"].includes(i.type))); }
-  else if (weather !== "warm" || rain >= 60) ids.push(pick("jacket"));
+  else {
+    const jp = jacketPrefs(weather, rain, tmax), jOk = i => i.cat === "jacket";
+    const firstPref = list => list.find(f => pool.some(i => jOk(i) && f(i)));
+    if (suit) { if (weather === "kalt" || rain >= 60) { const overSuit = i => tmax != null && tmax >= 15 ? ["Trenchcoat", "Regenjacke"].includes(i.type) : ["Mantel", "Trenchcoat", "Parka", "Daunenjacke", "Regenjacke"].includes(i.type); ids.push(pick("jacket", firstPref([i => overSuit(i) && jp.every(f => f(i)), overSuit]))); } }
+    else if (weather !== "warm" || rain >= 60) ids.push(pick("jacket", firstPref(jp)));
+  }
   // Offene Schuhe (Sandalen, Pantoletten) nur bei Wärme, ohne Regen und nicht zu Pullover, Mantel & Co.
   const openOk = weather === "warm" && rain < 60 && !ids.some(id => { const x = byId(id); return x && warmthOf(x) >= 2; });
   const wetOk = i => i.type !== "Gummistiefel" || rain >= 50; // Gummistiefel nur, wenn es nach Regen aussieht
@@ -2811,7 +2840,7 @@ function fillWeekLocal(onlyDay) {
   for (const [k] of daysFromToday()) {
     const day = state.plan.days[k];
     if (onlyDay && k !== onlyDay) { mark(day.items); prev = new Set(day.items); continue; }
-    day.items = generateOutfit(day.occ, dayWeather(k), used, dayWx(k)?.rain || 0, prev);
+    day.items = generateOutfit(day.occ, dayWeather(k), used, dayWx(k)?.rain || 0, prev, dayWx(k)?.max ?? null);
     // Ehrlich sagen, wenn sich etwas wiederholt, weil saubere Teile fehlen
     const again = day.items.map(byId).filter(x => x && ["top", "bottom", "dress"].includes(x.cat) && used.get(x.id) && used.get(x.id) >= (washEvery(x) || 2));
     day.note = again.length ? `${again[0].name} kommt diese Woche nochmal dran. Für ${OCC[day.occ]} fehlen gerade saubere ${again[0].cat === "bottom" ? "Hosen oder Röcke" : again[0].cat === "dress" ? "Kleider" : "Oberteile"}.` : "";
@@ -3956,32 +3985,54 @@ function localCheck(d) {
   d.check = { score: Math.min(10, Math.max(1, Math.round(n * 1.5))), ok, fix, notes: {}, checked: n, seen: {}, stale: false, local: true };
   render();
 }
+// Mängel-Wörter (auch in Wortformen: "Fussel", "Flecken", "Zieher"); "keine Flecken" zählt nicht
+const DEFECT_RX = /fleck|loch|löcher|riss|pilling|knötchen|fussel|fusel|verfärb|ausgeblich|ausgewaschen|verwaschen|ausgeleiert|fehlt|kaputt|zieher|ausgefranst|abgenutzt|abgerieben|abgewetzt|kratzer|macke|naht (?:ist )?offen|offene naht|defekt|beschädig/i;
+function defectClauses(t) {
+  return t.split(/[.,;!?\n]|\bund\b|\baber\b/i).map(x => x.trim()).filter(x => DEFECT_RX.test(x) && !/\b(kein\w*|ohne|nicht)\b/i.test(x));
+}
+// Art aus dem Text, auch aus zusammengesetzten Wörtern ("Wollpullover" → Pullover, "Jeansrock" → Rock)
+const PARSE_KINDS = [...new Set([...Object.values(TYPES).flat(), "Strickpullover", "Pulli", "Shirt", "Hose", "Kleid", "Schuhe", "Stiefel", "Jacke", "Mantel", "Weste", "Tasche", "Schal", "Mütze", "Sakko", "Cardigan", "Jeans"])]
+  .map(k => [k, k.toLowerCase().replace(/[\s-]/g, "")]).sort((a, b) => b[1].length - a[1].length);
+const PARSE_COLORS = [["dunkelblau", "Navy"], ["marine", "Navy"], ["navy", "Navy"], ["hellblau", "Hellblau"], ["anthrazit", "Anthrazit"], ["bordeaux", "Bordeaux"], ["weinrot", "Bordeaux"], ["schwarz", "Schwarz"], ["weiß", "Weiß"], ["weiss", "Weiß"], ["grau", "Grau"], ["blau", "Blau"], ["beige", "Beige"], ["creme", "Creme"], ["camel", "Camel"], ["schoko", "Schoko"], ["braun", "Braun"], ["oliv", "Oliv"], ["grün", "Grün"], ["rosa", "Rosa"], ["rot", "Rot"], ["gelb", "Gelb"], ["gold", "Gold"], ["silber", "Silber"]];
+const MAT_WORDS = [["kaschmir", "Kaschmir"], ["cashmere", "Kaschmir"], ["merino", "Merinowolle"], ["baumwoll", "Baumwolle"], ["woll", "Wolle"], ["leinen", "Leinen"], ["seide", "Seide"], ["seiden", "Seide"], ["polyester", "Polyester"], ["viskose", "Viskose"], ["leder", "Leder"], ["denim", "Denim"]];
 function localParse(d, t) {
   const A = d.answers, low = t.toLowerCase();
-  const kind = t.match(/\b(strickjacke|strickpullover|pullover|pulli|hoodie|sweatshirt|t-shirt|shirt|hemd|bluse|top|jeans|hose|chino|shorts|rock|kleid|jacke|mantel|blazer|weste|sneaker|stiefel|schuhe|tasche|gürtel|schal|mütze)\b/i);
-  if (kind && !d.name) d.name = kind[1].toLowerCase().split("-").map(w => w.charAt(0).toUpperCase() + w.slice(1)).join("-");
+  const words = low.match(/[a-zäöüß-]+/g) || [];
+  if (!d.name) {
+    let best = null;
+    for (const w of words) { const ww = w.replace(/-/g, ""); const k = PARSE_KINDS.find(([, kk]) => ww.endsWith(kk) && ww.length - kk.length <= 12); if (k && (!best || k[1].length > best.k[1].length)) best = { w: ww, k }; }
+    if (best) d.name = best.w === best.k[1] ? best.k[0] : best.w.charAt(0).toUpperCase() + best.w.slice(1);
+  }
+  if (!d.color) { for (const w of words) { const c = PARSE_COLORS.find(([cw]) => w === cw || new RegExp("^" + cw + "(e|er|es|en|em|r|s|n|m|farben\\w*|ton)?$").test(w)); if (c) { d.color = c[1]; break; } } }
   const size = t.match(/\b(XXS|XS|S|M|L|XL|XXL|3XL)\b/) || t.match(/gr(?:ö|oe)(?:ß|ss)e\s*:?\s*([\w\/]+)/i) || t.match(/\bW\d{2}\s*\/?\s*L\d{2}\b/i);
   if (size && !A.size) A.size = (size[1] || size[0]).toUpperCase().slice(0, 12);
   const price = t.match(/(\d+(?:[.,]\d{1,2})?)\s*(?:€|euro|eur)\b/i) || t.match(/(?:€)\s*(\d+(?:[.,]\d{1,2})?)/);
   if (price && !A.originalPrice) A.originalPrice = price[1];
-  const brand = t.match(/\b(?:von|marke)\s+([A-ZÄÖÜ0-9][\w&.\-]*(?:\s[A-ZÄÖÜ][\w&.\-]*)?)/);
-  if (brand && !A.brand) A.brand = brand[1].slice(0, 40);
+  // Marke: bekannte Marke irgendwo im Text (auch "Levis" ohne Apostroph), sonst "von X" / "Marke X" (ohne "Gr." oder "Größe" dahinter)
+  if (!A.brand) {
+    const flat = v => v.toLowerCase().replace(/[^a-z0-9äöü&]/g, ""), ft = " " + low.replace(/[^a-z0-9äöü&]+/g, " ") + " ";
+    const known = [...BRAND_CANON.values()].filter(b => flat(b).length >= 3 && ft.includes(" " + b.toLowerCase().replace(/[^a-z0-9äöü&]+/g, " ").trim() + " ") || (flat(b).length >= 4 && ft.includes(" " + flat(b) + " "))).sort((a, b) => b.length - a.length)[0];
+    const brand = t.match(/\b(?:von|marke)\s+([A-ZÄÖÜ0-9][\w&.'\-]*(?:\s(?!Gr\b|Gr\.|Größe|Groesse)[A-ZÄÖÜ][\w&.'\-]*)?)/);
+    if (known) A.brand = known; else if (brand) A.brand = brand[1].replace(/[.,]$/, "").slice(0, 40);
+  }
+  const defs = defectClauses(t);
   if (!A.condition) {
     // "neu" nur als Zustand, nicht beim Neupreis ("neu 19,95 €", "neu für 30 Euro", "Neupreis")
     const isNew = /\b(brand)?neu\b(?!\s*(?:für|fuer|ca\.?|um|war|hat|kostet|gekostet|\d|€))/.test(low) && !/wie neu|neuwertig/.test(low);
     const neverWorn = /nie getragen|ungetragen|noch nie an/.test(low);
     const worn = /(?<!nie |un)getragen|angehabt|\b\d+\s*(?:x|mal)\b|einmal|zweimal|dreimal|gebrauchsspur/.test(low.replace(/nie getragen|ungetragen/g, ""));
-    const defect = /fleck|loch|riss|pilling|knötchen|verfärb|fehlt|kaputt|ausgeleiert|verwaschen/.test(low);
-    if (defect) A.condition = /deutlich|stark|mehrere|einige/.test(low) ? "ok" : "gut";
+    if (defs.length) A.condition = /deutlich|stark|mehrere|einige|viele|große?\b/.test(defs.join(" ").toLowerCase()) ? "ok" : "gut";
     else if (/mit etikett|etikett (noch )?dran/.test(low) && !/ohne etikett/.test(low) && !worn) A.condition = "neu_etikett";
     else if ((neverWorn || isNew) && !worn) A.condition = "neu";
     else if (/kaum getragen|einmal|zweimal|1\s*(?:x|mal)|2\s*(?:x|mal)|wenig getragen|wie neu|neuwertig/.test(low)) A.condition = "sehr_gut";
     else if (worn) A.condition = "gut";
   }
-  const def = t.match(/[^.,;]*(fleck|loch|riss|pilling|knötchen|verfärb|fehlt|kaputt)[^.,;]*/i);
-  if (def && !A.defects) A.defects = def[0].trim().slice(0, 200);
+  if (defs.length && (!A.defects || A.defects === "Keine Mängel")) A.defects = defs.map((x, k) => k ? x.charAt(0).toLowerCase() + x.slice(1) : x.charAt(0).toUpperCase() + x.slice(1)).join(", ").slice(0, 200);
   const mat = t.match(/\b(\d{1,3}\s*%\s*)?(baumwolle|wolle|merino|kaschmir|leinen|seide|polyester|viskose|leder|denim)\b/i);
-  if (mat && !A.material) A.material = mat[0].replace(/^\w/, c => c.toUpperCase()).slice(0, 60);
+  if (!A.material) {
+    if (mat) A.material = mat[0].replace(/^\w/, c => c.toUpperCase()).slice(0, 60);
+    else { for (const w of words) { const m = MAT_WORDS.find(([mw]) => w.startsWith(mw) && w.length > mw.length + 2); if (m) { A.material = m[1]; break; } } }
+  }
 }
 function localListing(d) {
   const A = d.answers;
@@ -5092,7 +5143,7 @@ function karOpen(cat) {
       <div class="kar-floor"></div>
       <div class="kar-info" aria-live="polite"></div>
       ${order.map((it, i) => { const fit = it.none ? base : [...base, it]; return `<div class="kar-slide" data-i="${i}"><div class="kar-fig">${canFigure(fit) ? figureAny(fit) : ""}</div><div class="kar-cut${it.none ? " kar-none" : ""}" data-i="${i}" aria-hidden="true">${it.none ? "<span>Ohne<br>Jacke</span>" : thumb(it)}</div></div>`; }).join("")}
-      <div class="kar-dots">${order.map(() => "<i></i>").join("")}</div>
+      <div class="kar-dots${order.length > 14 ? " many" : ""}">${order.map(() => "<i></i>").join("")}</div>
       <div class="kar-hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7 3 12l5 5M16 7l5 5-5 5"/></svg>Ziehen zum Blättern</div>
     </div>
     <div class="kar-bar"><div class="thumb"></div><div class="txt"><b></b><span></span></div><button class="btn" data-act="kar-wear"></button></div>
@@ -5142,6 +5193,9 @@ function karInfo(i) {
   bar.querySelector(".txt span").textContent = it.none ? "Outfit ohne Jacke" : [it.color, it.size ? "Gr. " + it.size : "", STATUS[it.status]?.label].filter(Boolean).join(" · ");
   btn.disabled = !clean || on; btn.classList.toggle("is-on", !!on); btn.textContent = on ? (karDraft ? "✓ Im Outfit" : "✓ Trägst du heute") : clean ? (karDraft ? "Nehmen" : "Anziehen") : STATUS[it.status]?.short || "Nicht da";
   k.el.querySelectorAll(".kar-dots i").forEach((d, j) => d.classList.toggle("on", j === i));
+  // viele Teile: Punktreihe mitscrollen, damit der aktive Punkt sichtbar bleibt und nicht in den Hinweis läuft
+  const dots = k.el.querySelector(".kar-dots"), cur = dots?.children[i];
+  if (cur) dots.scrollLeft = Math.max(0, cur.offsetLeft - dots.clientWidth / 2);
 }
 function karGo(target, from) {
   const k = kar; if (!k) return; cancelAnimationFrame(k.anim);
@@ -5784,7 +5838,7 @@ async function lendIcs(id) {
 /* ---------- Wetter-Ort ---------- */
 function citySheet() {
   openSheet(`<h2>Echtes <em>Wetter</em></h2>
-    <p class="hint">Die Woche wird dann nach der Vorhersage für deinen Ort geplant: Jacke bei Kälte oder Regen, leichter bei Wärme. Dafür geht nur der Ortsname bzw. die ungefähre Lage der Stadt an den kostenlosen Wetterdienst Open-Meteo, nicht dein genauer Standort.</p>
+    <p class="hint">Die Woche wird dann nach der Vorhersage für deinen Ort geplant: Jacke bei Kälte oder Regen, leichter bei Wärme. Dafür geht nur die ungefähre Lage der Stadt an den Wetterdienst (in Deutschland Bright Sky mit Daten des Deutschen Wetterdienstes, sonst MET Norway), nicht dein genauer Standort.</p>
     <div class="wl-row"><input type="text" id="cityInput" placeholder="z. B. Düsseldorf" autocomplete="address-level2" value="${esc(meta.city?.name || "")}" aria-label="Ort"><button class="btn btn-primary" data-act="wx-search">Suchen</button></div>
     <div id="cityResults" class="list" style="box-shadow:none"></div>
     ${meta.city ? '<button class="btn btn-danger" data-act="wx-off">Echtes Wetter ausschalten</button>' : ""}
