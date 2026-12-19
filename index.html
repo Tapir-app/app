@@ -2416,7 +2416,7 @@ async function bkFill() {
 // Holzton der Puppe (Farbton etwa 15–46°, deutlich gesättigt)
 function bkWood(r, g, b) { const mx = Math.max(r, g, b), c = mx - Math.min(r, g, b); if (c < 12 || mx !== r) return false; const h = 60 * (g - b) / c; return h >= 18 && h <= 48; }
 async function bkRender(key, scale = 1) {
-  const [ti, bi, si, tc, bc, sc, jc, pc, kl, ji] = key.split("|"), ids = [ti, bi, si];
+  const [ti, b0, si, tc, bc, sc, jc, pc, kl, ji] = key.split("|"), bi = ti === "H03" && b0 === "H40" ? "H03" : b0, ids = [ti, bi, si]; // Hemd + Chino: Hose aus dem Hemd-Bild selbst (ohne Naht)
   // Bild + vorab berechnete Maske (R Oberteil, G Hose, B Schuhe; weiche Kanten aus voller Bildgröße)
   const imgs = await Promise.all(ids.flatMap(n => [loadImg(`baukasten/${n}.webp`), loadImg(`baukasten/${n}-maske.png`)]));
   const W = Math.round(imgs[0].naturalWidth * scale), H = Math.round(imgs[0].naturalHeight * scale), N = W * H, P = W / 416, Pr = v => Math.round(v * P), cv = document.createElement("canvas"); cv.width = W; cv.height = H;
@@ -2474,6 +2474,13 @@ async function bkRender(key, scale = 1) {
     let n = 0, g = -1; for (const j of [i - 1, i + 1, i - W, i + W]) { if (mo[j * 4] > 128 || mo[j * 4 + 1] > 128) n++; if (mo[j * 4 + 1] > 128) g = j; }
     if (n >= 3 && g >= 0) fill.push(i, g); }
     for (let n = 0; n < fill.length; n += 2) { const i = fill[n], j = fill[n + 1]; for (let q = 0; q < 4; q++) { out[i * 4 + q] = out[j * 4 + q]; mo[i * 4 + q] = mo[j * 4 + q]; } } }
+  // Oberkante der Hose aus einem anderen Bild: Mischpixel Oberteil/Hose (helle Linie, Kerbe) durch Hosenstoff knapp darunter ersetzen
+  if (bi !== ti && ti !== "H03" && !kl && !BK_SKIRT.has(bi)) { const y1 = Math.round(H * .35), y2 = Math.round(H * .62), d = Pr(3);
+    for (let xx = Math.round(W * .2); xx < Math.round(W * .8); xx++) { let yt = -1; for (let y = y1; y < y2; y++) if (mo[(y * W + xx) * 4 + 1] > 128) { yt = y; break; }
+      if (yt < 0) continue; let ya = yt; while (ya > yt - Pr(3) && mo[((ya - 1) * W + xx) * 4] < 128 && mo[((ya - 1) * W + xx) * 4 + 1] < 128 && mo[((ya - 1) * W + xx) * 4 + 2] < 128) ya--;
+      if (mo[((ya - 1) * W + xx) * 4] < 128 || top[(ya - 1) * W + xx] === 0 && mo[((ya - 1) * W + xx) * 4] < 128) continue; // nur direkt unter dem Oberteil
+      const j = (yt + d) * W + xx; if (mo[j * 4 + 1] < 128) continue;
+      for (let y = ya; y < yt + Pr(1.5); y++) { const i = y * W + xx; for (let q = 0; q < 4; q++) { out[i * 4 + q] = out[j * 4 + q]; mo[i * 4 + q] = mo[j * 4 + q]; } } } }
   // Bundecken: die Hose wird unter dem Bund schräg breiter statt mit einer Stufe (eckige Ohren an der Hüfte neben den Ärmeln)
   if (bi !== ti && ti === "H03" && !kl && !BK_SKIRT.has(bi)) { const cx = W >> 1; let gt = -1; /* nur eingestecktes Hemd */ for (let y = Math.round(H * .35); y < Math.round(H * .6) && gt < 0; y++) if (mo[(y * W + cx) * 4 + 1] > 128) gt = y;
     if (gt > 0) { // Bundbreite aus dem Hemdbild (Bund sitzt über der neuen Hose), Hüftbreite aus der neuen Hose
