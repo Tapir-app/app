@@ -5221,7 +5221,9 @@ var KAR_CATS = { jacket: ["Jacken", "Jacke", "Jacke"], top: ["Oberteile", "Obert
 /* „Outfit erstellen“: dasselbe Karussell für einen ganzen Tag, Schritt für Schritt durch alle Teile; gespeichert wird erst am Ende */
 var KAR_BUILD = { top: ["Oberteile", "Oberteil", "Oberteil"], bottom: ["Hosen & Röcke", "Hose oder Rock", "Hose"], dress: ["Kleider", "Kleid", "Kleid"], jacket: ["Jacken", "Jacke", "Jacke"], shoes: ["Schuhe", "Schuhe", "Schuhe"] };
 let karDraft = null; // { k: Tag, ids: [...] } solange „Outfit erstellen“ offen ist
-const karCats = () => karDraft ? KAR_BUILD : KAR_CATS;
+const karSkirts = () => state.items.some(i => i.cat === "bottom" && /rock/i.test(i.type || "")); // Röcke nur nennen, wenn welche im Schrank sind (Herren meist nicht)
+const karBottomLbl = () => karSkirts() ? ["Hosen & Röcke", "Hose oder Rock", "Hose"] : ["Hosen", "Hose", "Hose"];
+const karCats = () => karDraft ? { ...KAR_BUILD, bottom: karBottomLbl() } : KAR_CATS;
 function karList(cat) { return state.items.filter(i => i.cat === cat && i.status !== "eingelagert"); }
 function karBase(cat) {
   const tk = todayKey(), today = (karDraft ? karDraft.ids : state.plan.days[tk]?.items || []).map(byId).filter(Boolean);
