@@ -2476,9 +2476,13 @@ async function bkRender(key, scale = 1) {
     for (let n = 0; n < fill.length; n += 2) { const i = fill[n], j = fill[n + 1]; for (let q = 0; q < 4; q++) { out[i * 4 + q] = out[j * 4 + q]; mo[i * 4 + q] = mo[j * 4 + q]; } } }
   // Bundecken: die Hose wird unter dem Bund schräg breiter statt mit einer Stufe (eckige Ohren an der Hüfte neben den Ärmeln)
   if (bi !== ti && ti === "H03" && !kl && !BK_SKIRT.has(bi)) { const cx = W >> 1; let gt = -1; /* nur eingestecktes Hemd */ for (let y = Math.round(H * .35); y < Math.round(H * .6) && gt < 0; y++) if (mo[(y * W + cx) * 4 + 1] > 128) gt = y;
-    if (gt > 0) { const r0 = gt + Pr(2); let l0 = cx, rr = cx; while (l0 > 0 && mo[(r0 * W + l0 - 1) * 4 + 1] > 128) l0--; while (rr < W - 1 && mo[(r0 * W + rr + 1) * 4 + 1] > 128) rr++;
-      for (let y = gt; y < Math.min(H, gt + Pr(30)); y++) { const m = Math.round(Math.max(0, y - r0) * .7) + Pr(1); for (let xx = 0; xx < W; xx++) { if (xx >= l0 - m && xx <= rr + m) continue; const i = y * W + xx;
-        if (mo[i * 4 + 1] > 128 && !top[i] && !jk[i]) { out[i * 4] = out[i * 4 + 1] = out[i * 4 + 2] = 236; mo[i * 4] = mo[i * 4 + 1] = mo[i * 4 + 2] = 0; } } } } }
+    if (gt > 0) { // Bundbreite aus dem Hemdbild (Bund sitzt über der neuen Hose), Hüftbreite aus der neuen Hose
+      const M0 = M[0], wy = gt + Pr(1), L = Pr(30), hy = Math.min(H - 1, gt + L), run = (A, y) => { let l = cx, r = cx; while (l > 0 && A[(y * W + l - 1) * 4 + 1] > 128) l--; while (r < W - 1 && A[(y * W + r + 1) * 4 + 1] > 128) r++; return [l, r]; };
+      const [l0, rr] = run(M0, wy), [hl, hr] = run(mo, hy);
+      if (rr - l0 > W * .2) { const dl = Math.max(0, l0 - hl), dr = Math.max(0, hr - rr);
+        for (let y = gt; y < hy; y++) { const t = (y - gt) / L, e = 1 - (1 - t) * (1 - t), ml = Math.round(dl * e), mr = Math.round(dr * e);
+          for (let xx = 0; xx < W; xx++) { if (xx >= l0 - ml && xx <= rr + mr) continue; const i = y * W + xx;
+            if (mo[i * 4 + 1] > 128 && !top[i] && !jk[i]) { out[i * 4] = out[i * 4 + 1] = out[i * 4 + 2] = 236; mo[i * 4] = mo[i * 4 + 1] = mo[i * 4 + 2] = 0; } } } } } }
   await bkYield();
   let longP = 0;
   const bare = si[0] === "S";
