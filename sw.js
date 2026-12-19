@@ -1,5 +1,5 @@
 // Tragfroh offline support: app files from cache, refreshed in the background.
-const VERSION = "sb-0.50";
+const VERSION = "sb-0.51";
 // Fertige Outfit-Bilder (tf-outfits-<Version>) verwaltet die App selbst.
 // Foto-Erkennung (Ordner ki/, ca. 73 MB) liegt in einem eigenen Speicher, der Updates überlebt.
 // Wenn sich Dateien in ki/ ändern, den Namen hochzählen (und in index.html bei "ki-remove").
