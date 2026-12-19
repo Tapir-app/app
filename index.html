@@ -2290,7 +2290,7 @@ function pfigHtml(list, cls) {
 // Jedes Bild bringt ein Teil mit; die App setzt Oberteil, Hose und Schuhe aus verschiedenen Bildern zusammen und färbt sie um.
 const BK = {
   herren: { top: { "T-Shirt": "H02", "Hemd": "H03", "Zip-Hoodie": "H04", "Longsleeve": "H05", "Polo": "H06", "Pullover": "H07", "Rollkragenpullover": "H08", "Sweatshirt": "H09", "Hoodie": "H10", "Strickjacke": "H11", "Overshirt": "H12", "Funktionsshirt": "H13", "Tanktop": "H14" },
-    bottom: { "Jeans": "H02", "Chino": "H03", "Stoffhose": "H15", "Jogginghose": "H16", "Shorts": "H17", "Cargohose": "H18" },
+    bottom: { "Jeans": "H02", "Chino": "H40", "Stoffhose": "H15", "Jogginghose": "H16", "Shorts": "H17", "Cargohose": "H18" },
     shoes: { "Pantoletten": "SH07", "Gummistiefel": "SH08", "Wanderschuhe": "SH09", "Sneaker": "SH01", "Halbschuhe": "SH02", "Loafer": "SH03", "Chelsea Boots": "SH04", "Stiefel": "SH05", "Sportschuhe": "SH06", "Sandalen": "SH07" },
     jacket: { "Zip-Jacke": "H28", "Skijacke": "H30", "Blazer": "H24", "Mantel": "H25", "Trenchcoat": "H26", "Parka": "H27", "Daunenjacke": "H30", "Steppjacke": "H31", "Bomberjacke": "H32", "Fleecejacke": "H33", "Jacke": "H28", "Lederjacke": "H29", "Regenjacke": "H34", "Weste": "H36", "Jeansjacke": "H35" } },
   damen: { top: { "Hemd": "D03", "Overshirt": "D03", "Funktionsshirt": "D01", "Polo": "D01", "Zip-Hoodie": "D10", "Sport-BH": "D52", "T-Shirt": "D01", "Longsleeve": "D02", "Bluse": "D03", "Top": "D04", "Body": "D06", "Pullover": "D07", "Rollkragenpullover": "D08", "Sweatshirt": "D09", "Hoodie": "D10", "Strickjacke": "D11" },
@@ -2480,7 +2480,7 @@ async function bkRender(key, scale = 1) {
       const M0 = M[0], wy = gt + Pr(1), L = Pr(30), hy = Math.min(H - 1, gt + L), run = (A, y) => { let l = cx, r = cx; while (l > 0 && A[(y * W + l - 1) * 4 + 1] > 128) l--; while (r < W - 1 && A[(y * W + r + 1) * 4 + 1] > 128) r++; return [l, r]; };
       const [l0, rr] = run(M0, wy), [hl, hr] = run(mo, hy);
       if (rr - l0 > W * .2) { const dl = Math.max(0, l0 - hl), dr = Math.max(0, hr - rr);
-        for (let y = gt; y < hy; y++) { const t = (y - gt) / L, e = 1 - (1 - t) * (1 - t), ml = Math.round(dl * e), mr = Math.round(dr * e);
+        for (let y = Math.max(0, gt - Pr(12)); y < hy; y++) { const t = Math.max(0, y - gt) / L, e = 1 - (1 - t) * (1 - t), ml = Math.round(dl * e), mr = Math.round(dr * e);
           for (let xx = 0; xx < W; xx++) { if (xx >= l0 - ml && xx <= rr + mr) continue; const i = y * W + xx;
             if (mo[i * 4 + 1] > 128 && !top[i] && !jk[i]) { out[i * 4] = out[i * 4 + 1] = out[i * 4 + 2] = 236; mo[i * 4] = mo[i * 4 + 1] = mo[i * 4 + 2] = 0; } } } } } }
   await bkYield();
