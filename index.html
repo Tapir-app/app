@@ -2385,24 +2385,30 @@ function bkShow(key, u) {
   if (old && old !== "x" && old !== u) setTimeout(() => URL.revokeObjectURL(old), 2000);
   if (u === "x") setTimeout(() => bkCache.delete(key), 30000);
 }
+// Reihenfolge: im offenen Karussell zuerst das Outfit in der Mitte, dann die Nachbarn; dahinter der Rest der Seite
+function bkNear(els) {
+  if (!kar) return els;
+  const d = e => { const s = e.closest(".kar-slide"); return s ? Math.abs(Number(s.dataset.i) - kar.pos) : 1e9; };
+  return els.map(e => [d(e), e]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+}
 async function bkFill() {
   if (bkBusy) return; bkBusy = true;
   try {
     for (;;) {
       // zuerst alle sichtbaren leeren Figuren schnell füllen (gespeichert oder halbe Größe), dann eine nach der anderen scharf rechnen
-      const el = [...document.querySelectorAll(".bkfig[data-bk]")].find(e => !e.querySelector("img"));
+      const el = bkNear([...document.querySelectorAll(".bkfig[data-bk]")].filter(e => !e.querySelector("img")))[0];
       if (el) {
         const key = el.dataset.bk;
         let u = bkCache.get(key);
         if (!u) { u = await bkStoreGet(key); if (u) bkFull.add(key); }
-        if (!u) { try { u = await bkRender(key, .5); } catch (e) { u = "x"; } }
-        bkShow(key, u);
+        if (!u) { try { u = await bkRenderBg(key, .5); } catch (e) { u = "x"; } }
+        await bkDecode(u); bkShow(key, u);
         continue;
       }
-      const half = [...document.querySelectorAll(".bkfig[data-bk] img")].map(i => i.closest(".bkfig").dataset.bk).find(k => !bkFull.has(k) && bkCache.get(k) && bkCache.get(k) !== "x");
+      const half = bkNear([...document.querySelectorAll(".bkfig[data-bk] img")].map(i => i.closest(".bkfig"))).map(e => e.dataset.bk).find(k => !bkFull.has(k) && bkCache.get(k) && bkCache.get(k) !== "x");
       if (!half) break;
       bkFull.add(half);
-      try { const u = await bkRender(half); bkShow(half, u); bkStorePut(half, u); } catch {}
+      try { const u = await bkRenderBg(half); await bkDecode(u); bkShow(half, u); bkStorePut(half, u); } catch {}
     }
   } finally { bkBusy = false; }
 }
@@ -2658,6 +2664,41 @@ async function bkRender(key, scale = 1) {
   const blob = await new Promise(r => cv.toBlob(r, "image/webp", .92));
   return URL.createObjectURL(blob);
 }
+/* Outfit-Bilder im Hintergrund rechnen (Web Worker), damit die Seite dabei nicht stockt: vor allem das Karussell blieb
+   beim Blättern hängen, solange es seine Outfits zusammensetzte. Der Worker bekommt denselben Code wie bkRender.
+   Geht das nicht (alter Browser ohne OffscreenCanvas, Fehler im Worker), rechnet die Seite wie bisher selbst. */
+let bkW = null, bkWOk = typeof Worker !== "undefined" && typeof OffscreenCanvas !== "undefined" && typeof createImageBitmap === "function";
+const bkWJobs = new Map(); let bkWId = 0;
+function bkWorkerOff() { bkWOk = false; try { bkW?.terminate(); } catch {} bkW = null; const j = [...bkWJobs.values()]; bkWJobs.clear(); j.forEach(x => x.rej()); }
+function bkWorker() {
+  if (bkW || !bkWOk) return bkW;
+  try {
+    const fn = bkRender.toString(), ret = "return URL.createObjectURL(blob);";
+    if (!fn.includes(ret)) throw 0;
+    const src = `"use strict";
+const BK_TIGHTS = ${JSON.stringify(BK_TIGHTS)}, BK_TALL = new Set(${JSON.stringify([...BK_TALL])}), BK_SOLE = new Set(${JSON.stringify([...BK_SOLE])}), BK_SKIRT = new Set(${JSON.stringify([...BK_SKIRT])}), BK_BOOTS = new Set(${JSON.stringify([...BK_BOOTS])});
+const COLOR_HEX = ${JSON.stringify(COLOR_HEX)};
+let BASE = "";
+const bkYield = () => Promise.resolve();
+async function loadImg(src) { const r = await fetch(new URL(src, BASE)); if (!r.ok) throw new Error(src); const b = await createImageBitmap(await r.blob()); b.naturalWidth = b.width; b.naturalHeight = b.height; return b; }
+const document = { createElement: () => { const c = new OffscreenCanvas(1, 1); c.toBlob = (cb, type, quality) => c.convertToBlob({ type, quality }).then(cb, () => cb(null)); return c; } };
+${bkWood.toString()}
+${fn.replace(ret, "return blob;")}
+onmessage = async e => { const { id, key, scale, base } = e.data; BASE = base; try { const blob = await bkRender(key, scale); if (!blob) throw new Error("leer"); postMessage({ id, blob }); } catch (err) { postMessage({ id, err: String(err) }); } };`;
+    const url = URL.createObjectURL(new Blob([src], { type: "text/javascript" }));
+    bkW = new Worker(url);
+    bkW.onmessage = e => { const { id, blob } = e.data, j = bkWJobs.get(id); if (!j) return; bkWJobs.delete(id); if (blob) j.res(URL.createObjectURL(blob)); else { j.rej(); bkWorkerOff(); } };
+    bkW.onerror = () => bkWorkerOff();
+  } catch { bkWOk = false; bkW = null; }
+  return bkW;
+}
+function bkRenderBg(key, scale = 1) {
+  const w = bkWorker(); if (!w) return bkRender(key, scale);
+  return new Promise((res, rej) => { const id = ++bkWId; bkWJobs.set(id, { res, rej }); w.postMessage({ id, key, scale, base: document.baseURI }); })
+    .catch(() => bkRender(key, scale));
+}
+// Bild vor dem Einsetzen dekodieren, damit das Umschalten keinen Ruckler macht
+async function bkDecode(u) { if (!u || u === "x") return; try { const im = new Image(); im.src = u; await im.decode(); } catch {} }
 function figureAny(list, cls, poseNo) { list = list.filter(Boolean); const bk = bkPick(list); return bk ? bkHtml(bk, cls) : pfigCan(list) ? pfigHtml(list, cls) : figureSvg(list, cls, poseNo); }
 function figureSvg(list, cls, poseNo) {
   list = list.filter(Boolean);
