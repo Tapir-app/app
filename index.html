@@ -2385,11 +2385,12 @@ function bkShow(key, u) {
   if (old && old !== "x" && old !== u) setTimeout(() => URL.revokeObjectURL(old), 2000);
   if (u === "x") setTimeout(() => bkCache.delete(key), 30000);
 }
-// Reihenfolge: im offenen Karussell zuerst das Outfit in der Mitte, dann die Nachbarn; dahinter der Rest der Seite
+// Reihenfolge: im offenen Karussell zuerst das Outfit in der Mitte, dann die Nachbarn
 function bkNear(els) {
   if (!kar) return els;
+  // nur die Karten in der Nähe; weiter entfernte kommen dran, wenn man hinblättert (karInfo stößt bkFill wieder an)
   const d = e => { const s = e.closest(".kar-slide"); return s ? Math.abs(Number(s.dataset.i) - kar.pos) : 1e9; };
-  return els.map(e => [d(e), e]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+  return els.map(e => [d(e), e]).filter(x => x[0] <= 2.5).sort((a, b) => a[0] - b[0]).map(x => x[1]);
 }
 async function bkFill() {
   if (bkBusy) return; bkBusy = true;
@@ -2402,13 +2403,13 @@ async function bkFill() {
         let u = bkCache.get(key);
         if (!u) { u = await bkStoreGet(key); if (u) bkFull.add(key); }
         if (!u) { try { u = await bkRenderBg(key, .5); } catch (e) { u = "x"; } }
-        await bkDecode(u); bkShow(key, u);
+        await bkDecode(u); await bkStill(); bkShow(key, u);
         continue;
       }
       const half = bkNear([...document.querySelectorAll(".bkfig[data-bk] img")].map(i => i.closest(".bkfig"))).map(e => e.dataset.bk).find(k => !bkFull.has(k) && bkCache.get(k) && bkCache.get(k) !== "x");
       if (!half) break;
       bkFull.add(half);
-      try { const u = await bkRenderBg(half); await bkDecode(u); bkShow(half, u); bkStorePut(half, u); } catch {}
+      try { const u = await bkRenderBg(half); await bkDecode(u); await bkStill(); bkShow(half, u); bkStorePut(half, u); } catch {}
     }
   } finally { bkBusy = false; }
 }
@@ -2458,9 +2459,12 @@ async function bkRender(key, scale = 1) {
     d.sort((p, q) => p - q); const sh = Math.max(0, d.length ? d[d.length >> 1] : 0); mapA = new Int32Array(W); mapH = new Int32Array(W); for (let xx = 0; xx < W; xx++) { mapA[xx] = hem[xx] - sh; mapH[xx] = hem[xx]; }
     // Bund nicht breiter als das Oberteil darüber (sonst kastige Ecken an der Hüfte)
     let tl = W, tr = -1, tbe = 0; for (let xx = 0; xx < W; xx++) for (let y = H - 1; y >= y0; y--) if (t0[y * W + xx]) { tl = Math.min(tl, xx); tr = Math.max(tr, xx); tbe = Math.max(tbe, y); break; }
+    // dunkler Schatten im Spalt zwischen Ärmel und alter Hose des Oberteilbilds (ohne Maske, kein Holz): gehört zur alten Hose, sonst bleiben graue Flecken am Ärmel
+    const gapSh = i => { if (M[0][i * 4] > 8 || M[0][i * 4 + 1] > 8 || M[0][i * 4 + 2] > 8) return false; const r = D[0][i * 4], g = D[0][i * 4 + 1], b = D[0][i * 4 + 2], mx = Math.max(r, g, b); if (mx > 200 || mx - Math.min(r, g, b) > 40) return false;
+      const xx = i % W; for (let k = -Pr(4); k <= Pr(4); k++) { const q = xx + k; if (q >= 0 && q < W && bkWood(D[0][(i + k) * 4], D[0][(i + k) * 4 + 1], D[0][(i + k) * 4 + 2])) return false; } return true; };
     for (let xx = 0; xx < W; xx++) {
       const a = hem[xx] - sh, f = (H - hem[xx]) / (H - a);
-      for (let y = a; y < H; y++) { const i = y * W + xx, j = (hem[xx] + Math.floor((y - a) * f)) * W + xx; if ((legs[j] || legs[i]) && !top[i] && (kl || M[1][j * 4] < 128) && (kl || tr < 0 || (xx >= tl - 1 - (y - tbe) * .6 && xx <= tr + 1 + (y - tbe) * .6))) { if (M[1][j * 4 + 1] <= 8 && M[1][j * 4 + 2] <= 8 && bkWood(D[1][j * 4], D[1][j * 4 + 1], D[1][j * 4 + 2])) { if (mo[i * 4 + 1] > 8) { out[i * 4] = out[i * 4 + 1] = out[i * 4 + 2] = 236; mo[i * 4] = mo[i * 4 + 1] = mo[i * 4 + 2] = 0; } continue; } // Hand im Hosenbild: nicht doppelt; alte Hose dort weg
+      for (let y = a; y < H; y++) { const i = y * W + xx, j = (hem[xx] + Math.floor((y - a) * f)) * W + xx; if ((legs[j] || legs[i] || gapSh(i)) && !top[i] && (kl || M[1][j * 4] < 128) && (kl || tr < 0 || (xx >= tl - 1 - (y - tbe) * .6 && xx <= tr + 1 + (y - tbe) * .6))) { if (M[1][j * 4 + 1] <= 8 && M[1][j * 4 + 2] <= 8 && bkWood(D[1][j * 4], D[1][j * 4 + 1], D[1][j * 4 + 2])) { if (mo[i * 4 + 1] > 8) { out[i * 4] = out[i * 4 + 1] = out[i * 4 + 2] = 236; mo[i * 4] = mo[i * 4 + 1] = mo[i * 4 + 2] = 0; } continue; } // Hand im Hosenbild: nicht doppelt; alte Hose dort weg
         for (let q = 0; q < 4; q++) { out[i * 4 + q] = D[1][j * 4 + q]; mo[i * 4 + q] = M[1][j * 4 + q]; } } }
     }
   }
@@ -2625,7 +2629,8 @@ async function bkRender(key, scale = 1) {
   for (let s0 = Math.round(H * .25) * W; s0 < N; s0++) { if (BG[s0] !== 1) continue; const comp = [s0], st = [s0]; BG[s0] = 3;
     while (st.length) { const i = st.pop(), xx = i % W; for (const j of [xx > 0 ? i - 1 : -1, xx < W - 1 ? i + 1 : -1, i - W, i + W]) if (j >= 0 && j < N && BG[j] === 1) { BG[j] = 3; st.push(j); comp.push(j); } }
     let sx = 0, sy = 0; for (const i of comp) { sx += i % W; sy += Math.floor(i / W); } sx /= comp.length; sy /= comp.length;
-    const v = comp.length > 60 * P * P && !(Math.abs(sx - W / 2) < W * .07 && sy < H * .45) ? 2 : 1; for (const i of comp) BG[i] = v; } // weißes Shirt in der Brustmitte (unter Strickjacke) bleibt
+    const v = comp.length > 60 * P * P && !(Math.abs(sx - W / 2) < W * .07 && sy < H * .45) ? 2 : 4; for (const i of comp) BG[i] = v; } // weißes Shirt in der Brustmitte (unter Strickjacke) bleibt
+  for (let i = 0; i < N; i++) if (BG[i] === 4) BG[i] = 1; // erst jetzt zurück: sonst wird dieselbe Fläche für jedes ihrer Pixel neu durchsucht (bei Strickjacke über hellem Shirt sekundenlang)
   { const sc0 = [1, 3, 5].map(o => parseInt((COLOR_HEX[sc] || "#9b9ea6").slice(o, o + 2), 16) / 255);
     if (gum || sc0[0] + sc0[1] + sc0[2] < .6) for (let pass = 0; pass < 2; pass++) { // dunkle Schuhe: Glanz-Flecken im Foto weichzeichnen
       const T = Float32Array.from(V);
@@ -2636,13 +2641,20 @@ async function bkRender(key, scale = 1) {
   const cols = [tc, bc, sc, jc || "Grau", pc || "Schwarz"].map(h => [1, 3, 5].map(o => parseInt((COLOR_HEX[h] || "#9b9ea6").slice(o, o + 2), 16) / 255));
   const mv = (i, c) => c === 4 ? TM[i] : c === 3 ? JM[i] : mo[i * 4 + c];
   const med = [0, 1, 2, 3, 4].map(c => { const hist = new Uint32Array(256); let n = 0; for (let i = 0; i < N; i++) if (mv(i, c) > 230) { hist[Math.round(V[i] * 255)]++; n++; } let k = 0, j = 0; for (; j < 256 && k < n / 2; j++) k += hist[j]; return Math.max(.2, j / 255); });
+  // Schatten innen am Holzarm mit rotem Widerschein vom Shirt: von sichtbarem Holz aus über rötliche, nicht grelle Pixel ohne Maske ausbreiten (sonst grauer Fleck am Ellbogen)
+  const WX = new Uint8Array(N); { const st = [], red = i => { if (WX[i] || Math.max(mo[i * 4], mo[i * 4 + 1], mo[i * 4 + 2], JM[i], TM[i]) > 4) return false; const r = out[i * 4], g = out[i * 4 + 1], b = out[i * 4 + 2], mx = Math.max(r, g, b), c = mx - Math.min(r, g, b); return mx === r && mx < 205 && g >= b - 4 && c > 12 && c / mx < .75; };
+    for (let i = Math.round(H * .2) * W; i < N; i++) if (Math.max(mo[i * 4], mo[i * 4 + 1], mo[i * 4 + 2], JM[i], TM[i]) <= 4 && bkWood(out[i * 4], out[i * 4 + 1], out[i * 4 + 2])) { WX[i] = 1; st.push(i); }
+    while (st.length) { const i = st.pop(), xx = i % W; for (const j of [xx > 0 ? i - 1 : -1, xx < W - 1 ? i + 1 : -1, i - W, i + W]) if (j >= Math.round(H * .2) * W && j < N && red(j)) { WX[j] = 1; st.push(j); } } }
   for (let i = 0; i < N; i++) {
     let c = 0; for (let k = 1; k < 5; k++) if (mv(i, k) > mv(i, c)) c = k;
     const w = mv(i, c) / 255;
     if (w < .02) { // Signalfarbe ohne Maske (Saum am Ärmel): grau machen
       const r = out[i * 4], g2 = out[i * 4 + 1], b2 = out[i * 4 + 2], mx = Math.max(r, g2, b2), mn = Math.min(r, g2, b2);
+      // dunkle Signalfarben-Kontur außen am Teil (direkt am Hintergrund): weg statt grauer Strich (sieht bei hellen Teilen wie ein Fleck aus)
+      if (mx - mn > 30 && !bkWood(r, g2, b2) && !WX[i]) { let bg = 0; for (let d = 1; d <= Pr(2) && !bg; d++) for (const j of [i - d, i + d, i - d * W, i + d * W]) if (j >= 0 && j < N && BG[j] === 2) bg = 1; if (bg) { out[i * 4 + 3] = 0; continue; } }
       if (mx - mn > 30 && !bkWood(r, g2, b2)) { // am Holzarm Holzton, sonst grau
         let wd = 0; for (const j of [i - Pr(3), i + Pr(3), i - Pr(3) * W, i + Pr(3) * W]) if (j >= 0 && j < N && bkWood(out[j * 4], out[j * 4 + 1], out[j * 4 + 2])) wd++;
+        if (wd < 2 && WX[i]) wd = 2; // rötlicher Schatten am Holzarm: Holz statt grau
         if (wd >= 2) { out[i * 4] = mx; out[i * 4 + 1] = mx * .82; out[i * 4 + 2] = mx * .64; } else { const gg = (mx + mn) / 2; out[i * 4] = out[i * 4 + 1] = out[i * 4 + 2] = gg; }
       }
       continue;
@@ -2687,7 +2699,7 @@ ${fn.replace(ret, "return blob;")}
 onmessage = async e => { const { id, key, scale, base } = e.data; BASE = base; try { const blob = await bkRender(key, scale); if (!blob) throw new Error("leer"); postMessage({ id, blob }); } catch (err) { postMessage({ id, err: String(err) }); } };`;
     const url = URL.createObjectURL(new Blob([src], { type: "text/javascript" }));
     bkW = new Worker(url);
-    bkW.onmessage = e => { const { id, blob } = e.data, j = bkWJobs.get(id); if (!j) return; bkWJobs.delete(id); if (blob) j.res(URL.createObjectURL(blob)); else { j.rej(); bkWorkerOff(); } };
+    bkW.onmessage = e => { const { id, blob } = e.data, j = bkWJobs.get(id); if (!j) return; bkWJobs.delete(id); if (blob) j.res(URL.createObjectURL(blob)); else j.rej(); };
     bkW.onerror = () => bkWorkerOff();
   } catch { bkWOk = false; bkW = null; }
   return bkW;
@@ -2695,9 +2707,11 @@ onmessage = async e => { const { id, key, scale, base } = e.data; BASE = base; t
 function bkRenderBg(key, scale = 1) {
   const w = bkWorker(); if (!w) return bkRender(key, scale);
   return new Promise((res, rej) => { const id = ++bkWId; bkWJobs.set(id, { res, rej }); w.postMessage({ id, key, scale, base: document.baseURI }); })
-    .catch(() => bkRender(key, scale));
+    .catch(async () => { const u = await bkRender(key, scale); bkWorkerOff(); return u; }); // klappt es auf der Seite, aber nicht im Worker: Worker taugt hier nicht, ab jetzt ohne
 }
 // Bild vor dem Einsetzen dekodieren, damit das Umschalten keinen Ruckler macht
+// Bild nicht mitten im Wischen austauschen (kostet auf dem iPhone einen Ruckler), sondern sobald das Karussell steht (höchstens 3 s warten)
+async function bkStill() { for (let t = 0; t < 25 && kar && kar.moving; t++) await new Promise(r => setTimeout(r, 120)); }
 async function bkDecode(u) { if (!u || u === "x") return; try { const im = new Image(); im.src = u; await im.decode(); } catch {} }
 function figureAny(list, cls, poseNo) { list = list.filter(Boolean); const bk = bkPick(list); return bk ? bkHtml(bk, cls) : pfigCan(list) ? pfigHtml(list, cls) : figureSvg(list, cls, poseNo); }
 function figureSvg(list, cls, poseNo) {
@@ -5258,7 +5272,7 @@ function karLayout() {
     cut.style.zIndex = d > 0 ? 1 : 0;
   });
   const idx = Math.max(0, Math.min(n - 1, Math.round(k.pos)));
-  if (idx !== k.shown) { k.shown = idx; karInfo(idx); }
+  if (idx !== k.shown) { k.shown = idx; karInfo(idx); setTimeout(bkFill, 0); }
 }
 function karInfo(i) {
   const k = kar, it = k.order[i], info = k.el.querySelector(".kar-info"), bar = k.el.querySelector(".kar-bar"), btn = bar.querySelector(".btn");
@@ -5283,13 +5297,14 @@ function karGo(target, from) {
   const k = kar; if (!k) return; cancelAnimationFrame(k.anim);
   const n = k.order.length; target = Math.max(0, Math.min(n - 1, target));
   const p0 = from ?? k.pos, t0 = performance.now(), dur = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 1 : 420 + 120 * Math.min(2, Math.abs(target - p0));
-  const step = t => { if (!kar) return; const u = Math.min(1, (t - t0) / dur), e = 1 - (1 - u) ** 3; k.pos = p0 + (target - p0) * e; karLayout(); if (u < 1) k.anim = requestAnimationFrame(step); };
+  k.moving = true;
+  const step = t => { if (!kar) return; const u = Math.min(1, (t - t0) / dur), e = 1 - (1 - u) ** 3; k.pos = p0 + (target - p0) * e; karLayout(); if (u < 1) k.anim = requestAnimationFrame(step); else { k.moving = false; setTimeout(bkFill, 0); } };
   k.anim = requestAnimationFrame(step);
 }
 function karBind() {
   const k = kar, st = k.stage, n = k.order.length;
   let x0 = 0, p0 = 0, lastX = 0, lastT = 0, v = 0, down = false, moved = false;
-  st.addEventListener("pointerdown", e => { if (e.button) return; down = true; moved = false; cancelAnimationFrame(k.anim); x0 = lastX = e.clientX; lastT = performance.now(); p0 = k.pos; v = 0; st.setPointerCapture(e.pointerId); st.classList.add("drag"); });
+  st.addEventListener("pointerdown", e => { if (e.button) return; down = true; k.moving = true; moved = false; cancelAnimationFrame(k.anim); x0 = lastX = e.clientX; lastT = performance.now(); p0 = k.pos; v = 0; st.setPointerCapture(e.pointerId); st.classList.add("drag"); });
   st.addEventListener("pointermove", e => {
     if (!down) return; const W = st.clientWidth * .36, dx = e.clientX - x0; if (Math.abs(dx) > 6) moved = true;
     let p = p0 - dx / W; if (p < 0) p = p / 3; if (p > n - 1) p = n - 1 + (p - n + 1) / 3; // Gummiband am Rand
@@ -5751,7 +5766,7 @@ function probeSummary() {
   return out.length ? "Geld-Tests: " + out.join(" · ") : "";
 }
 
-const APP_VERSION = "0.52";
+const APP_VERSION = "0.53";
 document.addEventListener("click", async e => {
   const el = e.target.closest("[data-act]"); if (!el) return;
   switch (el.dataset.act) {
