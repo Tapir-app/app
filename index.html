@@ -2415,8 +2415,9 @@ async function bkFill() {
 }
 // Holzton der Puppe (Farbton etwa 15–46°, deutlich gesättigt)
 function bkWood(r, g, b) { const mx = Math.max(r, g, b), c = mx - Math.min(r, g, b); if (c < 12 || mx !== r) return false; const h = 60 * (g - b) / c; return h >= 18 && h <= 48; }
+const BK_HEMD_KOMBI = { H15: "H41", H17: "H42", H02: "H43", H18: "H44" }; // Hemd + Anzughose/Shorts/Jeans/Cargo
 async function bkRender(key, scale = 1) {
-  const [ti, b0, si, tc, bc, sc, jc, pc, kl, ji] = key.split("|"), bi = ti === "H03" && b0 === "H40" ? "H03" : b0, ids = [ti, bi, si]; // Hemd + Chino: Hose aus dem Hemd-Bild selbst (ohne Naht)
+  const [t0, b0, si, tc, bc, sc, jc, pc, kl, ji] = key.split("|"), hk = t0 === "H03" && BK_HEMD_KOMBI[b0], ti = hk || t0, bi = hk || (t0 === "H03" && b0 === "H40" ? "H03" : b0), ids = [ti, bi, si]; // Hemd + Hose aus EINEM Gemini-Bild (keine Naht am Bund)
   // Bild + vorab berechnete Maske (R Oberteil, G Hose, B Schuhe; weiche Kanten aus voller Bildgröße)
   const imgs = await Promise.all(ids.flatMap(n => [loadImg(`baukasten/${n}.webp`), loadImg(`baukasten/${n}-maske.png`)]));
   const W = Math.round(imgs[0].naturalWidth * scale), H = Math.round(imgs[0].naturalHeight * scale), N = W * H, P = W / 416, Pr = v => Math.round(v * P), cv = document.createElement("canvas"); cv.width = W; cv.height = H;
@@ -2712,7 +2713,7 @@ function bkWorker() {
     const fn = bkRender.toString(), ret = "return URL.createObjectURL(blob);";
     if (!fn.includes(ret)) throw 0;
     const src = `"use strict";
-const BK_TIGHTS = ${JSON.stringify(BK_TIGHTS)}, BK_TALL = new Set(${JSON.stringify([...BK_TALL])}), BK_SOLE = new Set(${JSON.stringify([...BK_SOLE])}), BK_SKIRT = new Set(${JSON.stringify([...BK_SKIRT])}), BK_BOOTS = new Set(${JSON.stringify([...BK_BOOTS])});
+const BK_TIGHTS = ${JSON.stringify(BK_TIGHTS)}, BK_HEMD_KOMBI = ${JSON.stringify(BK_HEMD_KOMBI)}, BK_TALL = new Set(${JSON.stringify([...BK_TALL])}), BK_SOLE = new Set(${JSON.stringify([...BK_SOLE])}), BK_SKIRT = new Set(${JSON.stringify([...BK_SKIRT])}), BK_BOOTS = new Set(${JSON.stringify([...BK_BOOTS])});
 const COLOR_HEX = ${JSON.stringify(COLOR_HEX)};
 let BASE = "";
 const bkYield = () => Promise.resolve();
