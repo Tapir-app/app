@@ -2421,7 +2421,7 @@ async function bkFill() {
 }
 // Holzton der Puppe (Farbton etwa 15–46°, deutlich gesättigt)
 function bkWood(r, g, b) { const mx = Math.max(r, g, b), c = mx - Math.min(r, g, b); if (c < 12 || mx !== r) return false; const h = 60 * (g - b) / c; return h >= 18 && h <= 48; }
-const BK_KOMBI = { H03: { H15: "H41", H17: "H42", H02: "H43", H18: "H44" }, D06: { D14: "D64", D15: "D65", D16: "D66", D21: "D67", D17: "D68", D13: "D69", D01: "D70", D23: "D71" } }; // Oberteil + Hose aus EINEM Gemini-Bild (Hemd, Body)
+const BK_KOMBI = { H03: { H15: "H41", H17: "H42", H02: "H43", H18: "H44" }, D06: { D14: "D64", D15: "D65", D16: "D66", D21: "D67", D17: "D68", D13: "D69", D01: "D70", D23: "D71", D18: "D72", D19: "D73", D20: "D74", D22: "D75" } }; // Oberteil + Hose aus EINEM Gemini-Bild (Hemd, Body)
 async function bkRender(key, scale = 1) {
   const [t0, b0, si, tc, bc, sc, jc, pc, kl, ji] = key.split("|"), hk = BK_KOMBI[t0] && BK_KOMBI[t0][b0], ti = hk || (t0 === "H02" && b0 !== "H02" && b0[0] === "H" ? "H45" : t0), bi = hk || (t0 === "H03" && b0 === "H40" ? "H03" : b0), ids = [ti, bi, si]; // Hemd + Hose aus EINEM Gemini-Bild (keine Naht am Bund)
   // Bild + vorab berechnete Maske (R Oberteil, G Hose, B Schuhe; weiche Kanten aus voller Bildgröße)
@@ -2438,7 +2438,7 @@ async function bkRender(key, scale = 1) {
   // Schulter hinter dem Kragen: dort zeigt das Jackenbild sein eigenes Shirt; das gehört zur Jacke (sonst Fleck neben dem Hals)
   if (JO && ji !== "D46" && ji !== "H36" && ji !== "D59" && ji !== "H39") for (let i = 0; i < Math.round(H * .25) * W; i++) if (JO[i * 4] > 128 && JM[i] < 128 && Math.abs(i % W - W / 2) > W * .075) JM[i] = 255;
   // Futter zwischen den Hosenbeinen des Jackenbilds: über Rock/Kleid nicht zeigen
-  const gp = new Uint8Array(N); if (JO && (kl || BK_SKIRT.has(bi))) for (let i = Math.round(H * .5) * W; i < N; i++) { if (!JM[i]) continue; const xx = i % W; let l = 0, r = 0;
+  const gp = new Uint8Array(N); if (JO && (kl || BK_SKIRT.has(bi) || BK_SKIRT.has(b0))) for (let i = Math.round(H * .5) * W; i < N; i++) { if (!JM[i]) continue; const xx = i % W; let l = 0, r = 0;
     for (let k = 1; k <= Pr(14); k++) { if (xx - k >= 0 && JO[(i - k) * 4 + 1] > 128) l = 1; if (xx + k < W && JO[(i + k) * 4 + 1] > 128) r = 1; } gp[i] = l & r; }
   const jk = new Uint8Array(N); for (let i = 0; i < N; i++) jk[i] = JM[i] > 20 && !gp[i] ? 1 : 0;
   const grow = (m, r) => { const a = new Uint8Array(N), o = new Uint8Array(N);
@@ -2533,7 +2533,7 @@ async function bkRender(key, scale = 1) {
     }
     // lange Hose: Hosenbein bis auf den Schuh ziehen (sonst schwebt der Saum über dem Knöchel); je Bein ein gerader Saum auf Höhe der Schuhoberkante
     const HS = [[], []], TS = [], DX = [0, 0], dam = si.startsWith("SD"); // Herren (SH): Saum wie bis 0.49, Dede fand ihn dort richtig
-    if (!tall && bi !== "D16" && bi !== "D18") for (const sd of [0, 1]) {
+    if (!tall && b0 !== "D16" && b0 !== "D18") for (const sd of [0, 1]) {
       const x0 = Math.round(sd ? W / 2 : W * .08), x1 = Math.round(sd ? W * .92 : W / 2), hs = HS[sd];
       for (let xx = x0; xx < x1; xx++) { let h = -1; for (let y = Math.round(H * .75); y < H; y++) if (mo[(y * W + xx) * 4 + 1] > 128) h = y; hs.push(h); }
       // Schuh mittig unter das Hosenbein setzen (weite Hosen stehen breiter als die Beine im Schuhbild, sonst sitzt der Schuh innen neben dem Bein)
