@@ -151,12 +151,26 @@ async function exportAll(settings) {
   return new Blob([JSON.stringify({ app: "schrankblick", version: 1, exportedAt: new Date().toISOString(), settings: settings || null, data: store, photos })], { type: "application/json" });
 }
 async function importAll(file) {
-  const j = JSON.parse(await file.text());
-  if (j?.app !== "schrankblick" || !j.data) throw new Error("format");
-  await blobs.clear();
-  for (const [k, u] of Object.entries(j.photos || {})) { const b = await (await fetch(u)).blob(); await blobs.put(k, b); }
-  store = { items: j.data.items || {}, listings: j.data.listings || {}, plan: j.data.plan || null };
-  persist(); emit("items"); emit("listings"); emit("plan");
+  // Erst alles prüfen und einlesen, dann ersetzen: eine kaputte oder falsche Datei darf nichts löschen
+  let j;
+  try { j = JSON.parse(await file.text()); } catch { throw new Error("format"); }
+  const obj = v => v && typeof v === "object" && !Array.isArray(v);
+  if (j?.app !== "schrankblick" || !obj(j.data) || (j.data.items != null && !obj(j.data.items)) || (j.data.listings != null && !obj(j.data.listings))) throw new Error("format");
+  const photos = [];
+  for (const [k, u] of Object.entries(obj(j.photos) ? j.photos : {})) {
+    if (typeof u !== "string" || !u.startsWith("data:")) throw new Error("format");
+    photos.push([k, await (await fetch(u)).blob()]);
+  }
+  const next = { items: j.data.items || {}, listings: j.data.listings || {}, plan: j.data.plan || null };
+  // passt die Sicherung in den Speicher? Sonst bleibt alles, wie es war
+  const old = localStorage.getItem(LS_KEY);
+  try { localStorage.setItem(LS_KEY, JSON.stringify(next)); } catch { throw { code: "quota_exceeded" }; }
+  try {
+    await blobs.clear();
+    for (const [k, b] of photos) await blobs.put(k, b);
+  } catch (e) { try { if (old != null) localStorage.setItem(LS_KEY, old); } catch {} throw e; }
+  store = next;
+  emit("items"); emit("listings"); emit("plan");
   return j.settings || null;
 }
 async function wipe() {

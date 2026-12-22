@@ -422,6 +422,10 @@ a.btn { text-decoration: none; }
 .kar-hint { position: absolute; right: 14px; bottom: 12px; font-size: 11.5px; color: var(--muted); display: flex; align-items: center; gap: 6px; pointer-events: none; }
 .kar-hint svg { width: 16px; height: 16px; }
 .kar-dots { position: absolute; left: 18px; bottom: 16px; max-width: calc(100% - 190px); overflow: hidden; display: flex; gap: 5px; pointer-events: none; }
+.updbar { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(96px + env(safe-area-inset-bottom, 0px)); z-index: 70; width: min(520px, calc(100% - 28px)); display: flex; align-items: center; gap: 10px; padding: 10px 10px 10px 16px; border-radius: 18px; background: var(--ink); color: var(--bg); box-shadow: var(--shadow-float); font-size: 14px; font-weight: 500; }
+.updbar span { flex: 1; min-width: 0; }
+.updbar .btn-inv { background: var(--bg); color: var(--ink); flex: none; }
+.updbar-x { flex: none; width: 34px; height: 34px; border: 0; border-radius: 50%; background: transparent; color: inherit; opacity: .7; font-size: 15px; }
 .kar-dots.many { -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
 .kar-dots i { flex: none; }
 .kar-dots i { width: 6px; height: 6px; border-radius: 3px; background: var(--line-strong); transition: width .2s ease, background .2s ease; }
@@ -2325,7 +2329,7 @@ function bkPick(list) {
   } else return null;
   // Kombis ohne sauberes Foto: lieber Zeichnung als fehlerhaftes Bild (bis passende Gemini-Bilder da sind)
   let si = s ? M.shoes[s.type] : null, ji = j ? M.jacket[j.type] : "";
-  const coat = j && ["Mantel", "Trenchcoat", "Parka"].includes(j.type), under = ["T-Shirt", "Top", "Tanktop", "Longsleeve", "Pullover", "Sweatshirt", "Bluse"].includes(t.type);
+  const coat = j && ["Mantel", "Trenchcoat", "Parka"].includes(j.type), under = ["T-Shirt", "Top", "Tanktop", "Longsleeve", "Pullover", "Sweatshirt", "Bluse", "Body", "Funktionsshirt"].includes(t.type); // Body und Funktionsshirt sehen unter dem offenen Mantel aus wie ein Shirt
   if (b && SKIRTS.has(b.type) && coat) { // Rock + Mantel: eigenes Gesamtbild (Mantel, Shirt, Rock)
     if (!under) return null;
     ti = bi = ji = { "Rock": "D56", "Minirock": "D57", "Bleistiftrock": "D58" }[b.type]; if (s && s.type === "Sneaker" && !tl) si = ti; // mit Strumpfhose: Sneaker aus dem Schuhbild, Beine werden eingefärbt
@@ -4918,7 +4922,7 @@ function settingsSheet(msg) {
   document.getElementById("restoreInput").addEventListener("change", async ev => {
     const f = ev.target.files?.[0]; if (!f) return;
     try { const st = await SB.importAll(f); if (st) { for (const k of ["palette", "city", "view", "lastOcc", "trip", "avatar", "catOrder", "catFold", "remind", "trag"]) if (st[k] != null) meta[k] = st[k]; meta.wxCache = null; applyPalette(); } state.usingExamples = !SB.hasData(); meta.lastBackupAt = new Date().toISOString(); meta.changes = 0; saveMeta(); count("restore"); closeSheet(); toast("Sicherung geladen."); }
-    catch { toast("Diese Datei ist keine Tragfroh-Sicherung."); }
+    catch (e) { toast(e?.message === "format" ? "Diese Datei ist keine Tragfroh-Sicherung. Deine Teile bleiben, wie sie waren." : e?.code === "quota_exceeded" ? "Zu wenig Speicher für diese Sicherung. Deine Teile bleiben, wie sie waren." : "Sicherung laden hat nicht geklappt. Bitte nochmal versuchen."); }
   });
 }
 const AV_DEMO = [{ id: "av-demo-1", cat: "top", type: "T-Shirt", color: "Weiß", name: "T-Shirt" }, { id: "av-demo-2", cat: "bottom", type: "Jeans", color: "Denim", name: "Jeans" }, { id: "av-demo-3", cat: "shoes", type: "Sneaker", color: "Weiß", name: "Sneaker" }];
@@ -6569,7 +6573,29 @@ function showOnboarding() {
   else addEventListener("scroll", () => set(scrollY > head.offsetHeight + 20), { passive: true });
 })();
 document.addEventListener("click", e => { if (e.target.closest('[data-act="to-top"]')) window.scrollTo({ top: 0, behavior: "smooth" }); });
-if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+if ("serviceWorker" in navigator && location.protocol === "https:") {
+  // Neue Version: der neue Service Worker übernimmt, die App sagt Bescheid statt still beim übernächsten Start zu wechseln
+  const hadCtrl = !!navigator.serviceWorker.controller;
+  let shown = false;
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (!hadCtrl || shown) return; shown = true;
+    showUpdateBar();
+  });
+  navigator.serviceWorker.register("sw.js").then(reg => {
+    // beim Zurückholen der App (Handy entsperrt, App gewechselt) höchstens alle 30 Minuten nach einer neuen Version schauen
+    let last = Date.now();
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && Date.now() - last > 30 * 60e3) { last = Date.now(); reg.update().catch(() => {}); } });
+  }).catch(() => {});
+}
+function showUpdateBar() {
+  if (document.getElementById("updbar")) return;
+  const el = document.createElement("div");
+  el.id = "updbar"; el.className = "updbar"; el.setAttribute("role", "status");
+  el.innerHTML = `<span>Neue Version ist da.</span><button type="button" class="btn btn-sm btn-inv" data-upd="go">Neu laden</button><button type="button" class="updbar-x" data-upd="x" aria-label="Später">✕</button>`;
+  el.addEventListener("click", e => { const a = e.target.closest("[data-upd]")?.dataset.upd; if (a === "go") location.reload(); else if (a === "x") el.remove(); });
+  document.body.appendChild(el);
+}
+window.__tfUpdateBar = showUpdateBar;
 })();
 </script>
 </body>

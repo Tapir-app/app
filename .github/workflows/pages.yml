@@ -21,6 +21,9 @@ jobs:
       # verdichtet index.html, shim.js, sw.js und ki/erkennen.js in den Ordner dist/
       - run: npm install --no-save html-minifier-terser@7.2.0 terser@5.36.0
       - run: node werkzeuge/build.mjs
+      # Schnelltest: App im Handy-Format öffnen (Damen + Herren). Schlägt er fehl, geht nichts live.
+      - run: npm install --no-save playwright@1.49.1 && npx playwright install --with-deps chromium
+      - run: node werkzeuge/schnelltest.mjs
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
