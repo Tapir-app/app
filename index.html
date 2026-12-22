@@ -1261,7 +1261,9 @@ const EX_ROLES = {
 function emptyPlan() {
   const days = {};
   for (const [k] of DAYS) days[k] = { occ: DAY_DEFAULT_OCC[k], items: [], note: "" };
-  return { weather: "mild", days };
+  // ohne Ort: Wetter nach Jahreszeit vorwählen (Dez–Feb kalt, Jun–Aug warm), statt immer „Mild“
+  const m = new Date().getMonth();
+  return { weather: m === 11 || m <= 1 ? "kalt" : m >= 5 && m <= 7 ? "warm" : "mild", days };
 }
 
 const state = {
@@ -2330,7 +2332,7 @@ function bkPick(list) {
   // Kombis ohne sauberes Foto: lieber Zeichnung als fehlerhaftes Bild (bis passende Gemini-Bilder da sind)
   let si = s ? M.shoes[s.type] : null, ji = j ? M.jacket[j.type] : "";
   const coat = j && ["Mantel", "Trenchcoat", "Parka"].includes(j.type), under = ["T-Shirt", "Top", "Tanktop", "Longsleeve", "Pullover", "Sweatshirt", "Bluse", "Body", "Funktionsshirt"].includes(t.type); // Body und Funktionsshirt sehen unter dem offenen Mantel aus wie ein Shirt
-  if (b && SKIRTS.has(b.type) && coat) { // Rock + Mantel: eigenes Gesamtbild (Mantel, Shirt, Rock)
+  if (b && SKIRTS.has(b.type) && coat && j.type !== "Parka") { // Rock + Mantel oder Trenchcoat: eigenes Gesamtbild (Mantel, Shirt, Rock); der Parka ist kurz genug fürs normale Bild (sonst sähe er aus wie ein Wollmantel)
     if (!under) return null;
     ti = bi = ji = { "Rock": "D56", "Minirock": "D57", "Bleistiftrock": "D58" }[b.type]; if (s && s.type === "Sneaker" && !tl) si = ti; // mit Strumpfhose: Sneaker aus dem Schuhbild, Beine werden eingefärbt
   } else if (b && b.type === "Shorts" && coat) { // Shorts + Mantel: eigenes Gesamtbild (nur Damen)
@@ -2467,9 +2469,14 @@ async function bkRender(key, scale = 1) {
     // dunkler Schatten im Spalt zwischen Ärmel und alter Hose des Oberteilbilds (ohne Maske, kein Holz): gehört zur alten Hose, sonst bleiben graue Flecken am Ärmel
     const gapSh = i => { if (M[0][i * 4] > 8 || M[0][i * 4 + 1] > 8 || M[0][i * 4 + 2] > 8) return false; const r = D[0][i * 4], g = D[0][i * 4 + 1], b = D[0][i * 4 + 2], mx = Math.max(r, g, b); if (mx > 200 || mx - Math.min(r, g, b) > 40) return false;
       const xx = i % W; for (let k = -Pr(4); k <= Pr(4); k++) { const q = xx + k; if (q >= 0 && q < W && bkWood(D[0][(i + k) * 4], D[0][(i + k) * 4 + 1], D[0][(i + k) * 4 + 2])) return false; } return true; };
+    // offene Strickjacke (D11): zwischen den Vorderteilen sitzt der Jeansbund des Grundbilds höher als die neue Hose; dort den Bund der neuen Hose an die Stelle des alten setzen (sonst bleibt ein Jeansbund über Rock oder Leggings stehen)
+    const openA = new Int32Array(W).fill(-1);
+    if (ti === "D11") for (let xx = Math.round(W * .35); xx < Math.round(W * .65); xx++) {
+      let ga = -1, gb = -1, r = 0; for (let y = Math.round(H * .3); y < Math.round(H * .6); y++) { const i = y * W + xx; if (M[0][i * 4] > 128) r = 1; if (ga < 0 && M[0][i * 4 + 1] > 128) ga = y; if (gb < 0 && M[1][i * 4 + 1] > 128) gb = y; }
+      if (!r && ga > 0 && gb > ga && ga < hem[xx] - sh) openA[xx] = ga; }
     for (let xx = 0; xx < W; xx++) {
-      const a = hem[xx] - sh, f = (H - hem[xx]) / (H - a);
-      for (let y = a; y < H; y++) { const i = y * W + xx, j = (hem[xx] + Math.floor((y - a) * f)) * W + xx; if ((legs[j] || legs[i] || gapSh(i)) && !top[i] && (kl || M[1][j * 4] < 128) && (kl || tr < 0 || (xx >= tl - 1 - (y - tbe) * .6 && xx <= tr + 1 + (y - tbe) * .6))) { if (M[1][j * 4 + 1] <= 8 && M[1][j * 4 + 2] <= 8 && bkWood(D[1][j * 4], D[1][j * 4 + 1], D[1][j * 4 + 2])) { if (mo[i * 4 + 1] > 8) { out[i * 4] = out[i * 4 + 1] = out[i * 4 + 2] = 236; mo[i * 4] = mo[i * 4 + 1] = mo[i * 4 + 2] = 0; } continue; } // Hand im Hosenbild: nicht doppelt; alte Hose dort weg
+      const a = hem[xx] - sh, f = (H - hem[xx]) / (H - a), oa = openA[xx] > 0 ? openA[xx] : a, K = Pr(40); // offene Strickjacke: ab dem alten Bund oa, die ersten K Zeilen gedehnt, darunter wie die Spalten daneben
+      for (let y = Math.min(a, oa); y < H; y++) { const i = y * W + xx, j = (y < a + K && oa < a ? hem[xx] + Math.floor((y - oa) * K * f / (a + K - oa)) : hem[xx] + Math.floor((y - a) * f)) * W + xx; if ((legs[j] || legs[i] || gapSh(i)) && !top[i] && !(y < H * .62 && Math.abs(xx - W / 2) > W * .13 && M[0][i * 4] <= 8 && M[0][i * 4 + 1] <= 8 && M[0][i * 4 + 2] <= 8 && bkWood(D[0][i * 4], D[0][i * 4 + 1], D[0][i * 4 + 2])) /* Hand des Grundbilds bleibt vor weitem Rock */ && (kl || M[1][j * 4] < 128) && (kl || tr < 0 || (xx >= tl - 1 - (y - tbe) * .6 && xx <= tr + 1 + (y - tbe) * .6))) { if (M[1][j * 4 + 1] <= 8 && M[1][j * 4 + 2] <= 8 && bkWood(D[1][j * 4], D[1][j * 4 + 1], D[1][j * 4 + 2])) { if (mo[i * 4 + 1] > 8) { out[i * 4] = out[i * 4 + 1] = out[i * 4 + 2] = 236; mo[i * 4] = mo[i * 4 + 1] = mo[i * 4 + 2] = 0; } continue; } // Hand im Hosenbild: nicht doppelt; alte Hose dort weg
         for (let q = 0; q < 4; q++) { out[i * 4 + q] = D[1][j * 4 + q]; mo[i * 4 + q] = M[1][j * 4 + q]; } } }
     }
   }
@@ -2667,7 +2674,11 @@ async function bkRender(key, scale = 1) {
   await bkYield();
   const cols = [tc, bc, sc, jc || "Grau", pc || "Schwarz"].map(h => [1, 3, 5].map(o => parseInt((COLOR_HEX[h] || "#9b9ea6").slice(o, o + 2), 16) / 255));
   const mv = (i, c) => c === 4 ? TM[i] : c === 3 ? JM[i] : mo[i * 4 + c];
-  const med = [0, 1, 2, 3, 4].map(c => { const hist = new Uint32Array(256); let n = 0; for (let i = 0; i < N; i++) if (mv(i, c) > 230) { hist[Math.round(V[i] * 255)]++; n++; } let k = 0, j = 0; for (; j < 256 && k < n / 2; j++) k += hist[j]; return Math.max(.2, j / 255); });
+  const medOf = (c, side) => { const hist = new Uint32Array(256); let n = 0; for (let i = 0; i < N; i++) if (mv(i, c) > 230 && (side < 0 || (i % W < W / 2) === !side)) { hist[Math.round(V[i] * 255)]++; n++; } if (!n) return -1; let k = 0, j = 0; for (; j < 256 && k < n / 2; j++) k += hist[j]; return Math.max(.2, j / 255); };
+  const med = [0, 1, 2, 3, 4].map(c => Math.max(.2, medOf(c, -1)));
+  // dunkle Jacke: in den Gemini-Fotos ist eine Seite der Jacke doppelt so hell beleuchtet; bei Schwarz/Navy wirkt das wie zwei Farben. Jede Hälfte an ihrer eigenen Helligkeit messen
+  // helle Farben: Unterschied nur abmildern (etwas Licht von der Seite sieht echt aus), dunkle: ganz ausgleichen
+  const jDark = cols[3][0] + cols[3][1] + cols[3][2] < .75, medJ = [0, 1].map(sd => { const v = medOf(3, sd); return v < 0 ? med[3] : jDark ? v : med[3] * Math.pow(v / med[3], .6); });
   // Schatten innen am Holzarm mit rotem Widerschein vom Shirt: von sichtbarem Holz aus über rötliche, nicht grelle Pixel ohne Maske ausbreiten (sonst grauer Fleck am Ellbogen)
   const WX = new Uint8Array(N); { const st = [], red = i => { if (WX[i] || Math.max(mo[i * 4], mo[i * 4 + 1], mo[i * 4 + 2], JM[i], TM[i]) > 4) return false; const r = out[i * 4], g = out[i * 4 + 1], b = out[i * 4 + 2], mx = Math.max(r, g, b), c = mx - Math.min(r, g, b); return mx === r && mx < 205 && g >= b - 4 && c > 12 && c / mx < .75; };
     for (let i = Math.round(H * .2) * W; i < N; i++) if (Math.max(mo[i * 4], mo[i * 4 + 1], mo[i * 4 + 2], JM[i], TM[i]) <= 4 && bkWood(out[i * 4], out[i * 4 + 1], out[i * 4 + 2])) { WX[i] = 1; st.push(i); }
@@ -2688,12 +2699,18 @@ async function bkRender(key, scale = 1) {
       }
       continue;
     }
-    const v = V[i], m = med[c], dk = c === 2 && (gum || cols[2][0] + cols[2][1] + cols[2][2] < .6), sh = dk ? 1 + (Math.min(1.6, v / m) - 1) * .45 : Math.min(1.6, v / m), hi = Math.max(0, Math.min(1, (v - m) / (1 - m + 1e-6))) * .35, col = cols[c];
+    const v = V[i], m = c === 3 ? medJ[i % W < W / 2 ? 0 : 1] : med[c], dk = (c === 2 && (gum || cols[2][0] + cols[2][1] + cols[2][2] < .6)) || (c === 3 && jDark), sh = dk ? 1 + (Math.min(1.6, v / m) - 1) * .45 : Math.min(1.6, v / m), hi = Math.max(0, Math.min(1, (v - m) / (1 - m + 1e-6))) * .35, col = cols[c];
     // Rest am Rand: ohne Signalfarbe (grau in gleicher Helligkeit), damit kein roter/grüner Saum bleibt
     const g = Math.min(out[i * 4], out[i * 4 + 1], out[i * 4 + 2]) * .5 + v * 127.5;
     const lt = col[0] + col[1] + col[2] > 2.3 ? .4 : c === 2 && (gum || col[0] + col[1] + col[2] < .6) ? .45 : 1; // dunkle Schuhe (Lack, Gummi): Glanz dämpfen, sonst fleckig // helle Farben (Weiß, Creme): Lichtseite nicht ausbrennen lassen
     for (let q = 0; q < 3; q++) { let b = col[q] * sh; if (b > .93) b = .93 + (b - .93) * .4; b = Math.min(1, b); let r = b + hi * lt * (1 - b); if (c === 4) r = r * .86 + [.86, .67, .5][q] * Math.min(1, v * 1.1) * .14; out[i * 4 + q] = g * (1 - w) + r * 255 * w; } // Strumpfhose: halb durchsichtig, Holz schimmert durch (sonst wirkt sie wie Leggings)
   }
+  // heller Streifen direkt unter dem Saum kurzer Hosen und Röcke (Futter/Hintergrund aus dem Hosenbild, nicht vom Rand erreichbar): durchsichtig, wo kein Holz ist
+  if (bare) for (let y = Math.round(H * .45); y < Math.round(H * .8); y++) for (let xx = 1; xx < W - 1; xx++) { const i = y * W + xx;
+    if (out[i * 4 + 3] === 0 || Math.max(mo[i * 4], mo[i * 4 + 1], mo[i * 4 + 2], JM[i], TM[i]) > 8) continue;
+    const r = out[i * 4], g = out[i * 4 + 1], b = out[i * 4 + 2], mx = Math.max(r, g, b); if (mx < 190 || mx - Math.min(r, g, b) > 28 || (bkWood(r, g, b) && !(mx > 222 && mx - Math.min(r, g, b) < 24))) continue; // fast weiß mit Holzstich zählt nicht als Holz
+    let up = 0; for (let k = 1; k <= Pr(5) && !up; k++) { const j = i - k * W; if (j >= 0 && (mo[j * 4] > 128 || mo[j * 4 + 1] > 128)) up = 1; }
+    if (up) out[i * 4 + 3] = 0; }
   // Hintergrund durchsichtig: alles, was vom Bildrand aus ohne Kleidung oder Holz erreichbar ist (auch Bodenschatten und
   // Reste aus dem Schuhbild); den Schatten macht die Seite selbst (drop-shadow). Ränder laufen weich aus.
   for (let i = 0; i < N; i++) {
@@ -2827,7 +2844,8 @@ async function addItem(data) {
     if (state.usingExamples) { state.items = []; state.usingExamples = false; }
     state.items.push(item); render(); return;
   }
-  if (state.usingExamples) { state.items = []; state.usingExamples = false; state.plan = emptyPlan(); }
+  const wasEx = state.usingExamples;
+  if (wasEx) { state.items = []; state.usingExamples = false; state.plan = emptyPlan(); }
   state.items.push(item); render(); noteChange(); count("added"); askPersist();
   const { id: _omit, ...body } = item;
   try { await itemsCol.doc(id).set(body); }
@@ -2854,7 +2872,10 @@ async function qtyAdj(id, d) {
 async function removeItem(id) {
   const it = byId(id);
   state.items = state.items.filter(i => i.id !== id);
-  for (const k in state.plan.days) state.plan.days[k].items = state.plan.days[k].items.filter(x => x !== id);
+  for (const k in state.plan.days) { const d = state.plan.days[k]; if (!d.items.includes(id)) continue;
+    d.items = d.items.filter(x => x !== id);
+    // Fehlt dem Outfit jetzt Oberteil, Hose/Rock oder Schuhe, den Tag neu planen statt ein halbes Outfit stehen zu lassen
+    if (d.items.length && it && ["top", "bottom", "dress", "suit", "shoes"].includes(it.cat)) fillWeekLocal(k); }
   render();
   if (!persistent()) return;
   noteChange();
@@ -2925,7 +2946,9 @@ function generateOutfit(occ, weather, used, rain = 0, prev = new Set(), tmax = n
   const suit = hasSuit && Math.random() < (occ === "abend" ? .45 : .35);
   if (suit) { ids.push(pick("suit")); ids.push(pick("top", SUIT_TOP)); }
   else if (hasDress && (occ === "abend" ? Math.random() < 0.6 : Math.random() < 0.15)) ids.push(pick("dress"));
-  else { ids.push(pick("top")); ids.push(pick("bottom")); }
+  else { const t = pick("top"), b = t && pick("bottom");
+    // Nie ein Outfit ohne Hose oder Rock: dann lieber ein Kleid, sonst gar keins
+    if (t && b) ids.push(t, b); else if (hasDress) ids.push(pick("dress")); else return []; }
   // Bei Wärme und Regen nur eine leichte Jacke (Regenjacke, Trenchcoat), nie Mantel oder Daunenjacke; ohne leichte Jacke lieber keine
   const lightRain = i => warmthOf(i) < 2 && (["Regenjacke", "Trenchcoat"].includes(i.type) || i.type === "Jacke" || i.type === "Jeansjacke");
   if (weather === "warm" && rain >= 60) { if (pool.some(i => i.cat === "jacket" && lightRain(i))) ids.push(pick("jacket", lightRain)); }
@@ -2969,6 +2992,9 @@ function fillWeekLocal(onlyDay, sameAsToday) {
     // Ehrlich sagen, wenn sich etwas wiederholt, weil saubere Teile fehlen
     const again = day.items.map(byId).filter(x => x && ["top", "bottom", "dress"].includes(x.cat) && used.get(x.id) && used.get(x.id) >= (washEvery(x) || 2));
     day.note = again.length ? `${again[0].name} kommt diese Woche nochmal dran. Für ${OCC[day.occ]} fehlen gerade saubere ${again[0].cat === "bottom" ? "Hosen oder Röcke" : again[0].cat === "dress" ? "Kleider" : "Oberteile"}.` : "";
+    // Nichts gefunden (z. B. kleiner Schrank, keine Teile für diesen Anlass): sagen, woran es liegt, statt nur „Tippe ↻“
+    if (!day.items.length && state.items.length) { const any = generateOutfit("freizeit", dayWeather(k), new Map(), 0, new Set(), null).length;
+      day.note = day.occ !== "freizeit" && any ? `Für ${OCC[day.occ]} passt gerade nichts Sauberes. Tippe oben auf „${OCC[day.occ]}“, um den Anlass zu ändern, oder gib deinen Teilen den Anlass ${OCC[day.occ]}.` : "Dafür fehlen noch saubere Teile: mindestens ein Oberteil, eine Hose oder ein Rock und Schuhe."; }
     mark(day.items); prev = new Set(day.items);
   }
 }
@@ -3083,7 +3109,7 @@ const SOURCES = [["freunde", "Freund:in hat sie gezeigt"], ["persoenlich", "Pers
 const SOURCES_OLD = { dede: "Von Dede" }; // alte Antworten bleiben lesbar
 function exampleSheet() {
   openSheet(`<h2>Das ist ein Beispielschrank</h2>
-    <p class="sub">Probier alles aus. Gespeichert wird erst, wenn du deinen Startschrank auswählst oder dein erstes eigenes Teil hinzufügst.</p>
+    <p class="sub">Probier alles aus. Gespeichert wird erst, wenn du deinen Startschrank auswählst oder dein erstes eigenes Teil hinzufügst. Dann verschwinden die Beispielteile.</p>
     <div class="hint-actions">
       <button class="btn btn-primary btn-wide" data-act="pick-open">Startschrank aus Liste auswählen</button>
       <button class="btn btn-ghost btn-wide" data-act="open-add">Eigenes Teil hinzufügen</button>
@@ -3339,7 +3365,7 @@ function viewWoche() {
           ${minis ? `<button class="icon-btn share" data-act="share-outfit" data-v="${k}" aria-label="Outfit für ${name} als Bild teilen">${ICON_SHARE}</button>` : ""}
         </div>
       </div>
-      ${minis ? `<div class="outfit-row">${canFigure(items) ? `<div class="mini-fig">${figureAny(items, "", di + 1)}</div>` : ""}<div class="outfit">${minis}</div></div>` : '<p class="note">Noch kein Outfit. Tippe ↻ oder plane die ganze Woche.</p>'}
+      ${minis ? `<div class="outfit-row">${canFigure(items) ? `<div class="mini-fig">${figureAny(items, "", di + 1)}</div>` : ""}<div class="outfit">${minis}</div></div>` : d.note ? "" : '<p class="note">Noch kein Outfit. Tippe ↻ oder plane die ganze Woche.</p>'}
       ${w && w.rain >= RAIN_UMB ? `<p class="rain-line umb">${ICON_UMB}Regenschirm mitnehmen</p>` : ""}
       ${d.note ? `<p class="note">${esc(d.note)}</p>` : ""}
       ${dirty.length ? `<p class="warn-line">${dirty.map(i => esc(i.name)).join(", ")}: ${dirty.length === 1 ? "ist" : "sind"} gerade nicht im Schrank.</p>` : ""}
@@ -3925,12 +3951,12 @@ function drawAdd(focusName) {
     if (photo) data.photo = photo;
     const qty = addDraft.qty || 1;
     if (!SPORT_ONLY.has(addDraft.type)) { meta.lastOcc = [...addDraft.occasions]; saveMeta(); }
-    closeSheet();
+    closeSheet(); const wasEx = state.usingExamples;
     state.fCat = "all"; state.fType = "all"; state.fColor = null; state.fromTree = false; state.fBasic = false; state.fStatus = "all"; state.tab = "schrank";
     for (let k = 0; k < qty; k++) await addItem({ ...data, occasions: [...data.occasions], ...(data.material ? { material: data.material.map(r => ({ ...r })) } : {}) });
     // Fehlkauf-Bremse: ab dem dritten gleichen Teil (Art + Farbe) freundlich darauf hinweisen
     const same = data.type ? state.items.filter(i => i.type === data.type && i.color === data.color && i.status !== "eingelagert").length : 0;
-    toast((qty > 1 ? `${qty}× „${name}“ hängen jetzt im Schrank.` : `„${name}“ hängt jetzt im Schrank.`) + (same >= 3 && !data.basic ? ` Gut zu wissen: Du hast jetzt ${same}× ${data.type} in ${data.color}. Spart beim nächsten Einkauf Geld.` : ""));
+    toast((qty > 1 ? `${qty}× „${name}“ hängen jetzt im Schrank.` : `„${name}“ hängt jetzt im Schrank.`) + (wasEx ? " Die Beispielteile sind jetzt weg, ab hier ist es dein Schrank." : "") + (same >= 3 && !data.basic ? ` Gut zu wissen: Du hast jetzt ${same}× ${data.type} in ${data.color}. Spart beim nächsten Einkauf Geld.` : ""));
     if (next) addSheet();
   });
 }
@@ -6043,7 +6069,7 @@ function statsSheet() {
       <div class="kpi"><b>${s.n}</b><span>Teile im Schrank</span></div>
       <div class="kpi"><b>${s.activePct} %</b><span>in den letzten 30 Tagen getragen</span></div>
       <div class="kpi"><b>${s.wears}</b><span>Mal getragen, insgesamt</span></div>
-      <div class="kpi"><b>${s.forgotten.length}</b><span>lange nicht getragen (über 30 Tage)</span></div>
+      <div class="kpi"><b>${s.forgotten.length}</b><span>lange nicht getragen (ohne Eingelagertes und Seltenes)</span></div>
     </div>
     ${s.worth ? valueBlock(s.worth) : `<p class="hint"><b>Schrankwert:</b> Trag bei ein paar Teilen den Kaufpreis ein, dann siehst du, was in deinem Schrank steckt.</p>`}
     <button class="cardlink" data-act="review"><div><b>Deine Woche im Rückblick</b><span>Was du in den letzten 7 Tagen getragen hast</span></div>${ICON_CHEV}</button>
