@@ -6651,7 +6651,8 @@ function showOnboarding() {
   else addEventListener("scroll", () => set(scrollY > head.offsetHeight + 20), { passive: true });
 })();
 document.addEventListener("click", e => { if (e.target.closest('[data-act="to-top"]')) window.scrollTo({ top: 0, behavior: "smooth" }); });
-if ("serviceWorker" in navigator && location.protocol === "https:") {
+// In der Android-App (https://localhost) liegt alles schon im Gerät, kein Service Worker
+if (!NATIVE && "serviceWorker" in navigator && location.protocol === "https:") {
   // Neue Version: der neue Service Worker übernimmt, die App sagt Bescheid statt still beim übernächsten Start zu wechseln
   const hadCtrl = !!navigator.serviceWorker.controller;
   let shown = false;
