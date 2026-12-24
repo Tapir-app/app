@@ -29,7 +29,7 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
-      - uses: android-actions/setup-android@v3
+      # Android-SDK ist auf ubuntu-latest vorinstalliert, fehlende Teile lädt Gradle selbst
       - name: Web-App in die Android-Hülle kopieren
         working-directory: native
         run: npm ci && node web.mjs && npx cap sync android
