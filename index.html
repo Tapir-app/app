@@ -1287,9 +1287,11 @@ let db = null, assets = null, sample = null, sampleImages = false, itemsCol = nu
 
 /* ---------- iPhone-/Android-App (Capacitor-Hülle, Ordner native/): echte Mitteilungen statt Kalenderdatei ---------- */
 const NATIVE = !!window.Capacitor?.isNativePlatform?.();
-// Öffentliche Adresse für Einladungen. In der iPhone-App ist location intern (capacitor://localhost). Nach Umzug auf tragfroh.de hier ändern.
+// Öffentliche Adresse für Einladungen. In der App ist location intern (iPhone capacitor://localhost, Android https://localhost). Nach Umzug auf tragfroh.de hier ändern.
 const WEB_URL = NATIVE ? "https://tapir-app.github.io/app/" : location.origin + location.pathname;
 const NP = NATIVE ? window.Capacitor.Plugins : {};
+const ANDROID = NATIVE && window.Capacitor.getPlatform?.() === "android";
+const NOTIFY_OFF = `Mitteilungen sind aus. Erlaube sie in den ${ANDROID ? "Android-Einstellungen unter Apps › Tragfroh" : "iPhone-Einstellungen unter Tragfroh"}.`;
 const isApp = () => NATIVE || window.matchMedia("(display-mode: standalone)").matches || !!navigator.standalone;
 async function notifyAllowed() {
   const LN = NP.LocalNotifications; if (!LN) return false;
@@ -4915,6 +4917,13 @@ setTimeout(() => { kiDailyCheck().catch(() => {}); }, 5000);
 // iPhone-/Android-App: Startbild erst ausblenden, wenn Einführung bzw. Startseite fertig gezeichnet sind (siehe Ende des Starts)
 function hideSplash() { if (!NATIVE) return; try { NP.SplashScreen?.hide({ fadeOutDuration: 200 })?.catch?.(() => {}); } catch {} }
 if (NATIVE) setTimeout(hideSplash, 4000); // Sicherheit, falls der Start hängt
+// Android-App: Zurück-Taste bzw. Zurück-Wischen schließt erst Karussell oder Fenster, dann zurück zum Schrank, dann App in den Hintergrund
+if (ANDROID) NP.App?.addListener("backButton", () => {
+  if (kar) karClose();
+  else if (!scrim.hidden) closeSheet();
+  else if (state.tab !== "schrank" && !document.querySelector(".onb")) { state.tab = "schrank"; render(); window.scrollTo({ top: 0 }); }
+  else NP.App.minimizeApp();
+});
 
 let installEvt = null;
 window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvt = e; });
@@ -5880,7 +5889,7 @@ document.addEventListener("click", async e => {
       const st = remState(); if (!NATIVE && !Object.values(st).some(x => x.on)) break;
       if (NATIVE) {
         try { const n = await remindNative(st); meta.remind = st; saveMeta(); count("remind-ics"); toast(n === 1 ? "Erinnerung ist eingestellt." : "Erinnerungen sind eingestellt."); }
-        catch (err) { toast(err?.code === "denied" ? "Mitteilungen sind aus. Erlaube sie in den iPhone-Einstellungen unter Tragfroh." : "Erinnerungen einstellen hat nicht geklappt."); }
+        catch (err) { toast(err?.code === "denied" ? NOTIFY_OFF : "Erinnerungen einstellen hat nicht geklappt."); }
         break;
       }
       try { await SB.downloads.save({ filename: "tragfroh-erinnerungen.ics", data: new Blob([remindIcs(st)], { type: "text/calendar" }) }); meta.remind = st; saveMeta(); count("remind-ics"); toast("Datei erstellt. Öffne sie, dann übernimmt dein Kalender die Erinnerungen."); }
@@ -6027,7 +6036,7 @@ async function lendIcs(id) {
     "BEGIN:VALARM", "TRIGGER:PT9H", "ACTION:DISPLAY", `DESCRIPTION:${title}`, "END:VALARM", "END:VEVENT", "END:VCALENDAR"].join("\r\n");
   if (NATIVE) {
     try { await lendNative(it, day, title.replace(/\\/g, "")); toast(`Ich erinnere dich am ${new Date(day + "T12:00:00").toLocaleDateString("de-DE", { day: "numeric", month: "long" })} um 9 Uhr.`); }
-    catch (e) { toast(e?.code === "denied" ? "Mitteilungen sind aus. Erlaube sie in den iPhone-Einstellungen unter Tragfroh." : "Erinnerung hat nicht geklappt."); }
+    catch (e) { toast(e?.code === "denied" ? NOTIFY_OFF : "Erinnerung hat nicht geklappt."); }
     return;
   }
   try { await SB.downloads.save({ filename: "rueckgabe.ics", data: new Blob([ics], { type: "text/calendar" }) }); toast("Termin erstellt. Öffne ihn, um ihn in den Kalender zu übernehmen."); }
@@ -6642,7 +6651,8 @@ function showOnboarding() {
   else addEventListener("scroll", () => set(scrollY > head.offsetHeight + 20), { passive: true });
 })();
 document.addEventListener("click", e => { if (e.target.closest('[data-act="to-top"]')) window.scrollTo({ top: 0, behavior: "smooth" }); });
-if ("serviceWorker" in navigator && location.protocol === "https:") {
+// In der Android-App (https://localhost) liegt alles schon im Gerät, kein Service Worker
+if (!NATIVE && "serviceWorker" in navigator && location.protocol === "https:") {
   // Neue Version: der neue Service Worker übernimmt, die App sagt Bescheid statt still beim übernächsten Start zu wechseln
   const hadCtrl = !!navigator.serviceWorker.controller;
   let shown = false;

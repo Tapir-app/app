@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ic_launcher_background">#6d1f2f</color>
+    <color name="colorPrimary">#6d1f2f</color>
+    <color name="colorPrimaryDark">#6d1f2f</color>
+    <color name="colorAccent">#6d1f2f</color>
+    <!-- Grund wie die App (hell) -->
+    <color name="splash_bg">#f4f4f1</color>
+</resources>

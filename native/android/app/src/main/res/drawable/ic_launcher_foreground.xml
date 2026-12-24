@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tragfroh-Logo (Nadel-T mit Faden), gleiche Form wie icons/icon.svg. Vordergrund des Android-Icons (108dp, Logo im sicheren Kreis). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+  <group android:scaleX="1.5" android:scaleY="1.5" android:translateX="18" android:translateY="13.5">
+    <path android:fillColor="#00000000" android:strokeColor="#fbf1f2" android:strokeWidth="1.6" android:strokeLineCap="round"
+        android:pathData="M24,32.9 C20.6,34.6 17.6,36.4 14,39" />
+    <path android:fillColor="#00000000" android:strokeColor="#fbf1f2" android:strokeWidth="1.6" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M24,32.9 C28.6,30.6 32.4,27.4 32.9,22.8 C33.3,19 29.3,18.4 29.4,21.6 C29.5,25 34.2,24.6 36.4,20.2" />
+    <path android:fillColor="#fbf1f2"
+        android:pathData="M13,11.6 H35 A2,2 0 0 1 35,15.6 H13 A2,2 0 0 1 13,11.6 Z" />
+    <path android:fillColor="#fbf1f2" android:fillType="evenOdd"
+        android:pathData="M22.1,13.6 H25.9 L25.8,26.8 C26.9,29 26.95,34.2 25.9,37 L24,42.4 L22.1,37 C21.05,34.2 21.1,29 22.2,26.8 Z M24,29.2 C24.9,29.2 25.25,31 25.25,32.5 C25.25,34 24.9,35.8 24,35.8 C23.1,35.8 22.75,34 22.75,32.5 C22.75,31 23.1,29.2 24,29.2 Z" />
+  </group>
+</vector>

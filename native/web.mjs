@@ -1,4 +1,4 @@
-// Holt die Web-App in den Ordner www/, aus dem die iPhone-App gebaut wird.
+// Holt die Web-App in den Ordner www/, aus dem die iPhone- und die Android-App gebaut werden.
 // Nutzt denselben Build wie die Website (werkzeuge/build.mjs, verdichteter Code).
 import { execSync } from "node:child_process";
 import fs from "node:fs";
@@ -11,6 +11,6 @@ run("node werkzeuge/build.mjs");
 const www = path.join(import.meta.dirname, "www");
 fs.rmSync(www, { recursive: true, force: true });
 fs.cpSync(path.join(root, "dist"), www, { recursive: true });
-// Im iPhone-Rahmen braucht es weder Service Worker noch .htaccess
+// In der App-Hülle braucht es weder Service Worker noch .htaccess
 for (const f of ["sw.js", ".htaccess"]) fs.rmSync(path.join(www, f), { force: true });
 console.log("www/ ist bereit.");
