@@ -3,7 +3,7 @@
 // Aufruf: node emulator-ablauf.mjs <Ordner für Bilder>
 import { execSync } from "node:child_process";
 import fs from "node:fs";
-import { chromium } from "playwright";
+import { _android } from "playwright";
 
 const OUT = process.argv[2] || "bilder", PKG = "de.tragfroh.app";
 const sh = c => execSync(c, { encoding: "utf8" }).trim();
@@ -14,10 +14,9 @@ fs.mkdirSync(OUT, { recursive: true });
 sh(`adb shell pm clear ${PKG}`);
 sh(`adb shell am start -W -n ${PKG}/.MainActivity`);
 await sleep(15000);
-const pid = sh(`adb shell pidof ${PKG}`);
-sh(`adb forward tcp:9333 localabstract:webview_devtools_remote_${pid}`);
-const browser = await chromium.connectOverCDP("http://127.0.0.1:9333");
-const page = browser.contexts()[0].pages()[0];
+const [device] = await _android.devices();
+const webview = await device.webView({ pkg: PKG });
+const page = await webview.page();
 const errs = [];
 page.on("pageerror", e => errs.push(e.message));
 
@@ -38,5 +37,5 @@ const camera = /Kamera|Camera/i.test(ui);
 console.log("Kamera im Auswahlmenü:", camera);
 sh("adb shell input keyevent 4"); await sleep(1500);
 console.log("JS-Fehler:", errs.length ? errs : "keine");
-await browser.close();
+await device.close();
 if (errs.length || !n || !camera) process.exit(1);
