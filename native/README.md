@@ -53,8 +53,9 @@ Bei jeder Änderung an `native/` (auf `main`, `naechstes-update` oder in einem P
 (Workflow „Android-App bauen“). Im Lauf unten unter **Artifacts**:
 
 - **tragfroh-test-apk**: Testversion zum direkten Installieren. ZIP auf dem Android-Handy öffnen, `app-debug.apk`
-  antippen, „Aus dieser Quelle installieren“ erlauben. Jede neue Testversion vorher deinstallieren
-  (sie ist mit einem wechselnden Testschlüssel unterschrieben). Dabei gehen die Daten in der Testversion verloren.
+  antippen, „Aus dieser Quelle installieren“ erlauben. Neue Testversionen installieren sich darüber.
+  Meldet Android „App nicht installiert“, wurde der Testschlüssel neu erzeugt (passiert nach ein paar Wochen ohne Bau):
+  dann vorher Sicherung speichern, alte Version löschen, neu installieren.
 - **tragfroh-play-aab**: die Datei für Google Play. Entsteht nur, wenn der Upload-Schlüssel eingetragen ist (unten).
 
 ## Upload-Schlüssel für Google Play (einmalig)

@@ -33,6 +33,11 @@ jobs:
       - name: Web-App in die Android-Hülle kopieren
         working-directory: native
         run: npm ci && node web.mjs && npx cap sync android
+      # Gleicher Testschlüssel für alle Testversionen, damit sie sich ohne Deinstallieren aktualisieren lassen
+      - uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: tragfroh-debug-keystore
       - name: Testversion (APK)
         working-directory: native/android
         run: ./gradlew --no-daemon assembleDebug
