@@ -62,7 +62,8 @@ if (pw) {
       await page.goto(base, { waitUntil: "load" });
       await page.click(`[data-onb="pick"][data-v="${who}"]`, { timeout: 15000 });
       for (let i = 0; i < 6 && !(await page.$('[data-onb="examples"]')); i++) {
-        const nx = await page.$('[data-onb="next"]'); if (nx) await nx.click(); await page.waitForTimeout(200);
+        // Locator statt festem Element: die Einführung zeichnet die Seite beim Blättern neu (sonst "not attached to the DOM")
+        const nx = page.locator('[data-onb="next"]').first(); if (await nx.count()) await nx.click({ timeout: 5000 }).catch(() => {}); await page.waitForTimeout(200);
       }
       await page.click('[data-onb="examples"]', { timeout: 10000 });
       await page.waitForTimeout(1500);
