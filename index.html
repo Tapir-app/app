@@ -1317,6 +1317,41 @@ async function remindNative(sel) {
   if (list.length) await LN.schedule({ notifications: list });
   return list.length;
 }
+/* Widget „Heutiges Outfit“ (nur iPhone-App): heute und morgen als Bild + Liste an das Widget geben */
+let widgetT = 0, widgetSig = "";
+function trimCanvas(c) { // durchsichtigen Rand abschneiden, damit die Figur das Widget füllt
+  const x = c.getContext("2d"), { width: w, height: h } = c, a = x.getImageData(0, 0, w, h).data;
+  let l = w, r = -1, t = h, b = -1;
+  for (let y = 0; y < h; y++) for (let i = 0; i < w; i++) if (a[(y * w + i) * 4 + 3] > 8) { if (i < l) l = i; if (i > r) r = i; if (y < t) t = y; if (y > b) b = y; }
+  if (r < 0) return c;
+  const o = document.createElement("canvas"); o.width = r - l + 1; o.height = b - t + 1;
+  o.getContext("2d").drawImage(c, l, t, o.width, o.height, 0, 0, o.width, o.height); return o;
+}
+function widgetSoon(ms = 1500) { if (!NATIVE || !NP.TragfrohWidget) return; clearTimeout(widgetT); widgetT = setTimeout(widgetSync, ms); }
+async function widgetSync() {
+  if (!NATIVE || !NP.TragfrohWidget) return;
+  const t = DAYS.findIndex(d => d[0] === todayKey()), keys = [DAYS[t][0], DAYS[(t + 1) % 7][0]];
+  const plan = keys.map(k => ({ k, items: (state.plan?.days?.[k]?.items || []).map(byId).filter(Boolean), w: dayWx(k) }));
+  const sig = JSON.stringify([localIso(new Date()), curPalette(), plan.map(p => [p.items.map(i => [i.id, i.color, i.color2, i.pattern, i.type]), p.w])]);
+  if (sig === widgetSig) return;
+  try {
+    const days = [];
+    for (const [n, p] of plan.entries()) {
+      const d = new Date(); d.setDate(d.getDate() + n);
+      let image = "";
+      if (p.items.length) try {
+        let c = null;
+        if (pfigCan(p.items)) c = await pfigCanvas(p.items, 480);
+        else if (canFigure(p.items)) { const im = await svgImage(figureSvg(p.items), 248, 480); if (im) { c = document.createElement("canvas"); c.width = 248; c.height = 480; c.getContext("2d").drawImage(im, 0, 0, 248, 480); } }
+        if (c) image = trimCanvas(c).toDataURL("image/png").split(",")[1];
+      } catch {}
+      days.push({ date: localIso(d), title: n ? "Morgen" : "Heute", items: p.items.map(i => i.name).slice(0, 6), weather: p.w ? `${p.w.max}° / ${p.w.min}°${p.w.rain >= RAIN_UMB ? " · Schirm" : ""}` : "", image });
+    }
+    await NP.TragfrohWidget.update({ days });
+    widgetSig = sig;
+  } catch {}
+}
+if (NATIVE) document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") { clearTimeout(widgetT); widgetSync(); } });
 async function lendNative(it, day, title) {
   if (!(await notifyAllowed())) throw { code: "denied" };
   let h = 0; for (const ch of it.id) h = (h * 31 + ch.charCodeAt(0)) % 900000;
@@ -3073,6 +3108,7 @@ async function washAgain(ids) {
 
 /* ---------- render ---------- */
 function render() {
+  widgetSoon();
   const now = new Date(); document.getElementById("kw").textContent = now.toLocaleDateString("de-DE", { weekday: "short", day: "numeric", month: "short" }) + " · KW " + isoWeek(now);
   document.querySelectorAll(".tab").forEach(t => { if (t.dataset.v === state.tab) t.setAttribute("aria-current", "page"); else t.removeAttribute("aria-current"); });
   const lc = state.items.filter(i => i.status === "waesche").length;
