@@ -1364,6 +1364,19 @@ const CONTACT = {
   waitlistForm: ""    // optional: Link zu einem Wartelisten-Formular (bekommt ?email=… angehängt)
 };
 
+/* ---------- Umzug auf die eigene Adresse: Der Schrank hängt an der alten Adresse und zieht nicht von selbst mit.
+   1–2 Wochen vorher an: true setzen und tag eintragen. Zum Ansehen vorab: Adresse mit ?umzug-test öffnen. ---------- */
+const UMZUG = {
+  an: false,
+  ziel: "https://tragfroh.de/",
+  tag: ""             // Umzugstag als "2027-01-15", leer = „bald“
+};
+const UMZUG_HOST = new URL(UMZUG.ziel).hostname;
+const umzugTest = (() => { try { return new URLSearchParams(location.search).has("umzug-test"); } catch { return false; } })();
+const umzugAlt = () => !NATIVE && (UMZUG.an || umzugTest) && location.hostname !== UMZUG_HOST; // alte Adresse: Hinweis zeigen
+const umzugNeu = () => !NATIVE && UMZUG.an && location.hostname === UMZUG_HOST;                // neue Adresse: Sicherung laden anbieten
+const umzugTag = () => { if (!UMZUG.tag) return "bald"; const d = new Date(UMZUG.tag + "T12:00:00"); return `am ${d.getDate()}.${d.getMonth() + 1}.${d.getFullYear()}`; };
+
 /* ---------- local usage counting: nur Zählwerte, nur auf dem Gerät, nichts wird gesendet ---------- */
 const META_KEY = "schrankblick:meta";
 const meta = (() => {
@@ -3131,7 +3144,9 @@ function renderBanner() {
   } else if (state.tab === "schrank") {
     const r = reminder(), n = state.items.length;
     const od = state.items.filter(isOverdue);
-    if (od.length) {
+    const umz = umzugBanner();
+    if (umz) b.innerHTML = umz;
+    else if (od.length) {
       const it = od[0], d = daysSince(it.lentUntil);
       b.innerHTML = `<div class="banner"><p><b>${esc(it.name)}</b> ${it.lentTo ? `bei ${esc(it.lentTo)} ` : ""}sollte seit ${d === 1 ? "gestern" : d + " Tagen"} zurück sein.${od.length > 1 ? ` Dazu ${od.length - 1} weitere${od.length === 2 ? "s Teil" : " Teile"}.` : ""}</p>
       <div class="row"><button class="btn btn-primary" data-act="lend-remind" data-v="${it.id}">Freundlich erinnern</button><button class="btn btn-ghost" data-act="set-status" data-v="${it.id}" data-s="schrank">Ist zurück</button></div></div>`;
@@ -3148,6 +3163,18 @@ function renderBanner() {
     else b.innerHTML = gapBanner();
   } else b.innerHTML = "";
 }
+// Umzugs-Hinweis: bleibt oben, bis nach dem ersten Erscheinen eine Sicherung gespeichert wurde. „Später“ nur für einen Tag.
+function umzugBanner() {
+  if (!umzugAlt() || state.mode !== "db" || state.usingExamples || !state.items.length || meta.umzugOk) return "";
+  if (!meta.umzugSeit) { meta.umzugSeit = new Date().toISOString(); saveMeta(); }
+  const gesichert = meta.lastBackupAt && Date.parse(meta.lastBackupAt) >= Date.parse(meta.umzugSeit);
+  const app = isApp(), host = esc(UMZUG_HOST);
+  if (gesichert) return `<div class="banner"><p><b>Sicherung ist gespeichert.</b> Nach dem Umzug öffnest du <b>${host}</b> und tippst in den Einstellungen auf „Sicherung laden“. Dann ist dein Schrank wieder da.${app ? " Leg die neue Adresse danach wieder auf den Home-Bildschirm." : ""}</p>
+    <div class="row">${UMZUG.an && UMZUG.tag && todayIso() >= UMZUG.tag ? `<a class="btn btn-primary" href="${esc(UMZUG.ziel)}" target="_blank" rel="noopener">${host} öffnen</a>` : ""}<button class="btn btn-ghost" data-act="umzug-ok">Verstanden</button></div></div>`;
+  if (meta.umzugSnooze && Date.now() < Date.parse(meta.umzugSnooze)) return "";
+  return `<div class="banner"><p><b>Tragfroh zieht ${umzugTag()} um, auf ${host}.</b> Dein Schrank zieht nicht von selbst mit, er ist nur unter der alten Adresse gespeichert. Speichere jetzt eine Sicherung und lade sie nach dem Umzug auf ${host} wieder.${app ? " Die App auf dem Home-Bildschirm legst du dann neu an." : ""}</p>
+    <div class="row"><button class="btn btn-primary" data-act="backup">Jetzt sichern</button><button class="btn btn-ghost" data-act="umzug-later">Später</button></div></div>`;
+}
 const SOURCES = [["freunde", "Freund:in hat sie gezeigt"], ["persoenlich", "Persönlich angesprochen"], ["store", "Im App-Store gefunden"], ["social", "Social Media"], ["anders", "Anders"]];
 const SOURCES_OLD = { dede: "Von Dede" }; // alte Antworten bleiben lesbar
 function exampleSheet() {
@@ -3156,6 +3183,7 @@ function exampleSheet() {
     <div class="hint-actions">
       <button class="btn btn-primary btn-wide" data-act="pick-open">Startschrank aus Liste auswählen</button>
       <button class="btn btn-ghost btn-wide" data-act="open-add">Eigenes Teil hinzufügen</button>
+      ${umzugNeu() ? `<button class="btn btn-ghost btn-wide" data-act="settings">Sicherung von der alten Adresse laden</button>` : ""}
       <button class="linkbtn" data-act="close-sheet">Erst weiter umschauen</button>
     </div>`);
 }
@@ -5929,6 +5957,8 @@ document.addEventListener("click", async e => {
     case "clear-key": SB.setAiKey(""); sample = null; sampleImages = false; render(); settingsSheet("KI-Schlüssel entfernt."); break;
     case "install-how": meta.installHint = "done"; saveMeta(); render(); state.armedWipe = false; settingsSheet(); break;
     case "install-later": meta.installHint = new Date(Date.now() + 14 * 86400000).toISOString(); saveMeta(); render(); break;
+    case "umzug-later": meta.umzugSnooze = new Date(Date.now() + 86400000).toISOString(); saveMeta(); render(); break;
+    case "umzug-ok": meta.umzugOk = true; saveMeta(); render(); break;
     case "backup-later": meta.backupSnooze = new Date(Date.now() + 3 * 86400000).toISOString(); saveMeta(); render(); break;
     case "feedback-later": meta.fbAsked = new Date().toISOString(); saveMeta(); render(); break;
     case "feedback": feedbackSheet(); break;
