@@ -12,6 +12,10 @@ sleep 30; shot 1-start
 adb shell input keyevent 4; sleep 3; shot 2-nach-zurueck
 adb shell am start -n $PKG/.MainActivity; sleep 5; shot 3-wieder-offen
 adb shell cmd uimode night yes; sleep 3; adb shell am force-stop $PKG; adb shell am start -W -n $PKG/.MainActivity; sleep 20; shot 4-dunkel
+# Kleine Vorschau der Bilder ins Protokoll (zum Prüfen ohne Download)
+pip install -q pillow >/dev/null 2>&1 && for f in "$OUT"/*.png; do
+  python3 -c "import sys,io,base64;from PIL import Image;im=Image.open(sys.argv[1]).convert('RGB');im.thumbnail((300,660));b=io.BytesIO();im.save(b,'JPEG',quality=70);print('VORSCHAU',sys.argv[1],base64.b64encode(b.getvalue()).decode())" "$f"
+done
 echo "----- Konsole der App -----"
 adb logcat -d -s Capacitor/Console:* Capacitor:E chromium:E | tail -80
 echo "----- Abstürze -----"
