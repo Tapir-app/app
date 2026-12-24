@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Grund wie die App (dunkel) -->
+    <color name="splash_bg">#0f0f0e</color>
+</resources>
