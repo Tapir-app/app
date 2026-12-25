@@ -97,7 +97,9 @@ async function verarbeiten(liste) {
     const { url, sorte, name } = liste[i];
     const img = new Image(); img.src = url; await img.decode();
     const t0 = performance.now();
-    const c = await freistellen(img, { glaetten: $("glaetten").checked });
+    let c;
+    try { c = await freistellen(img, { glaetten: $("glaetten").checked }); }
+    catch (err) { $("status").textContent = "Fehler beim Ausschneiden: " + err.message; return; }
     zeiten.push(performance.now() - t0);
     teile.push({ c, url, img, name, sorte: sorte || raten(c), an: true });
     zeigeTeile();
@@ -113,7 +115,9 @@ $("datei").addEventListener("change", e => {
 $("beispiele").addEventListener("click", async () => {
   $("beispiele").disabled = true;
   const liste = await (await fetch("collage/beispiele/liste.json")).json();
-  verarbeiten(liste.map(x => ({ url: "collage/beispiele/" + x.datei, sorte: x.sorte, name: x.datei })));
+  // als Blob laden, damit das Bild auch von einem anderen Server aus lesbar bleibt
+  const geladen = await Promise.all(liste.map(async x => ({ url: URL.createObjectURL(await (await fetch("collage/beispiele/" + x.datei)).blob()), sorte: x.sorte, name: x.datei })));
+  verarbeiten(geladen);
 });
 $("glaetten").addEventListener("change", async () => {
   if (!teile.length) return;
