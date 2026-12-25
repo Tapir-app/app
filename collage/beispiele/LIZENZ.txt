@@ -1,0 +1,4 @@
+Beispielfotos aus dem "Clothing dataset" von Alexey Grigorev u. a.
+https://github.com/alexeygrigorev/clothing-dataset
+Freigegeben für jeden Zweck, auch kommerziell (Kaggle: CC0 Public Domain).
+Echte Handyfotos von Freiwilligen, unverändert bis auf Dateinamen und entfernte Metadaten.
